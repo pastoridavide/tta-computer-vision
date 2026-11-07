@@ -1,0 +1,11 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Large local artifacts (not versioned)
+weights/
+dataset/
+wandb/
+outputs/

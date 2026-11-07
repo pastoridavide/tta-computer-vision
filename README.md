@@ -1,3 +1,40 @@
+# Latent Gravity — built on TDA (CVPR 2024)
+
+Course project (Deep Learning for Computer Vision, paper #25 of the project list).
+Base: **Efficient Test-Time Adaptation of Vision-Language Models (TDA)**, Karmanov et al., CVPR 2024 —
+official code [kdiAAA/TDA](https://github.com/kdiAAA/TDA), paper in `docs/paper/`.
+
+The goal is to start from the TDA architecture (frozen CLIP + training-free positive/negative
+key-value cache) and add our own modification on top of it.
+
+## Repo layout
+
+| Path | What it is |
+|---|---|
+| `tda_runner.py` | TDA test-time loop: cache update + cache logits (where the method lives) |
+| `utils.py` | CLIP zero-shot classifier, logits/entropy, data loaders |
+| `clip/` | Copy of OpenAI CLIP code (older snapshot), included by the TDA authors |
+| `configs/*.yaml` | Per-dataset TDA hyperparameters (paper settings) |
+| `datasets/` | Loaders for the OOD (ImageNet, -A, -V2, -R, -S) and Cross-Domain benchmarks |
+| `dataset/` | Datasets, see `docs/DATASETS.md` (not versioned) |
+
+CLIP weights (RN50, ViT-B/16) are downloaded automatically by `clip.load()` into `~/.cache/clip`
+on the first run.
+
+## Git
+
+- `upstream` = the official TDA repo. Tag `tda-original` = untouched upstream code.
+- `git diff tda-original` shows everything we changed.
+
+## Setup and run
+
+Follow the original instructions below (Installation, Dataset, Running). Experiments run on
+CUDA machines (Kaggle, Colab, external cluster).
+
+---
+
+# Original README (TDA)
+
 # Efficient Test-Time Adaptation of Vision-Language Models
 [![Website](https://img.shields.io/badge/Project-Website-87CEEB)](https://kdiaaa.github.io/tda/)
 [![paper](https://img.shields.io/badge/arXiv-Paper-<COLOR>.svg)](http://arxiv.org/abs/2403.18293)
