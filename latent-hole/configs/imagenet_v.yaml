@@ -1,0 +1,16 @@
+# Online Gaussians (values from DOTA's configs/vit/imagenet_v.yaml)
+epsilon: 0.0001    # shrinkage of the covariance towards the identity before inverting
+sigma: 0.002      # initial isotropic covariance
+
+# Latent Hole shift (defaults, not tuned yet)
+eta: 0.5         # max step size; with precond=sigma, eta=1 jumps onto the weighted mean m
+warmup: 10       # images per class before the step size reaches eta (0 = no warm-up)
+steps: 1         # gradient steps per image
+tau: 1.0         # temperature of the responsibilities r_k
+precond: sigma   # sigma (natural gradient) | identity (plain gradient, rescaled)
+cov: shared      # shared (as DOTA) | class (one covariance per class, K inverses per image)
+use_prior: 0     # 1 = add log(c_k / sum c) to the responsibilities
+
+# DOTA reference computed on the same stream (DOTA's eta and rho)
+dota_eta: 0.1
+dota_rho: 0.01

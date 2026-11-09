@@ -1,0 +1,236 @@
+"""Latent Hole: training-free test-time adaptation of a frozen CLIP.
+
+Like DOTA (dota/dota.py), we fit one Gaussian per class online, using CLIP's zero-shot
+probabilities as soft labels. DOTA turns the Gaussians into LDA scores and adds them to CLIP's
+logits. We instead read the Gaussians as a density landscape in the embedding space,
+
+    p(x) = sum_k pi_k N(x; mu_k, Sigma_k),
+
+move the CLIP image embedding uphill (gradient ascent on log p), and classify the moved embedding
+with CLIP's text classifier: logits = 100 * x' @ clip_weights.
+
+The gradient has a closed form:
+
+    grad log p(x) = sum_k r_k(x) Lambda_k (mu_k - x),   r_k = softmax_k(log N(x; mu_k, Sigma_k) + log pi_k)
+
+so no autograd is needed. With a shared covariance (DOTA's choice) it reduces to
+Lambda (m - x), where m = sum_k r_k mu_k. With a temperature tau in the softmax, the step is the
+gradient of tau * logsumexp(log-densities / tau) instead.
+"""
+import argparse
+import json
+import logging
+import os
+import random
+import sys
+from datetime import datetime
+
+import numpy as np
+import torch
+import torch.backends.cudnn as cudnn
+from tqdm import tqdm
+
+import clip
+from utils import build_test_data_loader, clip_classifier, cls_acc, get_clip_logits_aug, get_config_file
+
+
+def setup_seeds(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    cudnn.benchmark = False
+    cudnn.deterministic = True
+
+
+class GaussianLandscape:
+    """Online class Gaussians (same estimator as DOTA) plus the gradient-ascent shift.
+
+    Everything is kept in float32 (DOTA mixes fp16 and fp32).
+    """
+
+    def __init__(self, num_classes, dim, sigma, epsilon, cov='shared', device='cuda'):
+        assert cov in ('shared', 'class')
+        self.K, self.d = num_classes, dim
+        self.epsilon = epsilon
+        self.cov = cov
+        self.device = device
+        # Same starting point as DOTA: all means at 0.001, isotropic covariances, one pseudo-sample.
+        self.mu = torch.full((num_classes, dim), 0.001, device=device)
+        self.c = torch.ones(num_classes, device=device)
+        self.Sigma = sigma * torch.eye(dim, device=device).repeat(num_classes, 1, 1)
+        self.update()
+
+    @torch.no_grad()
+    def fit(self, x, y):
+        """Soft-label running update of means and covariances (DOTA's `fit`).
+
+        x: (V, d) image features, y: (V, K) CLIP probabilities.
+        """
+        x, y = x.float(), y.float()
+        n = y.sum(0)                                         # (K,) mass each class receives
+        diff = x[:, None, :] - self.mu[None]                 # (V, K, d), old means as in DOTA
+        delta = torch.einsum('vki,vkj->kij', y[..., None] * diff, diff)
+        w = self.c[:, None, None]
+        self.Sigma = (w * self.Sigma + delta) / (w + n[:, None, None])
+        self.mu = (y.T @ x + self.c[:, None] * self.mu) / (self.c + n)[:, None]
+        self.c = self.c + n
+
+    @torch.no_grad()
+    def update(self):
+        """Regularized inverses (DOTA's `update`), plus per-class ones when cov='class'."""
+        eye = torch.eye(self.d, device=self.device)
+        self.Sigma_bar = (1 - self.epsilon) * self.Sigma.mean(0) + self.epsilon * eye
+        self.Lambda = torch.linalg.inv(self.Sigma_bar)
+        # Mean eigenvalue of Lambda: rescales the plain gradient so eta has a similar scale
+        # with both preconditioners.
+        self.lambda_scale = self.Lambda.diagonal().mean()
+        if self.cov == 'class':
+            Sk = (1 - self.epsilon) * self.Sigma + self.epsilon * eye
+            self.Lambda_k = torch.linalg.inv(Sk)             # (K, d, d)
+            self.logdet_k = torch.linalg.slogdet(Sk)[1]      # (K,)
+
+    @torch.no_grad()
+    def lda_scores(self, x):
+        """DOTA's `predict`: x^T Lambda mu_k - 1/2 mu_k^T Lambda mu_k, shape (B, K)."""
+        W = self.mu @ self.Lambda                            # (K, d), rows Lambda mu_k
+        return x @ W.T - 0.5 * (W * self.mu).sum(1)
+
+    @torch.no_grad()
+    def shift(self, x, eta, steps=1, tau=1.0, precond='sigma', use_prior=False):
+        """Move x (B, d) uphill on log p. Returns the moved, renormalized embedding."""
+        log_prior = torch.log(self.c / self.c.sum()) if use_prior else 0.
+        for _ in range(steps):
+            if self.cov == 'shared':
+                # log N(x; mu_k, Sigma) up to a term equal for all classes: the LDA scores.
+                scores = self.lda_scores(x)
+                r = torch.softmax((scores + log_prior) / tau, dim=-1)        # (B, K)
+                if precond == 'sigma':
+                    step = r @ self.mu - x                    # Sigma * Lambda (m - x)
+                else:
+                    step = (r @ self.mu - x) @ self.Lambda / self.lambda_scale
+            else:
+                diff = x[:, None, :] - self.mu[None]                          # (B, K, d)
+                t = torch.einsum('bki,kij->bkj', diff, self.Lambda_k)         # Lambda_k (x - mu_k)
+                scores = -0.5 * (t * diff).sum(-1) - 0.5 * self.logdet_k      # log N + const
+                r = torch.softmax((scores + log_prior) / tau, dim=-1)
+                grad = -(r[..., None] * t).sum(1)                             # sum_k r_k Lambda_k (mu_k - x)
+                if precond == 'sigma':
+                    step = grad @ self.Sigma_bar
+                else:
+                    step = grad / self.lambda_scale
+            x = x + eta * step
+            x = x / x.norm(dim=-1, keepdim=True)
+        return x
+
+
+def get_arguments():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--config', default='configs', help='Folder with one yaml per dataset.')
+    parser.add_argument('--datasets', default='I', help='Datasets separated by "/". Example: I/A/V/R/S')
+    parser.add_argument('--data-root', dest='data_root', default='./dataset/')
+    parser.add_argument('--backbone', default='ViT-B/16', choices=['ViT-B/16', 'RN50'])
+    parser.add_argument('--log-path', dest='log_path', default='./log')
+    parser.add_argument('--seed', type=int, default=1)
+    # Overrides of the yaml values (for sweeps). None = keep the yaml value.
+    parser.add_argument('--eta', type=float, help='Max step size of the shift.')
+    parser.add_argument('--warmup', type=float, help='Images per class before eta reaches its max.')
+    parser.add_argument('--steps', type=int, help='Gradient steps per image.')
+    parser.add_argument('--tau', type=float, help='Softmax temperature of the responsibilities.')
+    parser.add_argument('--precond', choices=['sigma', 'identity'])
+    parser.add_argument('--cov', choices=['shared', 'class'])
+    parser.add_argument('--use-prior', dest='use_prior', type=int, choices=[0, 1])
+    return parser.parse_args()
+
+
+OVERRIDABLE = ['eta', 'warmup', 'steps', 'tau', 'precond', 'cov', 'use_prior']
+
+
+def setup_logger(log_path, name):
+    """Log to stdout and to a file (DOTA logs only to a file and can lose it)."""
+    os.makedirs(log_path, exist_ok=True)
+    logger = logging.getLogger('latent_hole')
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    for h in list(logger.handlers):
+        logger.removeHandler(h)
+    fmt = logging.Formatter('%(asctime)s %(message)s')
+    for h in (logging.StreamHandler(sys.stdout), logging.FileHandler(os.path.join(log_path, name + '.log'))):
+        h.setFormatter(fmt)
+        logger.addHandler(h)
+    return logger
+
+
+def run_test(cfg, loader, clip_model, clip_weights, landscape, logger, log_every=1000):
+    """One online pass. Also tracks CLIP zero-shot and DOTA on the same stream, for reference."""
+    K = clip_weights.shape[1]
+    W_text = clip_weights.float()
+    accs = {'clip': [], 'dota': [], 'latent_hole': []}
+
+    with torch.no_grad():
+        for i, (images, target) in enumerate(tqdm(loader, desc='Processed test images: ')):
+            # 1 view (cross-domain) or the 6 most confident of 64 AugMix views (OOD), as in DOTA.
+            feats, clip_logits, _, prob_map, _ = get_clip_logits_aug(images, clip_model, clip_weights)
+            feats, target = feats.float(), target.cuda()
+            x = feats.mean(0, keepdim=True)
+
+            # Latent Hole: step size grows from 0 to eta over the first `warmup` images per class,
+            # because the Gaussians start flat and uninformative.
+            seen_per_class = i / K
+            eta_t = cfg['eta'] * (min(1.0, seen_per_class / cfg['warmup']) if cfg['warmup'] > 0 else 1.0)
+            x_new = landscape.shift(x / x.norm(dim=-1, keepdim=True), eta_t, steps=cfg['steps'],
+                                    tau=cfg['tau'], precond=cfg['precond'], use_prior=bool(cfg['use_prior']))
+            ours_logits = 100. * x_new @ W_text
+
+            # DOTA reference: same Gaussians, fusion of the LDA scores into CLIP's logits.
+            dota_w = torch.clamp(cfg['dota_rho'] * landscape.c.mean() / feats.size(0), max=cfg['dota_eta'])
+            dota_logits = clip_logits.float() + dota_w * landscape.lda_scores(x)
+
+            accs['clip'].append(cls_acc(clip_logits, target))
+            accs['dota'].append(cls_acc(dota_logits, target))
+            accs['latent_hole'].append(cls_acc(ours_logits, target))
+
+            # Update the Gaussians with CLIP's zero-shot probabilities (never with our own output).
+            landscape.fit(feats, prob_map)
+            landscape.update()
+
+            if (i + 1) % log_every == 0:
+                logger.info('[%d] ' % (i + 1) + ' | '.join(
+                    '%s %.2f' % (k, sum(v) / len(v)) for k, v in accs.items()))
+
+    return {k: sum(v) / len(v) for k, v in accs.items()}
+
+
+def main():
+    args = get_arguments()
+    clip_model, preprocess = clip.load(args.backbone)
+    clip_model.eval()
+    date = datetime.now().strftime('%b%d_%H-%M-%S')
+    logger = setup_logger(args.log_path, f"{args.backbone.replace('/', '_')}_{date}")
+
+    for dataset_name in args.datasets.split('/'):
+        setup_seeds(args.seed)
+        cfg = get_config_file(args.config, dataset_name)
+        for key in OVERRIDABLE:
+            if getattr(args, key) is not None:
+                cfg[key] = getattr(args, key)
+        logger.info(f'Processing {dataset_name} with config {cfg}')
+
+        test_loader, classnames, template = build_test_data_loader(dataset_name, args.data_root, preprocess)
+        clip_weights = clip_classifier(classnames, template, clip_model)
+        landscape = GaussianLandscape(num_classes=clip_weights.shape[1], dim=clip_weights.shape[0],
+                                      sigma=cfg['sigma'], epsilon=cfg['epsilon'], cov=cfg['cov'])
+
+        acc = run_test(cfg, test_loader, clip_model, clip_weights, landscape, logger)
+        logger.info(f'{dataset_name} results: {acc}')
+        print(f"---- Latent Hole's test accuracy on {dataset_name}: {acc['latent_hole']:.2f} "
+              f"(CLIP {acc['clip']:.2f}, DOTA {acc['dota']:.2f}). ----")
+
+        # One json line per run, so sweeps can be collected with a single file.
+        with open(os.path.join(args.log_path, 'results.jsonl'), 'a') as f:
+            f.write(json.dumps({'dataset': dataset_name, 'backbone': args.backbone, 'seed': args.seed,
+                                'date': date, 'config': cfg, **acc}) + '\n')
+
+
+if __name__ == '__main__':
+    main()

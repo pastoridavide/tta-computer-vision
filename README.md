@@ -23,7 +23,7 @@ the published versions and avoids import conflicts.
 ```
 tda/           official TDA code, unchanged          → python tda_runner.py
 dota/          official DOTA code, unchanged         → python dota.py
-latent-hole/   our method (starts from the TDA backbone; runner not written yet)
+latent-hole/   our method (DOTA's online Gaussians, embedding shift) → python latent_hole.py
 docs/paper/    TDA and DOTA papers
 docs/cluster/  Bocconi HPC cluster documentation (local only, not versioned)
 notebooks/     Colab / Kaggle launch notebooks (local only, not versioned)
@@ -66,6 +66,10 @@ cd dota
 mkdir -p log
 python dota.py --config configs/vit --log-path ./log --datasets eurosat/caltech101/ucf101 \
        --backbone ViT-B/16 --data-root /path/to/data/
+
+cd latent-hole   # logs to stdout + ./log, also reports CLIP zero-shot and DOTA on the same stream
+python latent_hole.py --config configs --log-path ./log --datasets eurosat/caltech101/ucf101 \
+       --backbone ViT-B/16 --data-root /path/to/data/ [--eta 0.5 --steps 1 --tau 1 ...]
 ```
 
 Dataset names: `I`, `A`, `V`, `R`, `S` (OOD benchmark) and `caltech101`, `dtd`, `eurosat`, `fgvc`,
@@ -86,8 +90,29 @@ CLIP weights are downloaded automatically into `~/.cache/clip` on the first run.
 - **DOTA prints no results**: it writes them with `logging` to a file in `--log-path`, which it does
   not create, and its `basicConfig` is silently ignored if a library logged first. Create the folder
   and configure logging before launching `dota.py` (the notebooks do this through `runpy`).
+- **`cls_acc` fails on recent numpy** (`float()` of a 1-element array): fixed only in
+  `latent-hole/utils.py`; for TDA/DOTA use a numpy version where it still works if it shows up.
 - **`requirements.txt` pins Python 3.7-era versions** that no longer install. Install only what the
   code imports: `torch torchvision ftfy regex tqdm pyyaml sortedcontainers wandb gdown`.
+
+## latent-hole
+
+Same online class Gaussians as DOTA (means and covariances updated with CLIP's zero-shot
+probabilities as soft labels). DOTA adds the LDA scores of the Gaussians to CLIP's logits; we
+instead treat the mixture `p(x) = Σ_k π_k N(x; μ_k, Σ_k)` as a landscape in the embedding space,
+move the image embedding uphill and classify the moved embedding with CLIP's text classifier:
+
+```
+x' = normalize(x + η · P · ∇log p(x)),   logits = 100 · x' @ clip_weights
+∇log p(x) = Σ_k r_k(x) Λ_k (μ_k − x),     r_k = softmax_k((log N(x; μ_k, Σ_k) + log π_k) / τ)
+```
+
+With a shared covariance (as in DOTA) the gradient is `Λ (m − x)` with `m = Σ_k r_k μ_k`, and the
+`r_k` are a softmax of DOTA's own scores. Options (yaml in `latent-hole/configs/`, overridable from
+the command line): step size `eta` with a linear `warmup` (images per class), number of `steps`,
+temperature `tau`, preconditioner `precond` (`sigma`: natural gradient, `x + η(m − x)`;
+`identity`: plain gradient rescaled by the mean eigenvalue of `Λ`), `cov` (`shared` or `class`),
+`use_prior` (`π_k ∝ c_k`). Each run appends a line to `log/results.jsonl`.
 
 ## Reference results (ViT-B/16, from the papers)
 

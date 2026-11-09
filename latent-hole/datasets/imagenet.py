@@ -189,7 +189,8 @@ class ImageNet():
 
         test_preprocess = preprocess
         
-        self.test = torchvision.datasets.ImageNet(self.image_dir, split='val', transform=test_preprocess)
+        # ImageFolder (as in DOTA) instead of torchvision.datasets.ImageNet: no devkit needed.
+        self.test = torchvision.datasets.ImageFolder(root=os.path.join(self.image_dir, 'val'), transform=test_preprocess)
         
         self.template = imagenet_templates
         self.classnames = imagenet_classes

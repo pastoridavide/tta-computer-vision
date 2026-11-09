@@ -1,0 +1,18 @@
+# Conda environment for TDA and DOTA on the Bocconi cluster.
+# Create once on the login node (see docs/cluster/08-modules.md):
+#   module load miniconda3
+#   CONDA_OVERRIDE_CUDA=12.4 conda env create -f cluster/environment.yml
+name: tta
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pytorch-gpu
+  - torchvision
+  - pyyaml
+  - tqdm
+  - ftfy
+  - regex
+  - scipy
+  - scikit-learn
+  - wandb

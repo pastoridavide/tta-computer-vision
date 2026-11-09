@@ -36,7 +36,7 @@ def avg_entropy(outputs):
 def cls_acc(output, target, topk=1):
     pred = output.topk(topk, 1, True, True)[1].t()
     correct = pred.eq(target.view(1, -1).expand_as(pred))
-    acc = float(correct[: topk].reshape(-1).float().sum(0, keepdim=True).cpu().numpy())
+    acc = correct[: topk].reshape(-1).float().sum().item()  # .item(): float(array) fails on recent numpy
     acc = 100 * acc / target.shape[0]
     return acc
 
@@ -91,6 +91,36 @@ def get_clip_logits(images, clip_model, clip_weights):
         return image_features, clip_logits, loss, prob_map, pred
 
 
+def get_clip_logits_aug(images, clip_model, clip_weights):
+    with torch.no_grad():
+        if isinstance(images, list):
+            images = torch.cat(images, dim=0).cuda()
+        else:
+            images = images.cuda()
+
+        image_features = clip_model.encode_image(images)
+        image_features /= image_features.norm(dim=-1, keepdim=True)
+
+        clip_logits = 100. * image_features @ clip_weights
+
+        if image_features.size(0) > 1:
+            batch_entropy = softmax_entropy(clip_logits)
+            selected_idx = torch.argsort(batch_entropy, descending=False)[:int(batch_entropy.size()[0] * 0.1)]
+            output = clip_logits[selected_idx]
+            image_features = image_features[selected_idx]
+            clip_logits = output.mean(0).unsqueeze(0)
+
+            loss = avg_entropy(output)
+            prob_map = output.softmax(1)
+            pred = int(output.mean(0).unsqueeze(0).topk(1, 1, True, True)[1].t())
+        else:
+            loss = softmax_entropy(clip_logits)
+            prob_map = clip_logits.softmax(1)
+            pred = int(clip_logits.topk(1, 1, True, True)[1].t()[0])
+
+        return image_features, clip_logits, loss, prob_map, pred
+
+
 def get_ood_preprocess():
     normalize = transforms.Normalize(mean=[0.48145466, 0.4578275, 0.40821073],
                                 std=[0.26862954, 0.26130258, 0.27577711])
@@ -127,7 +157,7 @@ def get_config_file(config_path, dataset_name):
 def build_test_data_loader(dataset_name, root_path, preprocess):
     if dataset_name == 'I':
         dataset = ImageNet(root_path, preprocess)
-        test_loader = torch.utils.data.DataLoader(dataset.test, batch_size=1, num_workers=8, shuffle=True)
+        test_loader = torch.utils.data.DataLoader(dataset.test, batch_size=1, num_workers=4, shuffle=True)
     
     elif dataset_name in ['A','V','R','S']:
         preprocess = get_ood_preprocess()

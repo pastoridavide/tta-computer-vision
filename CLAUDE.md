@@ -10,7 +10,7 @@ See `README.md` for the full overview and the reference numbers from the papers.
 ```
 tda/           official TDA code (kdiAAA/TDA), unchanged          entry point: tda_runner.py
 dota/          official DOTA code (skylineeeeen/DOTA), unchanged  entry point: dota.py
-latent-hole/   our method: backbone copied from tda/ (clip/, datasets/, utils.py), no runner yet
+latent-hole/   our method: backbone from tda/ + DOTA's bits (utils.py, imagenet.py)  entry point: latent_hole.py
 docs/paper/    TDA and DOTA papers (PDF)
 docs/cluster/  Bocconi HPC cluster docs (untracked, local only)
 notebooks/     Colab/Kaggle launch notebooks (gitignored, local only)
@@ -56,13 +56,17 @@ WANDB_MODE=disabled python tda_runner.py --config configs --wandb-log \
 cd dota  # ViT-B/16 only; results go to logging, see below
 mkdir -p log && python dota.py --config configs/vit --log-path ./log \
     --datasets eurosat/caltech101/ucf101 --backbone ViT-B/16 --data-root <DATA>/
+cd latent-hole  # also reports CLIP and DOTA (same stream); yaml values overridable (--eta, --steps, ...)
+python latent_hole.py --config configs --log-path ./log \
+    --datasets eurosat/caltech101/ucf101 --backbone ViT-B/16 --data-root <DATA>/
 ```
 
 Dataset keys: OOD `I/A/V/R/S`; Cross-Domain `caltech101 dtd eurosat fgvc food101 oxford_flowers
 oxford_pets stanford_cars sun397 ucf101`. Folder layout: `tda/docs/DATASETS.md` (CoOp format).
 
 Final metric: TDA prints `---- TDA's test accuracy: xx.xx. ----`; DOTA logs
-`{'overall_fusion_accuracy': xx.xx, ...}`.
+`{'overall_fusion_accuracy': xx.xx, ...}`; latent-hole prints `---- Latent Hole's test accuracy ...`
+and appends to `log/results.jsonl`.
 
 ## Known quirks of the original code
 
