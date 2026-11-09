@@ -1,14 +1,17 @@
-# Conda environment for TDA and DOTA on the Bocconi cluster.
-# Create once on the login node (see docs/cluster/08-modules.md):
+# Conda environment for TDA, DOTA and latent-hole on the Bocconi cluster.
+# Created once on the login node (docs/cluster/08-modules.md):
 #   module load miniconda3
-#   CONDA_OVERRIDE_CUDA=12.4 conda env create -f cluster/environment.yml
+#   conda env create -f cluster/environment.yml
+# Versions pinned to what the first install picked on the cluster (9 Nov 2026):
+# PyTorch 1.11 built for CUDA 11.1, which works on the A100s.
 name: tta
 channels:
   - conda-forge
 dependencies:
   - python=3.10
-  - pytorch-gpu
-  - torchvision
+  - pytorch=1.11.0=cuda111*      # CUDA build, not the CPU one
+  - torchvision=0.12.0=cuda111*
+  - numpy=1.26.4
   - pyyaml
   - tqdm
   - ftfy
@@ -16,3 +19,5 @@ dependencies:
   - scipy
   - scikit-learn
   - wandb
+  - gdown              # imported by datasets/utils.py in every method
+  - sortedcontainers   # imported by dota/dota.py
