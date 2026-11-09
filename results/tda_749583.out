@@ -1,0 +1,74 @@
+date:     Mon Nov  9 05:07:20 PM CET 2026
+node:     gnode04
+commit:   c1cab9b
+datasets: caltech101/dtd/eurosat/ucf101
+NVIDIA A100 80GB PCIe, 81920 MiB
+
+Processing caltech101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 5.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/caltech-101/split_zhou_Caltech101.json
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 93.61. ----
+
+---- TDA's test accuracy: 93.85. ----
+
+---- TDA's test accuracy: 94.16. ----
+
+Processing dtd dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 3.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/dtd/split_zhou_DescribableTextures.json
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 46.05. ----
+
+---- TDA's test accuracy: 44.98. ----
+
+Processing eurosat dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/eurosat/split_zhou_EuroSAT.json
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 58.04. ----
+
+---- TDA's test accuracy: 62.32. ----
+
+---- TDA's test accuracy: 61.91. ----
+
+---- TDA's test accuracy: 61.56. ----
+
+---- TDA's test accuracy: 62.29. ----
+
+---- TDA's test accuracy: 62.67. ----
+
+---- TDA's test accuracy: 62.78. ----
+
+---- TDA's test accuracy: 62.84. ----
+
+---- TDA's test accuracy: 62.80. ----
+
+Processing ucf101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 3.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/ucf101/split_zhou_UCF101.json
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 66.73. ----
+
+---- TDA's test accuracy: 69.97. ----
+
+---- TDA's test accuracy: 70.91. ----
+
+---- TDA's test accuracy: 70.98. ----
+

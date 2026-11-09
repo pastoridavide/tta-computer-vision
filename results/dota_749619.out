@@ -1,0 +1,44 @@
+date:     Mon Nov  9 05:14:08 PM CET 2026
+node:     gnode04
+commit:   c1cab9b
+datasets: caltech101/dtd/eurosat/ucf101
+NVIDIA A100 80GB PCIe, 81920 MiB
+
+2026-11-09 17:14:25,984 Processing caltech101 dataset.
+2026-11-09 17:14:25,995 
+Running dataset configurations:
+2026-11-09 17:14:25,997 {'epsilon': 0.002, 'sigma': 0.002, 'eta': 0.3, 'rho': 0.02}
+Reading split from ../dataset/caltech-101/split_zhou_Caltech101.json
+2026-11-09 17:14:39,739 Last 1000 samples' accuracies - Fusion: 93.60% | Overall accuracies - Fusion: 93.60% 
+2026-11-09 17:14:49,106 Last 1000 samples' accuracies - Fusion: 94.20% | Overall accuracies - Fusion: 93.90% 
+2026-11-09 17:14:53,490 {'overall_fusion_accuracy': 94.15821501014199, 'recent_fusion_accuracy': 94.8}
+2026-11-09 17:14:53,492 Processing dtd dataset.
+2026-11-09 17:14:53,506 
+Running dataset configurations:
+2026-11-09 17:14:53,508 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.3, 'rho': 0.02}
+Reading split from ../dataset/dtd/split_zhou_DescribableTextures.json
+2026-11-09 17:15:02,969 Last 1000 samples' accuracies - Fusion: 46.10% | Overall accuracies - Fusion: 46.10% 
+2026-11-09 17:15:09,220 {'overall_fusion_accuracy': 47.695035460992905, 'recent_fusion_accuracy': 49.1}
+2026-11-09 17:15:09,223 Processing eurosat dataset.
+2026-11-09 17:15:09,236 
+Running dataset configurations:
+2026-11-09 17:15:09,238 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 3, 'rho': 0.05}
+Reading split from ../dataset/eurosat/split_zhou_EuroSAT.json
+2026-11-09 17:15:18,427 Last 1000 samples' accuracies - Fusion: 60.00% | Overall accuracies - Fusion: 60.00% 
+2026-11-09 17:15:27,238 Last 1000 samples' accuracies - Fusion: 64.70% | Overall accuracies - Fusion: 62.35% 
+2026-11-09 17:15:35,986 Last 1000 samples' accuracies - Fusion: 63.80% | Overall accuracies - Fusion: 62.83% 
+2026-11-09 17:15:44,568 Last 1000 samples' accuracies - Fusion: 63.10% | Overall accuracies - Fusion: 62.90% 
+2026-11-09 17:15:53,159 Last 1000 samples' accuracies - Fusion: 65.20% | Overall accuracies - Fusion: 63.36% 
+2026-11-09 17:16:01,744 Last 1000 samples' accuracies - Fusion: 63.70% | Overall accuracies - Fusion: 63.42% 
+2026-11-09 17:16:10,329 Last 1000 samples' accuracies - Fusion: 60.80% | Overall accuracies - Fusion: 63.04% 
+2026-11-09 17:16:18,913 Last 1000 samples' accuracies - Fusion: 61.90% | Overall accuracies - Fusion: 62.90% 
+2026-11-09 17:16:19,814 {'overall_fusion_accuracy': 62.901234567901234, 'recent_fusion_accuracy': 62.3}
+2026-11-09 17:16:19,817 Processing ucf101 dataset.
+2026-11-09 17:16:19,830 
+Running dataset configurations:
+2026-11-09 17:16:19,833 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.4, 'rho': 0.02}
+Reading split from ../dataset/ucf101/split_zhou_UCF101.json
+2026-11-09 17:16:34,960 Last 1000 samples' accuracies - Fusion: 68.10% | Overall accuracies - Fusion: 68.10% 
+2026-11-09 17:16:44,347 Last 1000 samples' accuracies - Fusion: 74.70% | Overall accuracies - Fusion: 71.40% 
+2026-11-09 17:16:53,737 Last 1000 samples' accuracies - Fusion: 73.80% | Overall accuracies - Fusion: 72.20% 
+2026-11-09 17:17:01,126 {'overall_fusion_accuracy': 72.5614591593973, 'recent_fusion_accuracy': 73.7}
