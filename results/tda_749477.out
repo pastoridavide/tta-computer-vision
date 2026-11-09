@@ -1,0 +1,6 @@
+date:     Mon Nov  9 03:41:56 PM CET 2026
+node:     gnode02
+commit:   0a8da26
+datasets: caltech101/dtd/eurosat/ucf101
+NVIDIA A100 80GB PCIe, 81920 MiB
+

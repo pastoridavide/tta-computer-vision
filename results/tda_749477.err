@@ -1,0 +1,14 @@
+/mnt/beegfsstudents/home/3222225/cv-project/tda/clip/clip.py:23: UserWarning: PyTorch version 1.7.1 or higher is recommended
+  warnings.warn("PyTorch version 1.7.1 or higher is recommended")
+Traceback (most recent call last):
+  File "/mnt/beegfsstudents/home/3222225/cv-project/tda/tda_runner.py", line 12, in <module>
+    from utils import *
+  File "/mnt/beegfsstudents/home/3222225/cv-project/tda/utils.py", line 7, in <module>
+    from datasets.imagenet import ImageNet
+  File "/mnt/beegfsstudents/home/3222225/cv-project/tda/datasets/__init__.py", line 1, in <module>
+    from .oxford_pets import OxfordPets
+  File "/mnt/beegfsstudents/home/3222225/cv-project/tda/datasets/oxford_pets.py", line 3, in <module>
+    from .utils import Datum, DatasetBase, read_json
+  File "/mnt/beegfsstudents/home/3222225/cv-project/tda/datasets/utils.py", line 6, in <module>
+    import gdown
+ModuleNotFoundError: No module named 'gdown'
