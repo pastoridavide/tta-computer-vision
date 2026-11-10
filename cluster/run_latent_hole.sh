@@ -33,9 +33,11 @@ echo "args:     $*"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 echo
 
-# Logs (and results.jsonl, one line per dataset) go to results/latent_hole/
+# Everything goes to stdout, i.e. results/latent_hole_<jobID>.out, like TDA and DOTA
+# (--log-path '' disables latent-hole's extra .log and results.jsonl).
+# Summary of all jobs: python cluster/collect_results.py -> results/summary.csv
 cd latent-hole
-python latent_hole.py --config configs --log-path ../results/latent_hole \
+python latent_hole.py --config configs --log-path '' \
     --datasets "${DATASETS}" --backbone ViT-B/16 --data-root ../dataset/ "$@"
 
 module purge

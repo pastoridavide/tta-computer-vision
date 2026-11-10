@@ -130,7 +130,8 @@ def get_arguments():
     parser.add_argument('--datasets', default='I', help='Datasets separated by "/". Example: I/A/V/R/S')
     parser.add_argument('--data-root', dest='data_root', default='./dataset/')
     parser.add_argument('--backbone', default='ViT-B/16', choices=['ViT-B/16', 'RN50'])
-    parser.add_argument('--log-path', dest='log_path', default='./log')
+    parser.add_argument('--log-path', dest='log_path', default='./log',
+                        help='Folder for the .log file and results.jsonl. Empty string = stdout only (cluster jobs).')
     parser.add_argument('--seed', type=int, default=1)
     # Overrides of the yaml values (for sweeps). None = keep the yaml value.
     parser.add_argument('--eta', type=float, help='Max step size of the shift.')
@@ -147,15 +148,18 @@ OVERRIDABLE = ['eta', 'warmup', 'steps', 'tau', 'precond', 'cov', 'use_prior']
 
 
 def setup_logger(log_path, name):
-    """Log to stdout and to a file (DOTA logs only to a file and can lose it)."""
-    os.makedirs(log_path, exist_ok=True)
+    """Log to stdout and, if log_path is set, to a file (DOTA logs only to a file and can lose it)."""
     logger = logging.getLogger('latent_hole')
     logger.setLevel(logging.INFO)
     logger.propagate = False
     for h in list(logger.handlers):
         logger.removeHandler(h)
     fmt = logging.Formatter('%(asctime)s %(message)s')
-    for h in (logging.StreamHandler(sys.stdout), logging.FileHandler(os.path.join(log_path, name + '.log'))):
+    handlers = [logging.StreamHandler(sys.stdout)]
+    if log_path:
+        os.makedirs(log_path, exist_ok=True)
+        handlers.append(logging.FileHandler(os.path.join(log_path, name + '.log')))
+    for h in handlers:
         h.setFormatter(fmt)
         logger.addHandler(h)
     return logger
@@ -227,6 +231,8 @@ def main():
               f"(CLIP {acc['clip']:.2f}, DOTA {acc['dota']:.2f}). ----")
 
         # One json line per run, so sweeps can be collected with a single file.
+        if not args.log_path:
+            continue
         with open(os.path.join(args.log_path, 'results.jsonl'), 'a') as f:
             f.write(json.dumps({'dataset': dataset_name, 'backbone': args.backbone, 'seed': args.seed,
                                 'date': date, 'config': cfg, **acc}) + '\n')

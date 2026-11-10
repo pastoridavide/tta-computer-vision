@@ -12,7 +12,12 @@ tda/           official TDA code (kdiAAA/TDA), unchanged          entry point: t
 dota/          official DOTA code (skylineeeeen/DOTA), unchanged  entry point: dota.py
 latent-hole/   our method: backbone from tda/ + DOTA's bits (utils.py, imagenet.py)  entry point: latent_hole.py
 cluster/       Slurm job scripts (run_tda.sh, run_dota.sh) + conda environment.yml
-results/       .out/.err of cluster jobs, committed from the cluster
+results/       standard output of every cluster job: only <method>_<jobID>.out/.err (committed from
+               the cluster). summary.csv = one row per job x dataset, regenerated from the .out files
+               with `python cluster/collect_results.py` (stdlib, runs on the Mac; never edit by hand).
+               JOBS.md = log of every job (purpose, commit, variables, results, reading), edited only
+               from the Mac: add a block whenever the user reports a new sbatch, fill it when the
+               results are pulled, then rerun collect_results.py
 docs/paper/    TDA and DOTA papers (PDF)
 docs/cluster/  Bocconi HPC cluster docs (pages 01–09 as Markdown + PDFs)
 docs/PASSAGGI.md  log of the setup steps done so far + open issues (Italian)
@@ -84,8 +89,8 @@ Do not try to deduplicate the shared code across folders.
    - Jobs: from `~/cv-project`, `sbatch cluster/run_tda.sh` / `cluster/run_dota.sh` (4 datasets,
      1 GPU, 8 CPUs, 1 h: two of them cannot run together, 16 > 12 CPUs). Output in `results/<job>_<jobID>.out/.err`, with date, node, commit, GPU on top.
      `sbatch cluster/run_latent_hole.sh [overrides]` runs latent-hole on 5 light datasets
-     (caltech101 dtd eurosat oxford_flowers ucf101; also reports CLIP and DOTA), logs + `results.jsonl`
-     in `results/latent_hole/`. 6 CPUs, so two variants run in parallel; overrides are named flags
+     (caltech101 dtd eurosat oxford_flowers ucf101; also reports CLIP and DOTA); runs with
+     `--log-path ''`, so all output is in the `.out` like TDA/DOTA (no extra files). 6 CPUs, so two variants run in parallel; overrides are named flags
      passed after the script (`sbatch cluster/run_latent_hole.sh --tau 100`), never bare values.
      latent-hole's DataLoader uses `$SLURM_CPUS_PER_TASK` workers (8 outside Slurm). First TDA job (749477) failed on missing `gdown` (now installed).
 
@@ -108,7 +113,9 @@ oxford_pets stanford_cars sun397 ucf101`. Folder layout: `tda/docs/DATASETS.md` 
 
 Final metric: TDA prints `---- TDA's test accuracy: xx.xx. ----`; DOTA logs
 `{'overall_fusion_accuracy': xx.xx, ...}`; latent-hole prints `---- Latent Hole's test accuracy ...`
-and appends to `log/results.jsonl`.
+and appends to `<log-path>/results.jsonl` (skipped with `--log-path ''`, as in cluster jobs).
+Results differ by up to ~0.4 between GPU nodes (even CLIP zero-shot): compare methods within the
+same job (latent-hole's same-stream CLIP/DOTA columns) or on the same node.
 
 ## Known quirks of the original code
 
