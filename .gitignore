@@ -10,9 +10,6 @@ dataset/
 wandb/
 outputs/
 
-# Notebook di lancio (Colab/Kaggle), non versionati
-notebooks/
-
 # Run logs
 log/
 
