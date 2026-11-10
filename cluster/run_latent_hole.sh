@@ -7,7 +7,7 @@
 #SBATCH --partition=stud
 #SBATCH --qos=stud
 #SBATCH --gpus=1
-#SBATCH --cpus-per-task=8
+#SBATCH --cpus-per-task=6   # QOS stud: max 12 CPUs per user, so two of these jobs run together
 #SBATCH --time=01:00:00
 #SBATCH --output=results/%x_%j.out
 #SBATCH --error=results/%x_%j.err

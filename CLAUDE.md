@@ -50,7 +50,13 @@ Do not try to deduplicate the shared code across folders.
    - Login `ssh 3222225@slogin.hpc.unibocconi.it` (VPN GlobalProtect off campus; the PDF tutorial's
      `slogin.unibocconi.it` is wrong). Login node `slnode01` (no GPU, no compute); GPU nodes `gnode0X`.
    - Slurm: `--account=3222225 --partition=stud --qos=stud`, `--gpus=1`, time limit 1 day,
-     max 2 running jobs per user, home quota 50 GB (`lquota`).
+     home quota 50 GB (`lquota`).
+   - QOS `stud` limits per user (`docs/cluster/04-resources.md`): **12 CPUs** in total (cores, not GB),
+     2 GPUs, 2 running jobs, 4 submitted. Jobs that would exceed a limit wait in the queue (`PD`),
+     so two jobs meant to run together need `--cpus-per-task` ≤ 6 each. RAM is separate: not set in
+     our scripts, so the default `DefMemPerCPU=8000` MB applies (≈ 48 GB with 6 CPUs); max 500 GB per node.
+     `--gpus=1` may give a MIG slice of an A100 rather than the full 80 GB GPU (check `nvidia-smi`
+     in the `.out` header).
    - Code: `~/cv-project` on the cluster is a git clone of this same repo (same GitHub remote), so
      code, scripts and configs there are whatever is pushed to `main`; update with `git pull`.
      Push from the cluster asks for username `pastoridavide` + a GitHub fine-grained token as password.
@@ -76,10 +82,12 @@ Do not try to deduplicate the shared code across folders.
    | Shell setup | `~/.bashrc` | `export LC_CTYPE=""` (Mac users, per docs) and a `conda init` block |
 
    - Jobs: from `~/cv-project`, `sbatch cluster/run_tda.sh` / `cluster/run_dota.sh` (4 datasets,
-     1 GPU, 8 CPUs, 1 h). Output in `results/<job>_<jobID>.out/.err`, with date, node, commit, GPU on top.
+     1 GPU, 8 CPUs, 1 h: two of them cannot run together, 16 > 12 CPUs). Output in `results/<job>_<jobID>.out/.err`, with date, node, commit, GPU on top.
      `sbatch cluster/run_latent_hole.sh [overrides]` runs latent-hole on 5 light datasets
      (caltech101 dtd eurosat oxford_flowers ucf101; also reports CLIP and DOTA), logs + `results.jsonl`
-     in `results/latent_hole/`. First TDA job (749477) failed on missing `gdown` (now installed).
+     in `results/latent_hole/`. 6 CPUs, so two variants run in parallel; overrides are named flags
+     passed after the script (`sbatch cluster/run_latent_hole.sh --tau 100`), never bare values.
+     latent-hole's DataLoader uses `$SLURM_CPUS_PER_TASK` workers (8 outside Slurm). First TDA job (749477) failed on missing `gdown` (now installed).
 
 ## Running the methods
 
