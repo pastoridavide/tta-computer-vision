@@ -1,4 +1,4 @@
-# Conda environment for TDA, DOTA and latent-hole on the Bocconi cluster.
+# Conda environment for TDA, DOTA, latent-hole and drift-adapter on the Bocconi cluster.
 # Created once on the login node (docs/cluster/08-modules.md):
 #   module load miniconda3
 #   conda env create -f cluster/environment.yml
@@ -21,3 +21,4 @@ dependencies:
   - wandb
   - gdown              # imported by datasets/utils.py in every method
   - sortedcontainers   # imported by dota/dota.py
+  - pyarrow            # drift-adapter: reads the ImageNet-C parquet files

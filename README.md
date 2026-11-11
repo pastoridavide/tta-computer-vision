@@ -14,6 +14,14 @@ build our own method, **latent-hole**, on the same backbone.
 
 Both papers are in `docs/paper/`.
 
+## Second study: drift-adapter
+
+`drift-adapter/` tests TDA on **continual test-time adaptation** streams (CIFAR-10-C, CIFAR-100-C,
+ImageNet-C with continual, recurring and gradual domain orders), where the test distribution keeps
+changing. It compares TDA's entropy-based cache with caches that forget (FIFO, fixed decay, and our
+drift-driven decay) at the same memory budget. Self-contained like the other folders; see
+`drift-adapter/README.md`.
+
 ## Repo layout
 
 Each method lives in its own **self-contained** folder, with its own copy of the shared code
@@ -24,6 +32,7 @@ the published versions and avoids import conflicts.
 tda/           official TDA code, unchanged          → python tda_runner.py
 dota/          official DOTA code, unchanged         → python dota.py
 latent-hole/   our method (DOTA's online Gaussians, embedding shift) → python latent_hole.py
+drift-adapter/ second study: TDA cache retention under continual shift → python drift_runner.py
 docs/paper/    TDA and DOTA papers
 docs/cluster/  Bocconi HPC cluster documentation (local only, not versioned)
 notebooks/     Colab / Kaggle launch notebooks (local only, not versioned)
