@@ -23,7 +23,7 @@ drift-driven decay) at the same memory budget. TDA runs from the original `tda/t
 (only the data loader is swapped); our variants are a copy of it with a different retention rule.
 See `drift-adapter/README.md`.
 
-## Repo layout
+## Repo layout 
 
 Each method lives in its own **self-contained** folder, with its own copy of the shared code
 (`clip/`, `datasets/`, `utils.py`). This duplicates some code but keeps the baselines identical to
