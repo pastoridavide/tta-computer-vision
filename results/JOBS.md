@@ -33,6 +33,7 @@ lanciato, **perché**, **con quale codice e quali variabili**, e cosa è uscito.
 
 | Job ID | Data | Metodo | Commit | Variante | Dataset | Stato |
 |---|---|---|---|---|---|---|
+| 754425 | 2026-11-11 | latent-hole | a4cd7b2 | default (τ=1) + diagnostiche | 5 leggeri | completato (gnode01) |
 | 751697 | 2026-11-10 | latent-hole | b6ef5ce | `--tau 100` | 5 leggeri | completato (gnode04) |
 | 751696 | 2026-11-10 | latent-hole | b6ef5ce | default (τ=1) | 5 leggeri | completato (gnode03) |
 | 749619 | 2026-11-09 | DOTA | c1cab9b | ufficiale | 4 | completato |
@@ -50,6 +51,42 @@ non il nostro codice (l'ipotesi fp16 vs fp32 era sbagliata). Conseguenza: confro
 job diversi non sono significative.
 
 ---
+
+## 754425 — latent-hole, default + diagnostiche
+
+- **Comando:** `sbatch cluster/run_latent_hole.sh`
+- **Risorse:** 1 GPU, 6 CPU, 1 h, nodo gnode01.
+- **Scopo:** stesso run di 751696, con le diagnostiche nuove nel log (commit a4cd7b2, il cui
+  messaggio "different initialization" è fuorviante: contiene solo le diagnostiche, il metodo è
+  invariato). Capire perché latent-hole resta sotto DOTA.
+- **Variabili:** uguali a 751696 (default yaml, τ=1).
+- **Controllo:** accuratezze identiche a 751696 su tutti i dataset (anche CLIP), quindi le
+  diagnostiche non cambiano il metodo; gnode01 e gnode03 danno gli stessi numeri.
+- **Risultati** (`khat` = accuratezza della classe verso cui tiriamo, argmax r = LDA pura con τ=1):
+
+  | | caltech101 | dtd | eurosat | oxford_flowers | ucf101 |
+  |---|---|---|---|---|---|
+  | CLIP | 94.16 | 44.44 | 47.57 | 71.30 | 66.77 |
+  | DOTA (stesso stream) | 94.16 | 47.70 | 63.28 | 75.23 | 72.61 |
+  | **khat (LDA pura)** | 88.40 | 48.05 | 64.43 | 74.75 | 71.00 |
+  | latent-hole τ=1 | 92.98 | 46.87 | 48.88 | 74.46 | 69.65 |
+  | khat=dota | 90.8 | 77.0 | 94.1 | 83.5 | 87.8 |
+  | ours≠clip | 3.7 | 17.0 | 14.3 | 10.9 | 13.2 |
+  | fix / break | 0.97 / 2.15 | 4.73 / 2.30 | 3.79 / 2.48 | 4.14 / 0.97 | 5.23 / 2.35 |
+  | r_max / r_ent | 94.6 / 3.9 | 69.0 / 28.6 | 62.2 / 45.5 | 89.2 / 7.5 | 92.0 / 5.2 |
+  | ours_top / clip_top | 9.7 / 9.7 | 6.0 / 6.0 | 23.8 / 26.0 | 4.6 / 4.2 | 3.1 / 2.4 |
+
+- **Lettura:**
+  - **La classe bersaglio è buona, lo spostamento non la trasferisce.** Su eurosat k̂ è giusta il
+    64.4% delle volte (più di DOTA, 63.3) e coincide con DOTA nel 94%, ma latent-hole cambia solo
+    il 14.3% delle predizioni di CLIP (fix 3.8, break 2.5) e resta a 48.9. Su dtd khat (48.05)
+    supera DOTA. Collo di bottiglia confermato: la lettura testuale di x' (livello 4).
+  - **Caltech: LDA pura peggio di CLIP** (88.4 vs 94.2): tirare verso k̂ rompe più di quanto
+    aggiusta (break 2.15 > fix 0.97), da cui il −1.2.
+  - **r non è sempre one-hot:** lo è su caltech/flowers/ucf (r_max ~90%+), non su eurosat
+    (r_max 62%, entropia 45%) e dtd (69%, 29%). La lettura "τ=1 ⇒ r one-hot" vale solo con molte
+    classi ben separate.
+  - **Nessun collasso con τ=1:** ours_top ≈ clip_top ovunque.
 
 ## 751697 — latent-hole, τ = 100
 

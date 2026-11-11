@@ -81,7 +81,7 @@ Do not try to deduplicate the shared code across folders.
 
    | What | Where on the cluster | Current content |
    |---|---|---|
-   | Datasets | `~/cv-project/dataset/` | `caltech-101`, `dtd`, `eurosat`, `ucf101`, `oxford_pets`, `oxford_flowers`, `food-101`, `fgvc_aircraft`, `stanford_cars`, `sun397` (test split only), `imagenet-adversarial`, `imagenet-rendition`. All listed datasets passed test-file/count validation on 2026-11-10. ImageNetV2 is currently incomplete (0/10,000 images); ImageNet-Sketch and ImageNet val are not yet confirmed. |
+   | Datasets | `~/cv-project/dataset/` | `caltech-101`, `dtd`, `eurosat`, `ucf101`, `oxford_pets`, `oxford_flowers`, `food-101`, `fgvc_aircraft`, `stanford_cars`, `imagenet-adversarial`, `imagenet-rendition`. All listed datasets passed test-file/count validation on 2026-11-10. `sun397` and `imagenet-sketch` deleted on 2026-11-11 to free home quota (43.5/50 GB used before; re-download from `koorye` if needed). `imagenet/` holds only `classnames.txt` (no images); ImageNetV2 is incomplete (0/10,000 images). `~/.conda` ≈ 9.8 GB, `~/.cache` ≈ 335 MB (mostly CLIP weights). |
    | CLIP weights | `~/.cache/clip/` | `ViT-B-16.pt` (RN50 not downloaded) |
    | Conda env `tta` | `~/.conda/envs/tta` | Python 3.10.22, PyTorch 1.11.0 (CUDA 11.1 build), torchvision 0.12.0, numpy 1.26.4, + pyyaml tqdm ftfy regex scipy scikit-learn wandb gdown sortedcontainers. Anaconda `defaults` ToS accepted at creation |
    | Shell setup | `~/.bashrc` | `export LC_CTYPE=""` (Mac users, per docs) and a `conda init` block |
