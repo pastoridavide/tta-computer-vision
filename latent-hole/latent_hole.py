@@ -98,8 +98,13 @@ class GaussianLandscape:
 
     @torch.no_grad()
     def shift(self, x, eta, steps=1, tau=1.0, precond='sigma', use_prior=False):
-        """Move x (B, d) uphill on log p. Returns the moved, renormalized embedding."""
+        """Move x (B, d) uphill on log p.
+
+        Returns the moved, renormalized embedding and the responsibilities r (B, K) of the first
+        step (for the diagnostics in the log).
+        """
         log_prior = torch.log(self.c / self.c.sum()) if use_prior else 0.
+        r_first = None
         for _ in range(steps):
             if self.cov == 'shared':
                 # log N(x; mu_k, Sigma) up to a term equal for all classes: the LDA scores.
@@ -119,9 +124,11 @@ class GaussianLandscape:
                     step = grad @ self.Sigma_bar
                 else:
                     step = grad / self.lambda_scale
+            if r_first is None:
+                r_first = r
             x = x + eta * step
             x = x / x.norm(dim=-1, keepdim=True)
-        return x
+        return x, r_first
 
 
 def get_arguments():
@@ -165,11 +172,44 @@ def setup_logger(log_path, name):
     return logger
 
 
+def mean(v):
+    return sum(v) / len(v)
+
+
+def collapse_stats(counts):
+    """How spread the predictions are: number of distinct classes predicted, share of the top one (%)."""
+    return int((counts > 0).sum()), 100. * counts.max().item() / counts.sum().item()
+
+
 def run_test(cfg, loader, clip_model, clip_weights, landscape, logger, log_every=1000):
-    """One online pass. Also tracks CLIP zero-shot and DOTA on the same stream, for reference."""
+    """One online pass. Also tracks CLIP zero-shot and DOTA on the same stream, for reference.
+
+    Returns (accuracies, diagnostics). Accuracies: clip, dota, latent_hole, and khat = accuracy of
+    the class with the largest responsibility (the mean the shift pulls towards; with tau=1 the pure
+    LDA prediction). Diagnostics (all in %, means over the stream so far):
+      khat=clip / khat=dota  how often khat agrees with CLIP / DOTA's prediction
+      ours!=clip             how often the shift changes CLIP's prediction
+      fix / break            changed predictions that turn wrong->right / right->wrong
+                             (as % of all images: latent_hole - clip = fix - break)
+      r_max / r_ent          mean largest responsibility / mean entropy of r normalized by log K
+                             (100 = uniform, 0 = one-hot)
+      eta_t                  current step size (warm-up)
+      ours_cls / ours_top    distinct classes predicted by latent_hole / share of the most frequent
+      clip_cls / clip_top    same for CLIP (to compare against: a collapse shows up as top >> clip_top)
+    """
     K = clip_weights.shape[1]
     W_text = clip_weights.float()
-    accs = {'clip': [], 'dota': [], 'latent_hole': []}
+    accs = {'clip': [], 'dota': [], 'latent_hole': [], 'khat': []}
+    diag = {'khat=clip': [], 'khat=dota': [], 'ours!=clip': [], 'fix': [], 'break': [],
+            'r_max': [], 'r_ent': []}
+    counts = {'ours': torch.zeros(K, device='cuda'), 'clip': torch.zeros(K, device='cuda')}
+
+    def diagnostics(eta_t):
+        out = {k: mean(v) for k, v in diag.items()}
+        out['eta_t'] = eta_t
+        for name, c in counts.items():
+            out[name + '_cls'], out[name + '_top'] = collapse_stats(c)
+        return out
 
     with torch.no_grad():
         for i, (images, target) in enumerate(tqdm(loader, desc='Processed test images: ')):
@@ -182,8 +222,8 @@ def run_test(cfg, loader, clip_model, clip_weights, landscape, logger, log_every
             # because the Gaussians start flat and uninformative.
             seen_per_class = i / K
             eta_t = cfg['eta'] * (min(1.0, seen_per_class / cfg['warmup']) if cfg['warmup'] > 0 else 1.0)
-            x_new = landscape.shift(x / x.norm(dim=-1, keepdim=True), eta_t, steps=cfg['steps'],
-                                    tau=cfg['tau'], precond=cfg['precond'], use_prior=bool(cfg['use_prior']))
+            x_new, r = landscape.shift(x / x.norm(dim=-1, keepdim=True), eta_t, steps=cfg['steps'],
+                                       tau=cfg['tau'], precond=cfg['precond'], use_prior=bool(cfg['use_prior']))
             ours_logits = 100. * x_new @ W_text
 
             # DOTA reference: same Gaussians, fusion of the LDA scores into CLIP's logits.
@@ -193,6 +233,22 @@ def run_test(cfg, loader, clip_model, clip_weights, landscape, logger, log_every
             accs['clip'].append(cls_acc(clip_logits, target))
             accs['dota'].append(cls_acc(dota_logits, target))
             accs['latent_hole'].append(cls_acc(ours_logits, target))
+            accs['khat'].append(cls_acc(r, target))
+
+            # Diagnostics (batch of 1 image: index 0).
+            y = target[0].item()
+            p_clip, p_dota = clip_logits.argmax(-1)[0].item(), dota_logits.argmax(-1)[0].item()
+            p_ours, khat = ours_logits.argmax(-1)[0].item(), r.argmax(-1)[0].item()
+            diag['khat=clip'].append(100. * (khat == p_clip))
+            diag['khat=dota'].append(100. * (khat == p_dota))
+            diag['ours!=clip'].append(100. * (p_ours != p_clip))
+            diag['fix'].append(100. * (p_ours != p_clip and p_ours == y))
+            diag['break'].append(100. * (p_ours != p_clip and p_clip == y))
+            diag['r_max'].append(100. * r.max().item())
+            r_ent = -(r * torch.log(r.clamp_min(1e-12))).sum().item() / np.log(K)
+            diag['r_ent'].append(100. * r_ent)
+            counts['ours'][p_ours] += 1
+            counts['clip'][p_clip] += 1
 
             # Update the Gaussians with CLIP's zero-shot probabilities (never with our own output).
             landscape.fit(feats, prob_map)
@@ -200,9 +256,12 @@ def run_test(cfg, loader, clip_model, clip_weights, landscape, logger, log_every
 
             if (i + 1) % log_every == 0:
                 logger.info('[%d] ' % (i + 1) + ' | '.join(
-                    '%s %.2f' % (k, sum(v) / len(v)) for k, v in accs.items()))
+                    '%s %.2f' % (k, mean(v)) for k, v in accs.items()))
+                logger.info('[%d] diag ' % (i + 1) + ' | '.join(
+                    ('%s %.2f' if isinstance(v, float) else '%s %d') % (k, v)
+                    for k, v in diagnostics(eta_t).items()))
 
-    return {k: sum(v) / len(v) for k, v in accs.items()}
+    return {k: mean(v) for k, v in accs.items()}, diagnostics(eta_t)
 
 
 def main():
@@ -225,8 +284,9 @@ def main():
         landscape = GaussianLandscape(num_classes=clip_weights.shape[1], dim=clip_weights.shape[0],
                                       sigma=cfg['sigma'], epsilon=cfg['epsilon'], cov=cfg['cov'])
 
-        acc = run_test(cfg, test_loader, clip_model, clip_weights, landscape, logger)
+        acc, diag = run_test(cfg, test_loader, clip_model, clip_weights, landscape, logger)
         logger.info(f'{dataset_name} results: {acc}')
+        logger.info(f'{dataset_name} diagnostics: {diag}')
         print(f"---- Latent Hole's test accuracy on {dataset_name}: {acc['latent_hole']:.2f} "
               f"(CLIP {acc['clip']:.2f}, DOTA {acc['dota']:.2f}). ----")
 
@@ -235,7 +295,7 @@ def main():
             continue
         with open(os.path.join(args.log_path, 'results.jsonl'), 'a') as f:
             f.write(json.dumps({'dataset': dataset_name, 'backbone': args.backbone, 'seed': args.seed,
-                                'date': date, 'config': cfg, **acc}) + '\n')
+                                'date': date, 'config': cfg, **acc, 'diagnostics': diag}) + '\n')
 
 
 if __name__ == '__main__':
