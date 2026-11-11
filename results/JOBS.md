@@ -33,6 +33,8 @@ lanciato, **perché**, **con quale codice e quali variabili**, e cosa è uscito.
 
 | Job ID | Data | Metodo | Commit | Variante | Dataset | Stato |
 |---|---|---|---|---|---|---|
+| 754510 | 2026-11-11 | latent-hole | 4e7a6c2 | `--init-mean text --c0 10` | 5 leggeri | completato (gnode01) |
+| 754509 | 2026-11-11 | latent-hole | 4e7a6c2 | `--init-mean text --c0 1` | 5 leggeri | completato (gnode01) |
 | 754425 | 2026-11-11 | latent-hole | a4cd7b2 | default (τ=1) + diagnostiche | 5 leggeri | completato (gnode01) |
 | 751697 | 2026-11-10 | latent-hole | b6ef5ce | `--tau 100` | 5 leggeri | completato (gnode04) |
 | 751696 | 2026-11-10 | latent-hole | b6ef5ce | default (τ=1) | 5 leggeri | completato (gnode03) |
@@ -51,6 +53,53 @@ non il nostro codice (l'ipotesi fp16 vs fp32 era sbagliata). Conseguenza: confro
 job diversi non sono significative.
 
 ---
+
+## 754509 / 754510 — latent-hole, medie iniziali dal testo, c₀ = 1 e c₀ = 10
+
+- **Comandi:** `sbatch cluster/run_latent_hole.sh --init-mean text --c0 1` (754509) e
+  `... --c0 10` (754510), lanciati insieme, entrambi su gnode01.
+- **Scopo:** far partire le medie di classe dai text embedding w_k invece che da 0.001, con
+  il prior pesato come 1 immagine (normale) o 10 immagini (forte). c₀ pesa solo le medie; la
+  covarianza resta con pseudo-conteggio 1. La colonna DOTA usa Gaussiane separate con
+  l'inizializzazione di DOTA, quindi resta il riferimento originale.
+- **Ipotesi:** k̂ migliore a inizio stream (le medie partono al posto giusto); rischio con c₀
+  alto che le medie restino a metà tra regione del testo e regione delle immagini.
+- **Variabili:** default yaml (τ=1, η=0.5, warm-up 10, 1 passo, `cov: shared`) + `init_mean: text`, `c0`.
+- **Diagnostiche nuove:** `text(mu)=khat` (il testo legge μ_k̂ come k̂) e `ours=khat`.
+- **Risultati** (754425 = stesso nodo, medie a 0.001, per confronto):
+
+  | | caltech101 | dtd | eurosat | oxford_flowers | ucf101 | media |
+  |---|---|---|---|---|---|---|
+  | CLIP | 94.16 | 44.44 | 47.57 | 71.30 | 66.77 | 64.85 |
+  | DOTA (stesso stream) | 94.16 | 47.70 | 63.28 | 75.23 | 72.61 | 70.60 |
+  | latent-hole, medie 0.001 (754425) | 92.98 | 46.87 | 48.88 | 74.46 | 69.65 | 66.57 |
+  | **latent-hole, testo c₀=1** | 93.71 | **47.99** | 49.46 | **75.64** | 71.69 | 67.70 |
+  | latent-hole, testo c₀=10 | 93.39 | 46.45 | 51.15 | 67.60 | 67.51 | 65.22 |
+
+  Diagnostiche a fine stream (c₀=1 / c₀=10):
+
+  | | caltech101 | dtd | eurosat | oxford_flowers | ucf101 |
+  |---|---|---|---|---|---|
+  | khat | 92.25 / 92.37 | 49.11 / 45.04 | 61.26 / 60.43 | 72.84 / 63.38 | 71.29 / 66.88 |
+  | text(mu)=khat | 100 / 100 | 100 / 100 | 76.0 / 93.1 | 99.6 / 100 | 100 / 100 |
+  | ours=khat | 96.7 / 98.1 | 83.8 / 90.7 | 63.9 / 68.0 | 90.7 / 92.6 | 92.6 / 96.9 |
+  | fix / break | 1.50 / 1.95 — 1.58 / 2.35 | 6.03 / 2.42 — 5.79 / 3.78 | 4.15 / 2.33 — 5.47 / 1.89 | 5.85 / 1.54 — 4.06 / 7.75 | 7.93 / 3.01 — 5.47 / 4.73 |
+  | ours_top (clip_top) | 9.7 / 9.7 (9.7) | 5.9 / 6.9 (6.0) | 23.0 / 25.6 (26.2) | 4.6 / 9.0 (4.2) | 2.6 / 3.1 (2.3) |
+
+- **Lettura:**
+  - **c₀=1 migliora su tutti e 5 i dataset** rispetto alle medie a 0.001 (da +0.6 a +2.0, media
+    +1.1) e **supera DOTA su dtd e flowers**. Distacco medio da DOTA: da 4.0 a 2.9.
+  - **c₀=10 è troppo forte dove ci sono poche immagini per classe:** flowers −6.9 (circa 24
+    immagini per classe, il testo pesa ancora tanto a fine stream), con collasso parziale
+    (ours_top 9.0 contro 4.2 di CLIP, break 7.75 > fix 4.06). Su eurosat (810 immagini per
+    classe) invece è la variante migliore (51.15).
+  - **Dove il testo sa leggere le medie, la predizione segue k̂.** Su caltech, flowers e ucf
+    `text(mu)=khat` ≈ 100% e `ours=khat` 90–97%: il limite è la qualità di k̂ (LDA pura), che
+    resta sotto DOTA (caltech 92.3 contro 94.2, ucf 71.3 contro 72.6).
+  - **Eurosat è diverso:** le medie si allontanano dal testo (`text(mu)=khat` cala lungo lo stream,
+    95 → 76 con c₀=1) e r è morbido (r_max 63%), quindi `ours=khat` è solo 64% e k̂ (61%) non
+    arriva in uscita (49.5). Lì il collo di bottiglia resta la lettura testuale.
+  - CLIP e DOTA sullo stesso nodo variano fino a 0.08 tra i job (dtd 44.39 / 44.44): rumore.
 
 ## 754425 — latent-hole, default + diagnostiche
 
