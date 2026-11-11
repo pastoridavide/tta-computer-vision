@@ -20,7 +20,6 @@ import os
 import numpy as np
 from PIL import Image
 
-from .imagenet_classes import imagenet_classes, imagenet_templates
 
 # The 15 standard corruptions, in the order used by CoTTA (and most CTTA papers).
 CORRUPTIONS = [
@@ -122,19 +121,25 @@ class CifarC:
         return NpyStore(os.path.join(self.dir, f"{corruption}.npy"), (severity - 1) * self._per_sev, indices)
 
 
+def _tda_imagenet_names():
+    """Class names and the 7 prompt templates exactly as TDA uses them (tda/datasets/imagenet.py,
+    importable because tda_ctta.py puts tda/ on sys.path)."""
+    from datasets.imagenet import imagenet_classes, imagenet_templates
+    return imagenet_classes, imagenet_templates
+
+
 class ImageNetC:
     """ImageNet-C from the parquet mirror: 50,000 rows per (corruption, severity), sorted by class.
 
     The `label` column is the index of the WordNet id in sorted order, which matches the order of
-    `imagenet_classes` (checked on the dataset card on 2026-11-11: label 0 = n01440764 = tench).
+    TDA's `imagenet_classes` (checked on the dataset card on 2026-11-11: label 0 = n01440764 = tench).
     """
 
     def __init__(self, root):
         self.dir = os.path.join(root, "imagenet-c", "data")
         if not os.path.isdir(self.dir):
             raise FileNotFoundError(f"{self.dir} not found (see scripts/download_data.sh)")
-        self.classnames = imagenet_classes
-        self.templates = imagenet_templates
+        self.classnames, self.templates = _tda_imagenet_names()
         self.corruptions = [c for c in CORRUPTIONS if os.path.isdir(os.path.join(self.dir, c))]
         self.severities = sorted({int(os.path.basename(p).split("_")[1])
                                   for c in self.corruptions

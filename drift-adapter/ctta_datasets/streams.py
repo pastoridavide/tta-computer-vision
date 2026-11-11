@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from datasets.corruptions import CORRUPTIONS
+from .corruptions import CORRUPTIONS
 
 GRADUAL_SEVERITIES = [1, 2, 3, 4, 5, 4, 3, 2, 1]
 

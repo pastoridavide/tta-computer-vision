@@ -1,6 +1,8 @@
 """Build results/summary.csv from every results/<method>_<jobID>.out.
 
-One row per (job, dataset), same columns for TDA, DOTA and latent-hole. The .out files are the
+One row per (job, dataset), same columns for TDA, DOTA and latent-hole. drift-adapter jobs give one
+row per (job, method) with method `drift-<method>` and the extra `protocol` / `recovery` columns
+(empty for the other methods); their other metrics stay in the .out as diagnostics. The .out files are the
 only source of truth; this file can be regenerated at any time (stdlib only, runs on the Mac too):
 
     python cluster/collect_results.py
@@ -15,7 +17,7 @@ from pathlib import Path
 
 RESULTS = Path(__file__).resolve().parent.parent / 'results'
 COLUMNS = ['job_id', 'method', 'date', 'node', 'commit', 'args', 'dataset',
-           'accuracy', 'clip_same_stream', 'dota_same_stream', 'config']
+           'accuracy', 'clip_same_stream', 'dota_same_stream', 'config', 'protocol', 'recovery']
 
 
 def literal_dict(text):
@@ -75,7 +77,34 @@ def parse_latent_hole(lines):
     return rows
 
 
-PARSERS = {'tda': parse_tda, 'dota': parse_dota, 'latent_hole': parse_latent_hole}
+def parse_drift(lines):
+    """drift-adapter (tda_ctta.py): several methods on one stream, one row per method.
+
+    'protocol: ...' once at the top; per method '==== method: <m>', TDA's own config print, then
+    '<ds> results (<m>): {accuracy, recovery}'. The 'clip' method gives clip_same_stream to all rows.
+    """
+    rows, protocol, method, config = [], '', None, None
+    for i, line in enumerate(lines):
+        if line.startswith('protocol: '):
+            protocol = line[len('protocol: '):].strip()
+        elif m := re.match(r'^==== method: (\S+) ', line):
+            method, config = m.group(1), None
+        elif method and 'Running dataset configurations' in line:
+            nxt = next(l for l in lines[i + 1:] if l.strip())
+            config = literal_dict(nxt)
+        elif m := re.match(r'^(\S+) results \((\S+)\): \{', line):
+            res = literal_dict(line)
+            rows.append({'dataset': m.group(1), 'method': f'drift-{m.group(2)}', 'config': config,
+                         'accuracy': res['accuracy'], 'recovery': res.get('recovery'),
+                         'protocol': protocol})
+    clip = {r['dataset']: r['accuracy'] for r in rows if r['method'] == 'drift-clip'}
+    for r in rows:
+        if r['dataset'] in clip and r['method'] != 'drift-clip':
+            r['clip_same_stream'] = clip[r['dataset']]
+    return rows
+
+
+PARSERS = {'tda': parse_tda, 'dota': parse_dota, 'latent_hole': parse_latent_hole, 'drift': parse_drift}
 
 
 def main():
@@ -89,15 +118,17 @@ def main():
         head = parse_header(lines)
         for r in PARSERS[method](lines):
             out_rows.append({
-                'job_id': job_id, 'method': method, 'date': head.get('date', ''),
+                'job_id': job_id, 'method': r.get('method', method), 'date': head.get('date', ''),
                 'node': head.get('node', ''), 'commit': head.get('commit', ''),
                 'args': head.get('args', ''), 'dataset': r['dataset'],
                 'accuracy': round(r['accuracy'], 2),
                 'clip_same_stream': round(r['clip_same_stream'], 2) if 'clip_same_stream' in r else '',
                 'dota_same_stream': round(r['dota_same_stream'], 2) if 'dota_same_stream' in r else '',
                 'config': json.dumps(r['config'], sort_keys=True) if r['config'] else '',
+                'protocol': r.get('protocol', ''),
+                'recovery': round(r['recovery'], 2) if r.get('recovery') is not None else '',
             })
-    out_rows.sort(key=lambda r: (int(r['job_id']), r['dataset']))
+    out_rows.sort(key=lambda r: (int(r['job_id']), r['dataset'], r['method']))
     with open(RESULTS / 'summary.csv', 'w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=COLUMNS)
         writer.writeheader()

@@ -1,4 +1,4 @@
-# CIFAR-10-C: TDA cache + retention policies (drift_runner.py).
+# CIFAR-10-C: TDA cache + retention policies.
 # Cache values are TDA's ImageNet ones (tda/configs/imagenet.yaml): TDA has no config for the
 # corruption benchmarks. Retention values are untuned starting points: tune them on a
 # development stream (different seed/order), never on the final evaluation stream.
@@ -23,14 +23,13 @@ negative:
     lower: 0.03
     upper: 1.0
 
-# --- Retention policies (cache.py); time unit = one test image ---
+# --- Retention policies (tda_drift.py; ignored by the original TDA) ---
+# Time unit = one test image. tda_ctta.py sets retention.policy from --methods.
 retention:
-  update_before_predict: True   # TDA inserts the current image before reading the cache
   decay:
     lam0: 1.0e-3                # entry weight drops by e every 1/lam0 images
-  drift:
+  adaptive:
     lam0: 1.0e-4                # base decay when nothing changes
     kappa: 0.1                  # extra decay per unit of discrepancy above delta
     delta: 0.05                 # discrepancy tolerated without extra decay
-    momentum: 0.9               # EMA of recent features per class
-    signal: class               # class (one clock per class) | global (one shared clock)
+    momentum: 0.9               # EMA of the recent features of each class

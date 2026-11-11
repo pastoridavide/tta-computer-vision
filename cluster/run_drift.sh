@@ -1,10 +1,11 @@
 #!/bin/bash
-# Run drift-adapter (TDA + cache-retention policies on CTTA streams). Submit from the repo root:
-#   sbatch cluster/run_drift.sh                                   # CIFAR-10-C, continual, all policies
+# Run drift-adapter: original TDA (tda/tda_runner.py), CLIP zero-shot and our cache-retention
+# variants on the same CTTA stream. Submit from the repo root:
+#   sbatch cluster/run_drift.sh                                   # CIFAR-10-C, continual, all methods
 #   sbatch cluster/run_drift.sh --protocol recurring --rounds 5 --n-per-domain 2000
 #   sbatch cluster/run_drift.sh --dataset imagenetc --n-per-domain 5000
-#   sbatch cluster/run_drift.sh --set drift.kappa=0.2 drift.delta=0.1 --policies entropy,drift
-# Extra arguments go to drift_runner.py and override the defaults below (last value wins).
+#   sbatch cluster/run_drift.sh --methods tda,adaptive --set retention.adaptive.kappa=0.2
+# Extra arguments go to tda_ctta.py and override the defaults below (last value wins).
 #SBATCH --job-name=drift
 #SBATCH --account=3222225
 #SBATCH --partition=stud
@@ -31,11 +32,10 @@ echo "args:     $*"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 echo
 
-# CLIP outputs are cached in drift-adapter/features/ (gitignored): a second job on the same
-# stream (e.g. a hyperparameter sweep) skips CLIP and only replays the caches.
-# Summary of all drift jobs: python drift-adapter/scripts/collect_drift.py -> results/drift_summary.csv
+# Everything goes to stdout, i.e. results/drift_<jobID>.out, like TDA, DOTA and latent-hole
+# (--log-path '' disables the extra .log and results.jsonl).
 cd drift-adapter
-python drift_runner.py --dataset cifar10c --protocol continual --data-root ../dataset/ \
-    --backbone ViT-B/16 --feature-cache features "$@"
+python tda_ctta.py --dataset cifar10c --protocol continual --data-root ../dataset/ \
+    --backbone ViT-B/16 --log-path '' "$@"
 
 module purge

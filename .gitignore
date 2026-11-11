@@ -15,6 +15,3 @@ log/
 
 docs
 
-
-# drift-adapter: cached CLIP outputs (large, regenerable)
-drift-adapter/features/
