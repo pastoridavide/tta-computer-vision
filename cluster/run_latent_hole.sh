@@ -8,13 +8,17 @@
 #SBATCH --qos=stud
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=6   # QOS stud: max 12 CPUs per user, so two of these jobs run together
-#SBATCH --time=01:00:00
+#SBATCH --time=06:00:00     # all datasets; ImageNet-R/A use 64 AugMix views per image (slow)
 #SBATCH --output=results/%x_%j.out
 #SBATCH --error=results/%x_%j.err
 
-# The 5 lightest cross-domain datasets (all on the cluster). The same stream also reports
-# CLIP zero-shot and DOTA, so no separate baseline job is needed for comparison.
-DATASETS="caltech101/dtd/eurosat/oxford_flowers/ucf101"
+# Every dataset currently on the cluster: the 5 light cross-domain ones first (same order as
+# the earlier jobs), then the other cross-domain ones, then OOD (ImageNet-A, -R) last because
+# they are the slowest. sun397, ImageNet, -V2, -Sketch are not on the cluster (see CLAUDE.md).
+# The same stream also reports CLIP zero-shot and DOTA, so no separate baseline job is needed.
+# Quick run on fewer datasets: pass e.g. --datasets eurosat/dtd after the script (the last
+# --datasets wins; the header's "datasets:" line then still shows this list, "args:" the real one).
+DATASETS="caltech101/dtd/eurosat/oxford_flowers/ucf101/oxford_pets/fgvc/stanford_cars/food101/A/R"
 
 # One DataLoader worker per CPU, no extra threads (docs/cluster/05-submit-jobs.md)
 export OMP_NUM_THREADS=1

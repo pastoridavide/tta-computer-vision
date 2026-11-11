@@ -107,8 +107,9 @@ Do not try to deduplicate the shared code across folders.
 
    - Jobs: from `~/cv-project`, `sbatch cluster/run_tda.sh` / `cluster/run_dota.sh` (4 datasets,
      1 GPU, 8 CPUs, 1 h: two of them cannot run together, 16 > 12 CPUs). Output in `results/<job>_<jobID>.out/.err`, with date, node, commit, GPU on top.
-     `sbatch cluster/run_latent_hole.sh [overrides]` runs latent-hole on 5 light datasets
-     (caltech101 dtd eurosat oxford_flowers ucf101; also reports CLIP and DOTA); runs with
+     `sbatch cluster/run_latent_hole.sh [overrides]` runs latent-hole on every dataset on the
+     cluster (caltech101 dtd eurosat oxford_flowers ucf101 oxford_pets fgvc stanford_cars food101 A R,
+     6 h limit; `--datasets a/b` after the script for a quick subset; also reports CLIP and DOTA); runs with
      `--log-path ''`, so all output is in the `.out` like TDA/DOTA (no extra files). 6 CPUs, so two variants run in parallel; overrides are named flags
      passed after the script (`sbatch cluster/run_latent_hole.sh --tau 100`), never bare values.
      latent-hole's DataLoader uses `$SLURM_CPUS_PER_TASK` workers (8 outside Slurm). First TDA job (749477) failed on missing `gdown` (now installed).
