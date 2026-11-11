@@ -52,14 +52,47 @@ CIFAR_TEMPLATES = ["a photo of a {}."]
 
 
 class ImageStore:
-    """Selected images of one (corruption, severity) split, indexable by original row index."""
+    """Selected images of one (corruption, severity) split, indexable by original row index.
 
-    def __init__(self, indices, getter):
+    Plain classes (no closures) so that stores can be pickled into DataLoader workers.
+    """
+
+    def __init__(self, indices):
         self._pos = {int(i): k for k, i in enumerate(indices)}
-        self._getter = getter
 
     def __getitem__(self, idx):
-        return self._getter(self._pos[int(idx)])
+        return self._get(self._pos[int(idx)])
+
+
+class NpyStore(ImageStore):
+    """Rows of a CIFAR-C .npy, opened with mmap in each process on first access."""
+
+    def __init__(self, path, offset, indices):
+        super().__init__(indices)
+        self.path, self.offset, self.rows = path, offset, np.asarray(indices)
+        self._arr = None
+
+    def __getstate__(self):
+        return {**self.__dict__, "_arr": None}
+
+    def _get(self, k):
+        if self._arr is None:
+            self._arr = np.load(self.path, mmap_mode="r")
+        return Image.fromarray(np.asarray(self._arr[self.offset + self.rows[k]]))
+
+
+class BytesStore(ImageStore):
+    """Encoded images in one flat uint8 buffer (cheap to share with forked workers)."""
+
+    def __init__(self, blobs, indices):
+        super().__init__(indices)
+        self.offsets = np.zeros(len(blobs) + 1, dtype=np.int64)
+        self.offsets[1:] = np.cumsum([len(b) for b in blobs])
+        self.buf = np.frombuffer(b"".join(blobs), dtype=np.uint8)
+
+    def _get(self, k):
+        data = self.buf[self.offsets[k]:self.offsets[k + 1]].tobytes()
+        return Image.open(io.BytesIO(data)).convert("RGB")
 
 
 class CifarC:
@@ -85,11 +118,8 @@ class CifarC:
         return self._labels[s:s + self._per_sev].astype(np.int64)
 
     def load(self, corruption, severity, indices):
-        # mmap: nothing is read until an image is requested; safe to share with DataLoader workers.
-        arr = np.load(os.path.join(self.dir, f"{corruption}.npy"), mmap_mode="r")
-        offset = (severity - 1) * self._per_sev
-        indices = np.asarray(indices)
-        return ImageStore(indices, lambda k: Image.fromarray(np.asarray(arr[offset + indices[k]])))
+        # mmap: nothing is read until an image is requested
+        return NpyStore(os.path.join(self.dir, f"{corruption}.npy"), (severity - 1) * self._per_sev, indices)
 
 
 class ImageNetC:
@@ -129,26 +159,14 @@ class ImageNetC:
         return len(self.labels(corruption, severity))
 
     def load(self, corruption, severity, indices):
-        """Read only the selected JPEG bytes and keep them in one flat buffer.
-
-        One numpy buffer (instead of many Python bytes objects) stays shared with forked
-        DataLoader workers without being copied.
-        """
+        """Read only the selected JPEG bytes (the full parquet is read, then dropped)."""
         import pyarrow as pa
         import pyarrow.parquet as pq
         table = pa.concat_tables([pq.read_table(f, columns=["image"]) for f in self._files(corruption, severity)])
         picked = table.take(pa.array(np.asarray(indices, dtype=np.int64))).column("image").combine_chunks()
         blobs = picked.field("bytes").to_pylist()
         del table, picked
-        offsets = np.zeros(len(blobs) + 1, dtype=np.int64)
-        offsets[1:] = np.cumsum([len(b) for b in blobs])
-        buf = np.frombuffer(b"".join(blobs), dtype=np.uint8)
-        del blobs
-
-        def get(k):
-            return Image.open(io.BytesIO(buf[offsets[k]:offsets[k + 1]].tobytes())).convert("RGB")
-
-        return ImageStore(indices, get)
+        return BytesStore(blobs, indices)
 
 
 def build_corruption_dataset(name, root):

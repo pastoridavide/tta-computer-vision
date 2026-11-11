@@ -57,7 +57,8 @@ def get_clip_logits(images, clip_model, clip_weights, device):
     logits = 100. * feats @ clip_weights
     if feats.size(0) > 1:
         ent = softmax_entropy(logits)
-        sel = torch.argsort(ent, descending=False)[:int(ent.size(0) * 0.1)]
+        # max(1, .): TDA keeps int(0.1 * views) views, i.e. none with < 10 views; same as TDA for 63
+        sel = torch.argsort(ent, descending=False)[:max(1, int(ent.size(0) * 0.1))]
         out = logits[sel]
         feats = feats[sel].mean(0).unsqueeze(0)
         logits = out.mean(0).unsqueeze(0)
