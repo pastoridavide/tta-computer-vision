@@ -1,0 +1,67 @@
+date:     Wed Nov 11 11:53:32 AM CET 2026
+node:     gnode01
+commit:   a4cd7b2
+datasets: caltech101/dtd/eurosat/oxford_flowers/ucf101
+args:     
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+
+2026-11-11 11:53:48,488 Processing caltech101 with config {'epsilon': 0.002, 'sigma': 0.002, 'eta': 0.5, 'warmup': 10, 'steps': 1, 'tau': 1.0, 'precond': 'sigma', 'cov': 'shared', 'use_prior': 0, 'dota_eta': 0.3, 'dota_rho': 0.02}
+Reading split from ../dataset/caltech-101/split_zhou_Caltech101.json
+2026-11-11 11:54:03,051 [1000] clip 93.60 | dota 93.60 | latent_hole 93.40 | khat 82.20
+2026-11-11 11:54:03,055 [1000] diag khat=clip 82.40 | khat=dota 83.10 | ours!=clip 2.10 | fix 0.80 | break 1.00 | r_max 90.74 | r_ent 7.45 | eta_t 0.50 | ours_cls 100 | ours_top 9.40 | clip_cls 100 | clip_top 9.40
+2026-11-11 11:54:13,478 [2000] clip 94.05 | dota 93.90 | latent_hole 92.95 | khat 87.15
+2026-11-11 11:54:13,481 [2000] diag khat=clip 87.55 | khat=dota 89.25 | ours!=clip 3.35 | fix 0.90 | break 2.00 | r_max 93.87 | r_ent 4.53 | eta_t 0.50 | ours_cls 100 | ours_top 9.80 | clip_cls 100 | clip_top 9.80
+2026-11-11 11:54:18,461 caltech101 results: {'clip': 94.15821501014199, 'dota': 94.15821501014199, 'latent_hole': 92.9817444219067, 'khat': 88.39756592292089}
+2026-11-11 11:54:18,463 caltech101 diagnostics: {'khat=clip': 88.84381338742394, 'khat=dota': 90.75050709939148, 'ours!=clip': 3.6511156186612577, 'fix': 0.973630831643002, 'break': 2.150101419878296, 'r_max': 94.55784171759235, 'r_ent': 3.9229562098005784, 'eta_t': 0.5, 'ours_cls': 100, 'ours_top': 9.695740365111561, 'clip_cls': 100, 'clip_top': 9.695740365111561}
+---- Latent Hole's test accuracy on caltech101: 92.98 (CLIP 94.16, DOTA 94.16). ----
+2026-11-11 11:54:18,473 Processing dtd with config {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.5, 'warmup': 10, 'steps': 1, 'tau': 1.0, 'precond': 'sigma', 'cov': 'shared', 'use_prior': 0, 'dota_eta': 0.3, 'dota_rho': 0.02}
+Reading split from ../dataset/dtd/split_zhou_DescribableTextures.json
+2026-11-11 11:54:28,644 [1000] clip 43.40 | dota 46.00 | latent_hole 45.30 | khat 45.20
+2026-11-11 11:54:28,647 [1000] diag khat=clip 62.70 | khat=dota 71.60 | ours!=clip 14.50 | fix 4.20 | break 2.30 | r_max 65.28 | r_ent 32.62 | eta_t 0.50 | ours_cls 46 | ours_top 6.20 | clip_cls 45 | clip_top 6.20
+2026-11-11 11:54:35,418 dtd results: {'clip': 44.44444444444444, 'dota': 47.695035460992905, 'latent_hole': 46.867612293144205, 'khat': 48.04964539007092}
+2026-11-11 11:54:35,420 dtd diagnostics: {'khat=clip': 65.54373522458629, 'khat=dota': 76.95035460992908, 'ours!=clip': 16.962174940898347, 'fix': 4.7281323877068555, 'break': 2.3049645390070923, 'r_max': 69.03782979999151, 'r_ent': 28.614655715572667, 'eta_t': 0.5, 'ours_cls': 46, 'ours_top': 6.028368794326241, 'clip_cls': 46, 'clip_top': 5.969267139479905}
+---- Latent Hole's test accuracy on dtd: 46.87 (CLIP 44.44, DOTA 47.70). ----
+2026-11-11 11:54:35,431 Processing eurosat with config {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.5, 'warmup': 10, 'steps': 1, 'tau': 1.0, 'precond': 'sigma', 'cov': 'shared', 'use_prior': 0, 'dota_eta': 3, 'dota_rho': 0.05}
+Reading split from ../dataset/eurosat/split_zhou_EuroSAT.json
+2026-11-11 11:54:45,047 [1000] clip 46.20 | dota 60.10 | latent_hole 46.20 | khat 61.50
+2026-11-11 11:54:45,050 [1000] diag khat=clip 63.90 | khat=dota 89.30 | ours!=clip 14.70 | fix 3.30 | break 3.30 | r_max 59.00 | r_ent 49.41 | eta_t 0.50 | ours_cls 10 | ours_top 24.70 | clip_cls 10 | clip_top 26.50
+2026-11-11 11:54:54,357 [2000] clip 47.55 | dota 62.50 | latent_hole 48.40 | khat 63.90
+2026-11-11 11:54:54,360 [2000] diag khat=clip 63.65 | khat=dota 92.00 | ours!=clip 14.60 | fix 3.65 | break 2.80 | r_max 60.57 | r_ent 47.55 | eta_t 0.50 | ours_cls 10 | ours_top 24.85 | clip_cls 10 | clip_top 26.85
+2026-11-11 11:55:03,782 [3000] clip 47.20 | dota 63.07 | latent_hole 48.30 | khat 64.23
+2026-11-11 11:55:03,785 [3000] diag khat=clip 63.63 | khat=dota 92.87 | ours!=clip 14.47 | fix 3.87 | break 2.77 | r_max 61.40 | r_ent 46.59 | eta_t 0.50 | ours_cls 10 | ours_top 24.63 | clip_cls 10 | clip_top 26.60
+2026-11-11 11:55:13,067 [4000] clip 47.52 | dota 63.08 | latent_hole 48.50 | khat 64.03
+2026-11-11 11:55:13,070 [4000] diag khat=clip 64.10 | khat=dota 93.25 | ours!=clip 14.35 | fix 3.60 | break 2.62 | r_max 61.79 | r_ent 46.09 | eta_t 0.50 | ours_cls 10 | ours_top 24.25 | clip_cls 10 | clip_top 26.02
+2026-11-11 11:55:22,404 [5000] clip 47.60 | dota 63.60 | latent_hole 48.64 | khat 64.80
+2026-11-11 11:55:22,407 [5000] diag khat=clip 63.92 | khat=dota 93.72 | ours!=clip 15.00 | fix 3.82 | break 2.78 | r_max 61.93 | r_ent 45.90 | eta_t 0.50 | ours_cls 10 | ours_top 23.90 | clip_cls 10 | clip_top 25.94
+2026-11-11 11:55:31,764 [6000] clip 47.73 | dota 63.63 | latent_hole 48.93 | khat 64.87
+2026-11-11 11:55:31,767 [6000] diag khat=clip 64.10 | khat=dota 93.75 | ours!=clip 14.45 | fix 3.75 | break 2.55 | r_max 62.26 | r_ent 45.54 | eta_t 0.50 | ours_cls 10 | ours_top 23.95 | clip_cls 10 | clip_top 25.88
+2026-11-11 11:55:41,123 [7000] clip 47.37 | dota 63.33 | latent_hole 48.64 | khat 64.49
+2026-11-11 11:55:41,126 [7000] diag khat=clip 64.01 | khat=dota 93.91 | ours!=clip 14.43 | fix 3.73 | break 2.46 | r_max 62.19 | r_ent 45.58 | eta_t 0.50 | ours_cls 10 | ours_top 23.90 | clip_cls 10 | clip_top 26.20
+2026-11-11 11:55:50,427 [8000] clip 47.50 | dota 63.26 | latent_hole 48.83 | khat 64.41
+2026-11-11 11:55:50,430 [8000] diag khat=clip 64.16 | khat=dota 94.10 | ours!=clip 14.32 | fix 3.79 | break 2.46 | r_max 62.23 | r_ent 45.52 | eta_t 0.50 | ours_cls 10 | ours_top 23.81 | clip_cls 10 | clip_top 26.07
+2026-11-11 11:55:51,403 eurosat results: {'clip': 47.5679012345679, 'dota': 63.28395061728395, 'latent_hole': 48.876543209876544, 'khat': 64.4320987654321}
+2026-11-11 11:55:51,405 eurosat diagnostics: {'khat=clip': 64.23456790123457, 'khat=dota': 94.1358024691358, 'ours!=clip': 14.345679012345679, 'fix': 3.7901234567901234, 'break': 2.4814814814814814, 'r_max': 62.232992076671415, 'r_ent': 45.50892911862064, 'eta_t': 0.5, 'ours_cls': 10, 'ours_top': 23.790123456790123, 'clip_cls': 10, 'clip_top': 26.049382716049383}
+---- Latent Hole's test accuracy on eurosat: 48.88 (CLIP 47.57, DOTA 63.28). ----
+2026-11-11 11:55:51,416 Processing oxford_flowers with config {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.5, 'warmup': 10, 'steps': 1, 'tau': 1.0, 'precond': 'sigma', 'cov': 'shared', 'use_prior': 0, 'dota_eta': 0.2, 'dota_rho': 0.02}
+Reading split from ../dataset/oxford_flowers/split_zhou_OxfordFlowers.json
+2026-11-11 11:56:02,881 [1000] clip 71.10 | dota 73.80 | latent_hole 73.30 | khat 69.60
+2026-11-11 11:56:02,884 [1000] diag khat=clip 71.40 | khat=dota 75.70 | ours!=clip 6.70 | fix 2.80 | break 0.60 | r_max 84.51 | r_ent 11.64 | eta_t 0.49 | ours_cls 91 | ours_top 5.30 | clip_cls 93 | clip_top 5.10
+2026-11-11 11:56:13,623 [2000] clip 71.10 | dota 74.55 | latent_hole 73.60 | khat 73.65
+2026-11-11 11:56:13,626 [2000] diag khat=clip 75.80 | khat=dota 82.20 | ours!=clip 10.10 | fix 3.45 | break 0.95 | r_max 88.13 | r_ent 8.41 | eta_t 0.50 | ours_cls 92 | ours_top 4.80 | clip_cls 96 | clip_top 4.40
+2026-11-11 11:56:18,641 oxford_flowers results: {'clip': 71.29516849370687, 'dota': 75.23345513601299, 'latent_hole': 74.46203816483963, 'khat': 74.74624441737718}
+2026-11-11 11:56:18,643 oxford_flowers diagnostics: {'khat=clip': 76.61388550548112, 'khat=dota': 83.47543645960211, 'ours!=clip': 10.921640276086073, 'fix': 4.141291108404385, 'break': 0.97442143727162, 'r_max': 89.21815795669657, 'r_ent': 7.526193922931545, 'eta_t': 0.5, 'ours_cls': 94, 'ours_top': 4.587900933820544, 'clip_cls': 96, 'clip_top': 4.222492894843686}
+---- Latent Hole's test accuracy on oxford_flowers: 74.46 (CLIP 71.30, DOTA 75.23). ----
+2026-11-11 11:56:18,655 Processing ucf101 with config {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.5, 'warmup': 10, 'steps': 1, 'tau': 1.0, 'precond': 'sigma', 'cov': 'shared', 'use_prior': 0, 'dota_eta': 0.4, 'dota_rho': 0.02}
+Reading split from ../dataset/ucf101/split_zhou_UCF101.json
+2026-11-11 11:56:29,899 [1000] clip 65.20 | dota 68.40 | latent_hole 65.90 | khat 61.10
+2026-11-11 11:56:29,902 [1000] diag khat=clip 65.90 | khat=dota 73.70 | ours!=clip 7.30 | fix 2.30 | break 1.60 | r_max 84.75 | r_ent 11.03 | eta_t 0.49 | ours_cls 97 | ours_top 3.10 | clip_cls 98 | clip_top 2.80
+2026-11-11 11:56:40,401 [2000] clip 65.90 | dota 71.55 | latent_hole 68.65 | khat 67.55
+2026-11-11 11:56:40,404 [2000] diag khat=clip 71.00 | khat=dota 83.40 | ours!=clip 12.00 | fix 4.80 | break 2.05 | r_max 89.51 | r_ent 7.18 | eta_t 0.50 | ours_cls 99 | ours_top 2.75 | clip_cls 101 | clip_top 2.65
+2026-11-11 11:56:50,883 [3000] clip 66.80 | dota 72.30 | latent_hole 69.53 | khat 69.93
+2026-11-11 11:56:50,886 [3000] diag khat=clip 73.07 | khat=dota 86.43 | ours!=clip 12.67 | fix 4.97 | break 2.23 | r_max 91.40 | r_ent 5.71 | eta_t 0.50 | ours_cls 101 | ours_top 2.90 | clip_cls 101 | clip_top 2.33
+2026-11-11 11:56:59,097 ucf101 results: {'clip': 66.77240285487709, 'dota': 72.61432725350251, 'latent_hole': 69.65371398361088, 'khat': 71.00185038329369}
+2026-11-11 11:56:59,099 ucf101 diagnostics: {'khat=clip': 73.90959555908009, 'khat=dota': 87.78747026169707, 'ours!=clip': 13.164155432196669, 'fix': 5.233941316415543, 'break': 2.352630187681734, 'r_max': 92.04088236780618, 'r_ent': 5.157594348766914, 'eta_t': 0.5, 'ours_cls': 101, 'ours_top': 3.0663494581020356, 'clip_cls': 101, 'clip_top': 2.352630187681734}
+---- Latent Hole's test accuracy on ucf101: 69.65 (CLIP 66.77, DOTA 72.61). ----
