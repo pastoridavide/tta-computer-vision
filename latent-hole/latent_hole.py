@@ -49,15 +49,25 @@ class GaussianLandscape:
     Everything is kept in float32 (DOTA mixes fp16 and fp32).
     """
 
-    def __init__(self, num_classes, dim, sigma, epsilon, cov='shared', device='cuda'):
+    def __init__(self, num_classes, dim, sigma, epsilon, cov='shared', mu0=None, c0=1.0, device='cuda'):
+        """mu0: (K, d) initial means (None = 0.001 everywhere, as DOTA; e.g. the text embeddings).
+        c0: pseudo-count of mu0 in the running mean of the means only, i.e. how many images the
+        initial mean is worth. The covariances keep DOTA's pseudo-count of 1, so c0 changes only
+        the prior on the means. mu0=None and c0=1 give exactly DOTA's estimator.
+        """
         assert cov in ('shared', 'class')
         self.K, self.d = num_classes, dim
         self.epsilon = epsilon
         self.cov = cov
         self.device = device
-        # Same starting point as DOTA: all means at 0.001, isotropic covariances, one pseudo-sample.
-        self.mu = torch.full((num_classes, dim), 0.001, device=device)
+        if mu0 is None:
+            self.mu = torch.full((num_classes, dim), 0.001, device=device)
+        else:
+            self.mu = mu0.float().to(device).clone()
+        # c: DOTA's count (1 pseudo-sample + soft mass seen), weights the covariance update, the
+        # prior pi_k and DOTA's fusion weight. c_mu: same, but starting from c0, weights the means.
         self.c = torch.ones(num_classes, device=device)
+        self.c_mu = torch.full((num_classes,), float(c0), device=device)
         self.Sigma = sigma * torch.eye(dim, device=device).repeat(num_classes, 1, 1)
         self.update()
 
@@ -73,8 +83,9 @@ class GaussianLandscape:
         delta = torch.einsum('vki,vkj->kij', y[..., None] * diff, diff)
         w = self.c[:, None, None]
         self.Sigma = (w * self.Sigma + delta) / (w + n[:, None, None])
-        self.mu = (y.T @ x + self.c[:, None] * self.mu) / (self.c + n)[:, None]
+        self.mu = (y.T @ x + self.c_mu[:, None] * self.mu) / (self.c_mu + n)[:, None]
         self.c = self.c + n
+        self.c_mu = self.c_mu + n
 
     @torch.no_grad()
     def update(self):
@@ -148,10 +159,13 @@ def get_arguments():
     parser.add_argument('--precond', choices=['sigma', 'identity'])
     parser.add_argument('--cov', choices=['shared', 'class'])
     parser.add_argument('--use-prior', dest='use_prior', type=int, choices=[0, 1])
+    parser.add_argument('--init-mean', dest='init_mean', choices=['const', 'text'],
+                        help='Initial class means: const (0.001, as DOTA) | text (CLIP text embeddings).')
+    parser.add_argument('--c0', type=float, help='Pseudo-count of the initial means (images they are worth).')
     return parser.parse_args()
 
 
-OVERRIDABLE = ['eta', 'warmup', 'steps', 'tau', 'precond', 'cov', 'use_prior']
+OVERRIDABLE = ['eta', 'warmup', 'steps', 'tau', 'precond', 'cov', 'use_prior', 'init_mean', 'c0']
 
 
 def setup_logger(log_path, name):
@@ -181,13 +195,20 @@ def collapse_stats(counts):
     return int((counts > 0).sum()), 100. * counts.max().item() / counts.sum().item()
 
 
-def run_test(cfg, loader, clip_model, clip_weights, landscape, logger, log_every=1000):
+def run_test(cfg, loader, clip_model, clip_weights, landscape, logger, dota_landscape=None, log_every=1000):
     """One online pass. Also tracks CLIP zero-shot and DOTA on the same stream, for reference.
+
+    dota_landscape: Gaussians used for the DOTA reference, kept with DOTA's own initialization
+    when ours differs (e.g. means from the text). None = the same Gaussians as ours.
 
     Returns (accuracies, diagnostics). Accuracies: clip, dota, latent_hole, and khat = accuracy of
     the class with the largest responsibility (the mean the shift pulls towards; with tau=1 the pure
     LDA prediction). Diagnostics (all in %, means over the stream so far):
       khat=clip / khat=dota  how often khat agrees with CLIP / DOTA's prediction
+      text(mu)=khat          how often the text classifier reads the target mean mu_khat as khat
+                             (low = the text cannot read the image means: modality gap)
+      ours=khat              how often our final prediction is khat (how much of the Gaussians'
+                             choice reaches the output)
       ours!=clip             how often the shift changes CLIP's prediction
       fix / break            changed predictions that turn wrong->right / right->wrong
                              (as % of all images: latent_hole - clip = fix - break)
@@ -200,7 +221,8 @@ def run_test(cfg, loader, clip_model, clip_weights, landscape, logger, log_every
     K = clip_weights.shape[1]
     W_text = clip_weights.float()
     accs = {'clip': [], 'dota': [], 'latent_hole': [], 'khat': []}
-    diag = {'khat=clip': [], 'khat=dota': [], 'ours!=clip': [], 'fix': [], 'break': [],
+    diag = {'khat=clip': [], 'khat=dota': [], 'text(mu)=khat': [], 'ours=khat': [],
+            'ours!=clip': [], 'fix': [], 'break': [],
             'r_max': [], 'r_ent': []}
     counts = {'ours': torch.zeros(K, device='cuda'), 'clip': torch.zeros(K, device='cuda')}
 
@@ -226,9 +248,10 @@ def run_test(cfg, loader, clip_model, clip_weights, landscape, logger, log_every
                                        tau=cfg['tau'], precond=cfg['precond'], use_prior=bool(cfg['use_prior']))
             ours_logits = 100. * x_new @ W_text
 
-            # DOTA reference: same Gaussians, fusion of the LDA scores into CLIP's logits.
-            dota_w = torch.clamp(cfg['dota_rho'] * landscape.c.mean() / feats.size(0), max=cfg['dota_eta'])
-            dota_logits = clip_logits.float() + dota_w * landscape.lda_scores(x)
+            # DOTA reference: fusion of the LDA scores into CLIP's logits.
+            dl = dota_landscape if dota_landscape is not None else landscape
+            dota_w = torch.clamp(cfg['dota_rho'] * dl.c.mean() / feats.size(0), max=cfg['dota_eta'])
+            dota_logits = clip_logits.float() + dota_w * dl.lda_scores(x)
 
             accs['clip'].append(cls_acc(clip_logits, target))
             accs['dota'].append(cls_acc(dota_logits, target))
@@ -241,6 +264,10 @@ def run_test(cfg, loader, clip_model, clip_weights, landscape, logger, log_every
             p_ours, khat = ours_logits.argmax(-1)[0].item(), r.argmax(-1)[0].item()
             diag['khat=clip'].append(100. * (khat == p_clip))
             diag['khat=dota'].append(100. * (khat == p_dota))
+            # Means as used by this step's shift (the fit below comes after).
+            text_mu = (landscape.mu[khat] @ W_text).argmax().item()
+            diag['text(mu)=khat'].append(100. * (text_mu == khat))
+            diag['ours=khat'].append(100. * (p_ours == khat))
             diag['ours!=clip'].append(100. * (p_ours != p_clip))
             diag['fix'].append(100. * (p_ours != p_clip and p_ours == y))
             diag['break'].append(100. * (p_ours != p_clip and p_clip == y))
@@ -253,6 +280,9 @@ def run_test(cfg, loader, clip_model, clip_weights, landscape, logger, log_every
             # Update the Gaussians with CLIP's zero-shot probabilities (never with our own output).
             landscape.fit(feats, prob_map)
             landscape.update()
+            if dota_landscape is not None:
+                dota_landscape.fit(feats, prob_map)
+                dota_landscape.update()
 
             if (i + 1) % log_every == 0:
                 logger.info('[%d] ' % (i + 1) + ' | '.join(
@@ -281,10 +311,17 @@ def main():
 
         test_loader, classnames, template = build_test_data_loader(dataset_name, args.data_root, preprocess)
         clip_weights = clip_classifier(classnames, template, clip_model)
-        landscape = GaussianLandscape(num_classes=clip_weights.shape[1], dim=clip_weights.shape[0],
-                                      sigma=cfg['sigma'], epsilon=cfg['epsilon'], cov=cfg['cov'])
+        K, d = clip_weights.shape[1], clip_weights.shape[0]
+        mu0 = clip_weights.T if cfg['init_mean'] == 'text' else None   # text embeddings, (K, d)
+        landscape = GaussianLandscape(num_classes=K, dim=d, sigma=cfg['sigma'], epsilon=cfg['epsilon'],
+                                      cov=cfg['cov'], mu0=mu0, c0=cfg['c0'])
+        # The DOTA reference needs DOTA's own Gaussians when ours start differently.
+        dota_landscape = None
+        if cfg['init_mean'] != 'const' or cfg['c0'] != 1:
+            dota_landscape = GaussianLandscape(num_classes=K, dim=d, sigma=cfg['sigma'],
+                                               epsilon=cfg['epsilon'], cov='shared')
 
-        acc, diag = run_test(cfg, test_loader, clip_model, clip_weights, landscape, logger)
+        acc, diag = run_test(cfg, test_loader, clip_model, clip_weights, landscape, logger, dota_landscape)
         logger.info(f'{dataset_name} results: {acc}')
         logger.info(f'{dataset_name} diagnostics: {diag}')
         print(f"---- Latent Hole's test accuracy on {dataset_name}: {acc['latent_hole']:.2f} "

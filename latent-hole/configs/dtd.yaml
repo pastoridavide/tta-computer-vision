@@ -1,6 +1,8 @@
 # Online Gaussians (values from DOTA's configs/vit/dtd.yaml)
 epsilon: 0.0001    # shrinkage of the covariance towards the identity before inverting
 sigma: 0.002      # initial isotropic covariance
+init_mean: const  # initial class means: const (0.001, as DOTA) | text (CLIP text embeddings)
+c0: 1             # pseudo-count of the initial means (how many images they are worth)
 
 # Latent Hole shift (defaults, not tuned yet)
 eta: 0.5         # max step size; with precond=sigma, eta=1 jumps onto the weighted mean m
