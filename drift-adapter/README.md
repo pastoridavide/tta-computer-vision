@@ -53,12 +53,15 @@ built once and identical for all methods of a run.
 
 ```bash
 cd drift-adapter
-python tda_ctta.py --dataset cifar10c --protocol recurring --rounds 3 --n-per-domain 2000 \
+python tda_ctta.py --datasets cifar10c/cifar100c/imagenetc --protocol recurring --rounds 3 --n-per-domain 2000 \
     --methods clip,tda,fifo,decay,adaptive,oracle --data-root ../dataset/ --log-path ./log \
     [--set retention.adaptive.kappa=0.2 positive.alpha=1.0]
 ```
 
-Cluster: `sbatch cluster/run_drift.sh [same args]` → everything in `results/drift_<jobID>.out`,
+Datasets run one after the other (`--datasets a/b/c`, as in TDA; `--dataset a` is an alias kept for
+the notebooks); all methods run on each dataset's stream. A dataset that fails is skipped.
+
+Cluster: `sbatch cluster/run_drift.sh [same args]` (default: all 3 datasets, continual, 5,000 images per domain) → everything in `results/drift_<jobID>.out`,
 then `python cluster/collect_results.py` as for the other methods.
 
 ### Output

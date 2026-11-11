@@ -1,8 +1,12 @@
 """Run TDA and our cache-retention variants on continual test-time adaptation (CTTA) streams.
 
     cd drift-adapter
-    python tda_ctta.py --dataset cifar10c --protocol recurring --rounds 3 --n-per-domain 2000 \
-        --methods clip,tda,fifo,decay,adaptive,oracle --data-root ../dataset/ --log-path ./log
+    python tda_ctta.py --datasets cifar10c/cifar100c/imagenetc --protocol recurring --rounds 3 \
+        --n-per-domain 2000 --methods clip,tda,fifo,decay,adaptive,oracle --data-root ../dataset/ --log-path ./log
+
+Datasets are processed one after the other, as in TDA/DOTA/latent-hole (`--datasets a/b/c`); for each
+one, all methods run on the same stream. `--dataset X` is kept as an alias (used by the notebooks).
+A dataset that fails is reported and skipped; the run exits with an error at the end.
 
 How the original code is reused:
   * `tda` runs tda/tda_runner.py exactly as published (imported from ../tda, never copied). The only
@@ -28,6 +32,7 @@ import argparse
 import json
 import os
 import sys
+import traceback
 from datetime import datetime
 
 import numpy as np
@@ -37,14 +42,18 @@ TDA_DIR = os.path.normpath(os.path.join(HERE, "..", "tda"))
 sys.path.insert(0, TDA_DIR)          # clip, utils, datasets, tda_runner -> tda/
 os.environ.setdefault("WANDB_MODE", "disabled")   # tda_runner always calls wandb.log
 
-from ctta_datasets import build_stream_loader, describe  # noqa: E402
+from ctta_datasets import build_corruption_dataset, build_stream_loader, describe  # noqa: E402
+from ctta_datasets.streams import GRADUAL_SEVERITIES  # noqa: E402
 
 METHODS = ["clip", "tda", "fifo", "decay", "adaptive", "oracle"]
+DATASETS = ["cifar10c", "cifar100c", "imagenetc"]
 
 
 def get_arguments():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--dataset", required=True, choices=["cifar10c", "cifar100c", "imagenetc"])
+    p.add_argument("--datasets", dest="datasets", default=None,
+                   help=f"slash-separated, from {DATASETS} (e.g. cifar10c/cifar100c/imagenetc)")
+    p.add_argument("--dataset", dest="datasets", help="alias of --datasets (the last one given wins)")
     p.add_argument("--methods", default=",".join(METHODS), help=f"comma-separated, from {METHODS}")
     p.add_argument("--data-root", default="../dataset/")
     p.add_argument("--config", default="configs", help="folder with <dataset>.yaml (read by TDA's get_config_file)")
@@ -158,7 +167,7 @@ def set_nested(cfg, key, value):
     node[last] = value
 
 
-def run_method(method, args, stream_args, cache):
+def run_method(method, dataset, args, stream_args, cache):
     import yaml
     if method in ("clip", "tda"):
         import tda_runner as module
@@ -203,7 +212,7 @@ def run_method(method, args, stream_args, cache):
     module.build_test_data_loader = build_test_data_loader
     module.get_config_file = get_config_file
     argv = sys.argv
-    sys.argv = ["tda_runner.py", "--config", args.config, "--wandb-log", "--datasets", args.dataset,
+    sys.argv = ["tda_runner.py", "--config", args.config, "--wandb-log", "--datasets", dataset,
                 "--data-root", args.data_root, "--backbone", args.backbone]
     try:
         print(f"\n==== method: {method} ({module.__name__}.main) ====", flush=True)
@@ -215,43 +224,67 @@ def run_method(method, args, stream_args, cache):
     return rec["r"].summary(), rec["cfg"]
 
 
-def main():
-    args = get_arguments()
-    methods = args.methods.split(",")
-    unknown = [m for m in methods if m not in METHODS]
-    if unknown:
-        raise ValueError(f"unknown methods {unknown}, choose from {METHODS}")
-    stream_args = dict(protocol=args.protocol, n_per_domain=args.n_per_domain, severity=args.severity,
-                       rounds=args.rounds, order=args.order, fresh=not args.no_fresh, seed=args.stream_seed,
-                       corruptions=args.corruptions.split(",") if args.corruptions else None)
-    date = datetime.now().strftime("%b%d_%H-%M-%S")
-    if args.log_path:
-        os.makedirs(args.log_path, exist_ok=True)
-        sys.stdout = Tee(os.path.join(args.log_path, f"{args.dataset}_{args.protocol}_{date}.log"))
-    print(f"dataset: {args.dataset} | methods: {methods}")
+def run_dataset(dataset, methods, args, stream_args, date):
+    """All methods on one dataset's stream (built once, shared by the methods)."""
+    print(f"\n######## dataset: {dataset} ########")
     print(f"protocol: {protocol_string(stream_args, args.window)}", flush=True)
-
     cache = {}
     for method in methods:
-        res, cfg = run_method(method, args, stream_args, cache)
+        res, cfg = run_method(method, dataset, args, stream_args, cache)
         if method == methods[0]:
             info = cache["info"]
             print(f"stream: {describe(info.segments)}; order: "
                   f"{' -> '.join(s.domain for s in info.segments[:15])}{' ...' if len(info.segments) > 15 else ''}")
         rec = f"{res['recovery']:.2f}" if res["recovery"] is not None else "-"
         # results -> summary.csv (collect_results.py); diagnostics stay in the log, as for latent-hole
-        print(f"{args.dataset} results ({method}): "
+        print(f"{dataset} results ({method}): "
               f"{ {'accuracy': res['accuracy'], 'recovery': res['recovery']} }")
-        print(f"{args.dataset} diagnostics ({method}): "
+        print(f"{dataset} diagnostics ({method}): "
               f"{ {k: res[k] for k in ('per_round', 'per_segment', 'stale_cache')} }")
-        print(f"---- {method} accuracy on {args.dataset} {args.protocol} stream: {res['accuracy']:.2f} | "
+        print(f"---- {method} accuracy on {dataset} {args.protocol} stream: {res['accuracy']:.2f} | "
               f"recovery@{args.window}: {rec} | per round: {[round(a, 2) for a in res['per_round']]} ----",
               flush=True)
         if args.log_path:
             with open(os.path.join(args.log_path, "results.jsonl"), "a") as f:
-                f.write(json.dumps({"date": date, "dataset": args.dataset, "method": method,
+                f.write(json.dumps({"date": date, "dataset": dataset, "method": method,
                                     "backbone": args.backbone, "stream": stream_args, "config": cfg,
                                     **res}) + "\n")
+
+
+def main():
+    args = get_arguments()
+    if not args.datasets:
+        raise SystemExit("give the datasets with --datasets a/b/c (or --dataset a)")
+    datasets = args.datasets.split("/")
+    methods = args.methods.split(",")
+    for name, given, valid in (("datasets", datasets, DATASETS), ("methods", methods, METHODS)):
+        unknown = [x for x in given if x not in valid]
+        if unknown:
+            raise SystemExit(f"unknown {name} {unknown}, choose from {valid}")
+    stream_args = dict(protocol=args.protocol, n_per_domain=args.n_per_domain, severity=args.severity,
+                       rounds=args.rounds, order=args.order, fresh=not args.no_fresh, seed=args.stream_seed,
+                       corruptions=args.corruptions.split(",") if args.corruptions else None)
+    if args.protocol == "gradual":   # fail now, not after hours on the previous datasets
+        for d in datasets:
+            missing = set(GRADUAL_SEVERITIES) - set(build_corruption_dataset(d, args.data_root).severities)
+            if missing:
+                raise SystemExit(f"gradual protocol: {d} has no severities {sorted(missing)} on disk")
+    date = datetime.now().strftime("%b%d_%H-%M-%S")
+    if args.log_path:
+        os.makedirs(args.log_path, exist_ok=True)
+        sys.stdout = Tee(os.path.join(args.log_path, f"{'_'.join(datasets)}_{args.protocol}_{date}.log"))
+    print(f"datasets: {datasets} | methods: {methods}", flush=True)
+
+    failed = []
+    for dataset in datasets:
+        try:
+            run_dataset(dataset, methods, args, stream_args, date)
+        except Exception:
+            traceback.print_exc()
+            print(f"!!!! {dataset} failed, moving to the next dataset", flush=True)
+            failed.append(dataset)
+    if failed:
+        raise SystemExit(f"failed datasets: {failed}")
 
 
 if __name__ == "__main__":

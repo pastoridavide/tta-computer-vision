@@ -114,7 +114,7 @@ Do not try to deduplicate the shared code across folders.
    |---|---|---|
    | Datasets | `~/cv-project/dataset/` | `caltech-101`, `dtd`, `eurosat`, `ucf101`, `oxford_pets`, `oxford_flowers`, `food-101`, `fgvc_aircraft`, `stanford_cars`, `imagenet-adversarial`, `imagenet-rendition`. All listed datasets passed test-file/count validation on 2026-11-10. `sun397` and `imagenet-sketch` deleted on 2026-11-11 to free home quota (43.5/50 GB used before; re-download from `koorye` if needed). `imagenet/` holds only `classnames.txt` (no images); ImageNetV2 is incomplete (0/10,000 images). drift-adapter (2026-11-11, `download_data.sh`): `CIFAR-10-C` (16 files, 2.2 G) and `CIFAR-100-C` (17 files, 2.2 G; one more file than expected, to check) complete; `imagenet-c` complete: 15/15 corruptions, severity 5, 9.9 G. `~/.conda` ≈ 9.8 GB, `~/.cache` ≈ 335 MB (mostly CLIP weights). |
    | CLIP weights | `~/.cache/clip/` | `ViT-B-16.pt` (RN50 not downloaded) |
-   | Conda env `tta` | `~/.conda/envs/tta` | Python 3.10.22, PyTorch 1.11.0 (CUDA 11.1 build), torchvision 0.12.0, numpy 1.26.4, + pyyaml tqdm ftfy regex scipy scikit-learn wandb gdown sortedcontainers. Anaconda `defaults` ToS accepted at creation |
+   | Conda env `tta` | `~/.conda/envs/tta` | Python 3.10.8, PyTorch 1.11.0 (CUDA 11.1 build), torchvision 0.12.0, numpy 1.26.4, + pyyaml tqdm ftfy regex scipy scikit-learn wandb gdown sortedcontainers, pyarrow 8.0.0 (2026-11-11, `conda install --freeze-installed pyarrow`; it downgraded python 3.10.22→3.10.8 and openssl 3.6→1.1.1w; `pyarrow>=15` is unsolvable next to pytorch 1.11). Anaconda `defaults` ToS accepted at creation |
    | Shell setup | `~/.bashrc` | `export LC_CTYPE=""` (Mac users, per docs) and a `conda init` block |
 
    - Jobs: from `~/cv-project`, `sbatch cluster/run_tda.sh` / `cluster/run_dota.sh` (4 datasets,
@@ -125,16 +125,18 @@ Do not try to deduplicate the shared code across folders.
      `--log-path ''`, so all output is in the `.out` like TDA/DOTA (no extra files). 6 CPUs, so two variants run in parallel; overrides are named flags
      passed after the script (`sbatch cluster/run_latent_hole.sh --tau 100`), never bare values.
      latent-hole's DataLoader uses `$SLURM_CPUS_PER_TASK` workers (8 outside Slurm). First TDA job (749477) failed on missing `gdown` (now installed).
-     `sbatch cluster/run_drift.sh [tda_ctta args]` runs drift-adapter (default CIFAR-10-C,
-     continual, all methods clip/tda/fifo/decay/adaptive/oracle in sequence on the same stream; 6 CPUs,
-     4 h). Args after the script override the defaults (`--dataset imagenetc --protocol recurring
-     --rounds 5 --methods tda,adaptive --set retention.adaptive.kappa=0.2`). Runs with `--log-path ''`:
+     `sbatch cluster/run_drift.sh [tda_ctta args]` runs drift-adapter on `DATASETS`
+     (default `cifar10c/cifar100c/imagenetc`, one after the other like TDA's `--datasets`; continual,
+     5,000 images per domain, all methods clip/tda/fifo/decay/adaptive/oracle in sequence on each
+     dataset's stream; 6 CPUs, 10 h, ~2.5 h expected at ~165 img/s). Args after the script override
+     the defaults (`--datasets cifar10c --protocol recurring --rounds 5 --methods tda,adaptive
+     --set retention.adaptive.kappa=0.2`). A dataset that fails is skipped (traceback in `.err`),
+     the others still run. Runs with `--log-path ''`:
      all output in `results/drift_<jobID>.out`. Per method: `<ds> results (<m>): {accuracy, recovery}`
      → summary.csv via collect_results.py (with the `protocol: ...` line and the `clip` method as
      `clip_same_stream`); `<ds> diagnostics (<m>): {per_round, per_segment, stale_cache}` stays in
      the .out only, like latent-hole's diagnostics.
-     drift-adapter on ImageNet-C needs `pyarrow` (in `environment.yml`, **not yet installed** on the
-     cluster). Datasets: `bash drift-adapter/scripts/download_data.sh cifar10c|cifar100c|imagenetc`
+     drift-adapter on ImageNet-C needs `pyarrow` (in `environment.yml`, installed on the cluster: 8.0.0). Datasets: `bash drift-adapter/scripts/download_data.sh cifar10c|cifar100c|imagenetc`
      on the login node (wget, extracts while downloading; check `lquota` first).
 
 ## Running the methods
@@ -150,7 +152,7 @@ cd latent-hole  # also reports CLIP and DOTA (same stream); yaml values overrida
 python latent_hole.py --config configs --log-path ./log \
     --datasets eurosat/caltech101/ucf101 --backbone ViT-B/16 --data-root <DATA>/
 cd drift-adapter  # CTTA streams; runs tda_runner.main() / tda_drift.main() per method, same stream
-python tda_ctta.py --dataset cifar10c --protocol recurring --rounds 3 --n-per-domain 2000 \
+python tda_ctta.py --datasets cifar10c/cifar100c --protocol recurring --rounds 3 --n-per-domain 2000 \
     --data-root <DATA>/ --log-path ./log [--methods clip,tda,adaptive --set retention.adaptive.kappa=0.2]
 ```
 
