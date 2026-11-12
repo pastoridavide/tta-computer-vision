@@ -1,7 +1,7 @@
 """Run TDA and our cache-retention variants on continual test-time adaptation (CTTA) streams.
 
     cd drift-adapter
-    python tda_ctta.py --datasets cifar10c/cifar100c/imagenetc --protocol recurring --rounds 3 \
+    python drift_adapter_runner.py --datasets cifar10c/cifar100c/imagenetc --protocol recurring --rounds 3 \
         --n-per-domain 2000 --methods clip,tda,fifo,decay,adaptive,oracle --data-root ../dataset/ --log-path ./log
 
 Datasets are processed one after the other, as in TDA/DOTA/latent-hole (`--datasets a/b/c`); for each
@@ -14,8 +14,8 @@ How the original code is reused:
     stream loader (ctta_datasets/), the same way a new file in tda/datasets/ would. Config files are
     read by TDA's own get_config_file from drift-adapter/configs/.
   * `clip` is the same TDA code with both caches disabled (= CLIP zero-shot on the same stream).
-  * `fifo`, `decay`, `adaptive`, `oracle` run tda_drift.py, a copy of tda_runner.py that only changes
-    the cache-retention rule (diff ../tda/tda_runner.py tda_drift.py).
+  * `fifo`, `decay`, `adaptive`, `oracle` run drift_methods.py, a copy of tda_runner.py that only changes
+    the cache-retention rule (diff ../tda/tda_runner.py drift_methods.py).
   * clip, utils and datasets.imagenet come from tda/ for every method.
 
 Every method calls the module's own main(): CLIP loading, seeds, config printing, cache logic and
@@ -23,7 +23,7 @@ the "TDA's test accuracy" prints are TDA's. Two read-only hooks collect per-step
 stream metrics: a wrapper around cls_acc (records each step's accuracy, returns it unchanged) and a
 wrapper around the update functions (remembers in which domain each cached feature was inserted).
 
-Output: stdout (on the cluster: results/drift_<jobID>.out) and, if --log-path is set, a copy in
+Output: stdout (on the cluster: results/drift_adapter_<jobID>.out) and, if --log-path is set, a copy in
 <log-path>/<name>.log plus one line per method in <log-path>/results.jsonl (same as latent-hole).
 Per method: '<ds> results (<m>): {accuracy, recovery}' (read by cluster/collect_results.py into
 summary.csv, with the 'protocol: ...' line) and '<ds> diagnostics (<m>): {...}' (log only).
@@ -120,12 +120,16 @@ class Recorder:
                 dom = self.info.dom_id[t]
                 items = [it for queue in self.pos_cache.values() for it in queue]
                 self.stale.append(float(np.mean([self.inserted.get(id(it[0])) != dom for it in items])))
+
+            # ---- [debug] progress: accuracy of each segment as soon as it ends ----
             if t in self.seg_end:
                 k = self.seg_end[t]
                 seg = self.info.segments[k]
                 steps = np.flatnonzero(self.info.seg_id[:t + 1] == k)
                 print(f"[segment {k + 1}/{len(self.info.segments)}] {seg.domain} round {seg.round}: "
                       f"accuracy {np.mean([self.acc[j] for j in steps]):.2f}", flush=True)
+            # ---- [/debug] ----
+
             return a
         return cls_acc
 
@@ -172,7 +176,7 @@ def run_method(method, dataset, args, stream_args, cache):
     if method in ("clip", "tda"):
         import tda_runner as module
     else:
-        import tda_drift as module
+        import drift_methods as module
         module.STREAM_STARTS = set()
 
     rec = {}
@@ -214,6 +218,7 @@ def run_method(method, dataset, args, stream_args, cache):
     argv = sys.argv
     sys.argv = ["tda_runner.py", "--config", args.config, "--wandb-log", "--datasets", dataset,
                 "--data-root", args.data_root, "--backbone", args.backbone]
+    # restore argv and the module's functions even if main() fails (the next method reuses the module)
     try:
         print(f"\n==== method: {method} ({module.__name__}.main) ====", flush=True)
         module.main()
@@ -231,11 +236,15 @@ def run_dataset(dataset, methods, args, stream_args, date):
     cache = {}
     for method in methods:
         res, cfg = run_method(method, dataset, args, stream_args, cache)
+
+        # ---- [debug] print the stream once, to check order and length in the log ----
         if method == methods[0]:
             info = cache["info"]
             print(f"stream: {describe(info.segments)}; order: "
                   f"{' -> '.join(s.domain for s in info.segments[:15])}{' ...' if len(info.segments) > 15 else ''}")
-        rec = f"{res['recovery']:.2f}" if res["recovery"] is not None else "-"
+        # ---- [/debug] ----
+
+        rec =f"{res['recovery']:.2f}" if res["recovery"] is not None else "-"
         # results -> summary.csv (collect_results.py); diagnostics stay in the log, as for latent-hole
         print(f"{dataset} results ({method}): "
               f"{ {'accuracy': res['accuracy'], 'recovery': res['recovery']} }")
@@ -253,28 +262,34 @@ def run_dataset(dataset, methods, args, stream_args, date):
 
 def main():
     args = get_arguments()
-    if not args.datasets:
-        raise SystemExit("give the datasets with --datasets a/b/c (or --dataset a)")
-    datasets = args.datasets.split("/")
+    datasets = args.datasets.split("/") if args.datasets else []
     methods = args.methods.split(",")
+    stream_args = dict(protocol=args.protocol, n_per_domain=args.n_per_domain, severity=args.severity,
+                       rounds=args.rounds, order=args.order, fresh=not args.no_fresh, seed=args.stream_seed,
+                       corruptions=args.corruptions.split(",") if args.corruptions else None)
+
+    # ---- [check] arguments and data on disk: fail now, before loading CLIP ----
+    if not datasets:
+        raise SystemExit("give the datasets with --datasets a/b/c (or --dataset a)")
     for name, given, valid in (("datasets", datasets, DATASETS), ("methods", methods, METHODS)):
         unknown = [x for x in given if x not in valid]
         if unknown:
             raise SystemExit(f"unknown {name} {unknown}, choose from {valid}")
-    stream_args = dict(protocol=args.protocol, n_per_domain=args.n_per_domain, severity=args.severity,
-                       rounds=args.rounds, order=args.order, fresh=not args.no_fresh, seed=args.stream_seed,
-                       corruptions=args.corruptions.split(",") if args.corruptions else None)
-    if args.protocol == "gradual":   # fail now, not after hours on the previous datasets
+    # gradual needs every severity on disk: fail now, not after hours on the previous datasets
+    if args.protocol == "gradual":
         for d in datasets:
             missing = set(GRADUAL_SEVERITIES) - set(build_corruption_dataset(d, args.data_root).severities)
             if missing:
                 raise SystemExit(f"gradual protocol: {d} has no severities {sorted(missing)} on disk")
+    # ---- [/check] ----
+
     date = datetime.now().strftime("%b%d_%H-%M-%S")
     if args.log_path:
         os.makedirs(args.log_path, exist_ok=True)
         sys.stdout = Tee(os.path.join(args.log_path, f"{'_'.join(datasets)}_{args.protocol}_{date}.log"))
     print(f"datasets: {datasets} | methods: {methods}", flush=True)
 
+    # a failing dataset is reported and skipped; exit with an error at the end
     failed = []
     for dataset in datasets:
         try:

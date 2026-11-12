@@ -1,6 +1,6 @@
 #!/bin/bash
 # Run Latent Hole on the cluster. Submit from the repo root:  sbatch cluster/run_latent_hole.sh
-# Extra arguments are passed to latent_hole.py as yaml overrides, e.g.
+# Extra arguments are passed to latent_hole_runner.py as yaml overrides, e.g.
 #   sbatch cluster/run_latent_hole.sh --tau 100 --steps 3
 #SBATCH --job-name=latent_hole
 #SBATCH --account=3222225
@@ -41,7 +41,7 @@ echo
 # (--log-path '' disables latent-hole's extra .log and results.jsonl).
 # Summary of all jobs: python cluster/collect_results.py -> results/summary.csv
 cd latent-hole
-python latent_hole.py --config configs --log-path '' \
+python latent_hole_runner.py --config configs --log-path '' \
     --datasets "${DATASETS}" --backbone ViT-B/16 --data-root ../dataset/ "$@"
 
 module purge

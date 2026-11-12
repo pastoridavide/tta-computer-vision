@@ -78,7 +78,7 @@ def parse_latent_hole(lines):
 
 
 def parse_drift(lines):
-    """drift-adapter (tda_ctta.py): several methods on one stream, one row per method.
+    """drift-adapter (drift_adapter_runner.py): several methods on one stream, one row per method.
 
     'protocol: ...' once at the top; per method '==== method: <m>', TDA's own config print, then
     '<ds> results (<m>): {accuracy, recovery}'. The 'clip' method gives clip_same_stream to all rows.
@@ -104,7 +104,7 @@ def parse_drift(lines):
     return rows
 
 
-PARSERS = {'tda': parse_tda, 'dota': parse_dota, 'latent_hole': parse_latent_hole, 'drift': parse_drift}
+PARSERS = {'tda': parse_tda, 'dota': parse_dota, 'latent_hole': parse_latent_hole, 'drift_adapter': parse_drift}
 
 
 def main():

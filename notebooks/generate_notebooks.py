@@ -95,10 +95,10 @@ Il riepilogo finale lo produce lo script di riepilogo del repo.
 |---|---|---|
 | `tda` | `tda/tda_runner.py` | `caltech101/dtd/eurosat/ucf101` |
 | `dota` | `dota/dota.py` | `caltech101/dtd/eurosat/ucf101` |
-| `latent_hole` | `latent-hole/latent_hole.py` | `caltech101/dtd/eurosat/oxford_flowers/ucf101/oxford_pets/fgvc/stanford_cars/food101/A/R` |
-| `drift` | `drift-adapter/tda_ctta.py` | `cifar10c` |
+| `latent_hole` | `latent-hole/latent_hole_runner.py` | `caltech101/dtd/eurosat/oxford_flowers/ucf101/oxford_pets/fgvc/stanford_cars/food101/A/R` |
+| `drift_adapter` | `drift-adapter/drift_adapter_runner.py` | `cifar10c` |
 
-TDA, DOTA e latent-hole processano tutti i loro dataset in un solo processo; drift ne accetta uno per
+TDA, DOTA e latent-hole processano tutti i loro dataset in un solo processo; drift_adapter ne accetta uno per
 processo, quindi con più dataset lancia un processo per ciascuno, tutti nello stesso `.out`.
 
 **Prima di partire:** {gpu_help} Poi usa *Run all*.
@@ -115,7 +115,7 @@ DATASET_TABLE = """
 ## 1. Configurazione
 
 Componi `RUNS` nella cella qui sotto: una chiave per ogni metodo da eseguire, con `datasets`
-(nomi della colonna a sinistra; assente = default del metodo) e `args` (solo latent_hole e drift).
+(nomi della colonna a sinistra; assente = default del metodo) e `args` (solo latent_hole e drift_adapter).
 La cella successiva contiene solo impostazioni fisse e controlli. Un dataset usato da più metodi
 viene scaricato una volta sola: lo spazio su disco è quello dell'unione dei dataset.
 
@@ -143,7 +143,7 @@ Dataset di default: tda/dota `caltech101/dtd/eurosat/ucf101` (≈ 16.000 immagin
 latent_hole 11 dataset (cross-domain senza `sun397`, più `A` e `R`) (≈ 101.000 immagini, ≈ 14,6 GB).
 latent-hole su `A`/`R` usa 64 viste AugMix per immagine: molto più lento degli altri.
 
-**drift** (severity 5, 15 corruzioni)
+**drift_adapter** (severity 5, 15 corruzioni)
 
 | nome | dataset | immagini per metodo (protocollo `continual` di default) | disco |
 |---|---|---:|---:|
@@ -151,7 +151,7 @@ latent-hole su `A`/`R` usa 64 viste AugMix per immagine: molto più lento degli 
 | `cifar100c` | CIFAR-100-C | 150.000 (15 × 10.000) | ≈ 2,3 GB |
 | `imagenetc` | ImageNet-C | 750.000 (15 × 50.000) | ≈ 10,6 GB |
 
-Di default drift esegue 6 metodi sullo stesso stream (`clip, tda, fifo, decay, adaptive,
+Di default drift_adapter esegue 6 metodi sullo stesso stream (`clip, tda, fifo, decay, adaptive,
 oracle`): il totale è circa 6 × la colonna immagini. Si riduce con `args`, es.
 `['--methods', 'tda,adaptive']` o `['--n-per-domain', '2000']` (= 15 × 2.000 immagini per metodo).
 """
@@ -159,14 +159,14 @@ oracle`): il totale è circa 6 × la colonna immagini. Si riduce con `args`, es.
 
 CONFIG = """
 # Un'entrata per ogni metodo da eseguire, nell'ordine scritto. Chiavi: 'tda', 'dota',
-# 'latent_hole', 'drift'. Per ogni metodo, entrambe opzionali:
+# 'latent_hole', 'drift_adapter'. Per ogni metodo, entrambe opzionali:
 #   'datasets': lista di dataset (assente o None = dataset di default del metodo)
-#   'args':     argomenti aggiunti al comando (solo latent_hole e drift)
+#   'args':     argomenti aggiunti al comando (solo latent_hole e drift_adapter)
 RUNS = {
     'tda':  {'datasets': ['eurosat', 'dtd']},
     'dota': {'datasets': ['eurosat', 'dtd']},
     # 'latent_hole': {'datasets': ['A', 'R'], 'args': ['--tau', '100', '--steps', '3']},
-    # 'drift': {'datasets': ['cifar10c'], 'args': ['--protocol', 'recurring', '--rounds', '3']},
+    # 'drift_adapter': {'datasets': ['cifar10c'], 'args': ['--protocol', 'recurring', '--rounds', '3']},
 }
 """
 
@@ -188,7 +188,7 @@ DEFAULT_DATASETS = {{
     'dota': ['caltech101', 'dtd', 'eurosat', 'ucf101'],
     'latent_hole': ['caltech101', 'dtd', 'eurosat', 'oxford_flowers', 'ucf101', 'oxford_pets',
                     'fgvc', 'stanford_cars', 'food101', 'A', 'R'],
-    'drift': ['cifar10c'],
+    'drift_adapter': ['cifar10c'],
 }}
 
 # Chiavi accettate dai loader: TDA/DOTA/latent-hole (CoOp + OOD) e drift-adapter (CTTA).
@@ -219,8 +219,8 @@ for method, spec in RUNS.items():
         f'{{method}}: args deve essere una lista di stringhe'
     if method in ('tda', 'dota'):
         assert not args, f'{{method}} non accetta argomenti extra: togli args'
-    if method == 'drift':
-        assert not uses_flag(args, '--dataset'), 'drift: scegli i dataset con datasets, non con args'
+    if method == 'drift_adapter':
+        assert not uses_flag(args, '--dataset'), 'drift_adapter: scegli i dataset con datasets, non con args'
         unknown = set(datasets) - set(DRIFT_DATASETS)
     else:
         assert not uses_flag(args, '--datasets'), f'{{method}}: scegli i dataset con datasets, non con args'
@@ -540,7 +540,7 @@ BASE_ENV = {**os.environ, 'OMP_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1', 'PYTHO
 
 
 def build_commands(method, datasets, args):
-    # Comandi del metodo (cwd = cartella del metodo). drift accetta un solo --dataset per
+    # Comandi del metodo (cwd = cartella del metodo). drift_adapter accetta un solo --dataset per
     # processo: un processo per dataset, tutti nello stesso .out.
     env = dict(BASE_ENV)
     joined = '/'.join(datasets)
@@ -560,10 +560,10 @@ runpy.run_path('dota.py', run_name='__main__')
         return 'dota', env, [[sys.executable, '-c', code]]
     env['SLURM_CPUS_PER_TASK'] = '6'  # numero di worker dei DataLoader letto dal codice
     if method == 'latent_hole':
-        return 'latent-hole', env, [[sys.executable, 'latent_hole.py', '--config', 'configs',
+        return 'latent-hole', env, [[sys.executable, 'latent_hole_runner.py', '--config', 'configs',
                                      '--log-path', '', '--datasets', joined, '--backbone', 'ViT-B/16',
                                      '--data-root', DATA_ROOT, *args]]
-    return 'drift-adapter', env, [[sys.executable, 'tda_ctta.py', '--dataset', d, '--protocol',
+    return 'drift-adapter', env, [[sys.executable, 'drift_adapter_runner.py', '--dataset', d, '--protocol',
                                    'continual', '--data-root', DATA_ROOT, '--backbone', 'ViT-B/16',
                                    '--log-path', '', *args] for d in datasets]
 
@@ -574,9 +574,9 @@ def header_for(method, datasets, args, gpu_stdout):
     commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=REPO_DIR,
                             capture_output=True, text=True).stdout.strip()
     header = [f'date:     {date_line}', f'node:     {NODE}', f'commit:   {commit}']
-    if method != 'drift':
+    if method != 'drift_adapter':
         header.append(f'datasets: {"/".join(datasets)}')
-    if method in ('latent_hole', 'drift'):
+    if method in ('latent_hole', 'drift_adapter'):
         header.append(f'args:     {" ".join(args)}')
     return '\n'.join(header) + '\n' + gpu_stdout + '\n'
 

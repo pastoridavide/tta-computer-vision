@@ -7,7 +7,7 @@ lanciato, **perché**, **con quale codice e quali variabili**, e cosa è uscito.
 
 1. **Commit.** In cima a ogni `results/<job>_<id>.out` c'è la riga `commit:` (hash del codice usato
    dal job, preso con `git rev-parse` sul cluster al momento del lancio). Per vedere il codice di
-   allora: `git show <hash>:latent-hole/latent_hole.py`, oppure `git checkout <hash>`.
+   allora: `git show <hash>:latent-hole/latent_hole_runner.py` (`latent_hole.py` nei commit precedenti al rename), oppure `git checkout <hash>`.
    Ricavarlo dalla data (`git log --before="<data>" -1`) funziona solo se sul cluster era stato
    fatto `git pull` subito prima: l'hash nel `.out` invece è certo.
 2. **Argomenti.** La riga `args:` del `.out` (solo latent-hole) contiene gli override passati a

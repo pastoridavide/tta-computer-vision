@@ -23,8 +23,8 @@ negative:
     lower: 0.03
     upper: 1.0
 
-# --- Retention policies (tda_drift.py; ignored by the original TDA) ---
-# Time unit = one test image. tda_ctta.py sets retention.policy from --methods.
+# --- Retention policies (drift_methods.py; ignored by the original TDA) ---
+# Time unit = one test image. drift_adapter_runner.py sets retention.policy from --methods.
 retention:
   decay:
     lam0: 1.0e-3                # entry weight drops by e every 1/lam0 images

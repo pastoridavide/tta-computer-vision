@@ -1,15 +1,15 @@
 #!/bin/bash
 # Run drift-adapter: original TDA (tda/tda_runner.py), CLIP zero-shot and our cache-retention
 # variants on the same CTTA stream, for every dataset in DATASETS. Submit from the repo root:
-#   sbatch cluster/run_drift.sh                                   # 3 datasets, continual, all methods
-#   sbatch cluster/run_drift.sh --protocol recurring --rounds 3 --n-per-domain 2000
-#   sbatch cluster/run_drift.sh --datasets cifar10c               # one dataset only
-#   sbatch cluster/run_drift.sh --methods tda,adaptive --set retention.adaptive.kappa=0.2
-# Extra arguments go to tda_ctta.py and override the defaults below (last value wins).
+#   sbatch cluster/run_drift_adapter.sh                                   # 3 datasets, continual, all methods
+#   sbatch cluster/run_drift_adapter.sh --protocol recurring --rounds 3 --n-per-domain 2000
+#   sbatch cluster/run_drift_adapter.sh --datasets cifar10c               # one dataset only
+#   sbatch cluster/run_drift_adapter.sh --methods tda,adaptive --set retention.adaptive.kappa=0.2
+# Extra arguments go to drift_adapter_runner.py and override the defaults below (last value wins).
 # Default: 5,000 images per domain (CoTTA's ImageNet-C size; CIFAR-C has 10,000, ImageNet-C 50,000).
 # Time at ~165 images/s (TDA on the cluster): continual, 3 datasets x 15 x 5,000 x 6 methods
 # = 1.35M images, ~2.5 h; recurring --rounds 3 --n-per-domain 2000: 1.6M images, ~3 h.
-#SBATCH --job-name=drift
+#SBATCH --job-name=drift_adapter
 #SBATCH --account=3222225
 #SBATCH --partition=stud
 #SBATCH --qos=stud
@@ -38,10 +38,10 @@ echo "args:     $*"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 echo
 
-# Everything goes to stdout, i.e. results/drift_<jobID>.out, like TDA, DOTA and latent-hole
+# Everything goes to stdout, i.e. results/drift_adapter_<jobID>.out, like TDA, DOTA and latent-hole
 # (--log-path '' disables the extra .log and results.jsonl).
 cd drift-adapter
-python tda_ctta.py --datasets "${DATASETS}" --protocol continual --n-per-domain 5000 \
+python drift_adapter_runner.py --datasets "${DATASETS}" --protocol continual --n-per-domain 5000 \
     --data-root ../dataset/ --backbone ViT-B/16 --log-path '' "$@"
 
 module purge

@@ -1,11 +1,11 @@
-"""Copy of tda/tda_runner.py with selectable cache-retention policies. Run it through tda_ctta.py.
+"""Copy of tda/tda_runner.py with selectable cache-retention policies. Run it through drift_adapter_runner.py.
 
 Everything is TDA's code except:
   - update_cache_retention + RetentionState (new): which entry a full class queue drops;
   - run_test_tda: takes `ret_cfg`, picks the update function, and for `oracle` empties the caches
-    at the domain switches listed in STREAM_STARTS (set by tda_ctta.py; privileged information);
+    at the domain switches listed in STREAM_STARTS (set by drift_adapter_runner.py; privileged information);
   - main: passes cfg.get('retention') to run_test_tda.
-See exactly what changed with:  diff ../tda/tda_runner.py tda_drift.py
+See exactly what changed with:  diff ../tda/tda_runner.py drift_methods.py
 
 Policies (ret_cfg['policy']):
   entropy  TDA's update_cache, unchanged (same result as tda_runner.py)

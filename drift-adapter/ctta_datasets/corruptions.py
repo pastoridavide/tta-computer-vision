@@ -123,7 +123,7 @@ class CifarC:
 
 def _tda_imagenet_names():
     """Class names and the 7 prompt templates exactly as TDA uses them (tda/datasets/imagenet.py,
-    importable because tda_ctta.py puts tda/ on sys.path)."""
+    importable because drift_adapter_runner.py puts tda/ on sys.path)."""
     from datasets.imagenet import imagenet_classes, imagenet_templates
     return imagenet_classes, imagenet_templates
 

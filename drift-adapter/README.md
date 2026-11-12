@@ -10,14 +10,13 @@ cache that forgets (with a fixed or a drift-driven decay) adapt better, at the s
 
 ## How TDA is reused
 
-- **`tda` is the original code.** `tda_ctta.py` imports `tda/tda_runner.py` (never copied) and calls
+- **`tda` is the original code.** `drift_adapter_runner.py` imports `tda/tda_runner.py` (never copied) and calls
   its `main()`. The only thing it replaces is `build_test_data_loader`, so that dataset names like
   `cifar10c` return a stream loader from `ctta_datasets/`, as a new file in `tda/datasets/` would.
   CLIP loading, seeds, config handling, caches and prints are all TDA's.
 - **`clip`** is the same TDA code with both caches disabled (CLIP zero-shot on the same stream).
-- **Our variants** run `tda_drift.py`, a copy of `tda_runner.py` that only adds the retention rules.
-  `diff ../tda/tda_runner.py tda_drift.py` shows every change; `tests/test_tda_drift.py` checks
-  that the shared functions are textually identical.
+- **Our variants** run `drift_methods.py`, a copy of `tda_runner.py` that only adds the retention rules.
+  `diff ../tda/tda_runner.py drift_methods.py` shows every change.
 - `clip/`, `utils.py` and the ImageNet class names come from `tda/` for every method.
 
 ## Methods (`--methods`)
@@ -29,12 +28,12 @@ sample arrives:
 |---|---|---|---|
 | `clip` | `tda_runner.py`, caches off | no cache | is adaptation useful at all |
 | `tda` | `tda_runner.py` | highest-entropy entry, if the new one is more confident; age ignored | TDA as published |
-| `fifo` | `tda_drift.py` | the oldest; the new sample always enters | plain recency |
-| `decay` | `tda_drift.py` | lowest `(1-H)·exp(-lam0·age)` | forgetting at a fixed speed |
-| `adaptive` | `tda_drift.py` | lowest `(1-H)·exp(-(A_c(t)-A_c(t_j)))`; the class clock `A_c` speeds up when the recent features of class `c` move away from the cached ones | **ours** |
-| `oracle` | `tda_drift.py` | as `tda`, but caches emptied at the true domain switches | upper reference (privileged boundaries) |
+| `fifo` | `drift_methods.py` | the oldest; the new sample always enters | plain recency |
+| `decay` | `drift_methods.py` | lowest `(1-H)·exp(-lam0·age)` | forgetting at a fixed speed |
+| `adaptive` | `drift_methods.py` | lowest `(1-H)·exp(-(A_c(t)-A_c(t_j)))`; the class clock `A_c` speeds up when the recent features of class `c` move away from the cached ones | **ours** |
+| `oracle` | `drift_methods.py` | as `tda`, but caches emptied at the true domain switches | upper reference (privileged boundaries) |
 
-Formulas: docstring of `tda_drift.py`. Hyperparameters: `configs/<dataset>.yaml` (TDA's cache values
+Formulas: docstring of `drift_methods.py`. Hyperparameters: `configs/<dataset>.yaml` (TDA's cache values
 plus an untuned `retention:` block, ignored by the original TDA).
 
 ## Streams (`ctta_datasets/streams.py`)
@@ -53,7 +52,7 @@ built once and identical for all methods of a run.
 
 ```bash
 cd drift-adapter
-python tda_ctta.py --datasets cifar10c/cifar100c/imagenetc --protocol recurring --rounds 3 --n-per-domain 2000 \
+python drift_adapter_runner.py --datasets cifar10c/cifar100c/imagenetc --protocol recurring --rounds 3 --n-per-domain 2000 \
     --methods clip,tda,fifo,decay,adaptive,oracle --data-root ../dataset/ --log-path ./log \
     [--set retention.adaptive.kappa=0.2 positive.alpha=1.0]
 ```
@@ -61,7 +60,7 @@ python tda_ctta.py --datasets cifar10c/cifar100c/imagenetc --protocol recurring 
 Datasets run one after the other (`--datasets a/b/c`, as in TDA; `--dataset a` is an alias kept for
 the notebooks); all methods run on each dataset's stream. A dataset that fails is skipped.
 
-Cluster: `sbatch cluster/run_drift.sh [same args]` (default: all 3 datasets, continual, 5,000 images per domain) → everything in `results/drift_<jobID>.out`,
+Cluster: `sbatch cluster/run_drift_adapter.sh [same args]` (default: all 3 datasets, continual, 5,000 images per domain) → everything in `results/drift_adapter_<jobID>.out`,
 then `python cluster/collect_results.py` as for the other methods.
 
 ### Output
@@ -71,7 +70,7 @@ one line per method in `<log-path>/results.jsonl` (as latent-hole). For each met
 
 ```
 protocol: recurring rounds=3 n=2000 severity=5 order=standard seed=0 window=200   <- once, at the top
-==== method: adaptive (tda_drift.main) ====
+==== method: adaptive (drift_methods.main) ====
 Processing cifar10c dataset.                      <- TDA's own prints
 ---- TDA's test accuracy: xx.xx. ----             <- every 1000 images and at the end (TDA)
 [segment 3/45] snow@5 round 0: accuracy xx.xx     <- at the end of every domain visit
@@ -94,14 +93,6 @@ Diagnostics (log only, like latent-hole's):
 Per-step results come from two read-only hooks around TDA's `cls_acc` and update functions: they
 record and return the original values unchanged.
 
-## Tests (CPU, Mac)
-
-```bash
-python tests/test_tda_drift.py                       # code identity, policies, streams
-python tests/smoke_cpu.py --clip-root ../weights/clip -- --dataset cifar10c --data-root <fake data> \
-    --n-per-domain 20 --log-path ''                  # whole pipeline, .cuda() disabled
-```
-
 ## Data
 
 `bash drift-adapter/scripts/download_data.sh cifar10c cifar100c imagenetc` (login node, repo root).
@@ -119,11 +110,10 @@ RobustBench's fixed 5,000-image list used by CoTTA.
 ## Layout
 
 ```
-tda_ctta.py        entry point: builds the stream, runs each method's main(), stream metrics, logs
-tda_drift.py       copy of tda/tda_runner.py + retention policies (fifo, decay, drift, oracle)
-ctta_datasets/     corruptions.py (CIFAR-C / ImageNet-C readers), streams.py, loader.py
-configs/           TDA cache values + retention block, per dataset
-scripts/           download_data.sh
-tests/             test_tda_drift.py, smoke_cpu.py
-docs/              local only (gitignored): group proposal, dataset research
+drift_adapter_runner.py  entry point: builds the stream, runs each method's main(), stream metrics, logs
+drift_methods.py         copy of tda/tda_runner.py + retention policies (fifo, decay, adaptive, oracle)
+ctta_datasets/           corruptions.py (CIFAR-C / ImageNet-C readers), streams.py, loader.py
+configs/                 TDA cache values + retention block, per dataset
+scripts/                 download_data.sh
+docs/                    local only (gitignored): group proposal, dataset research
 ```
