@@ -1,272 +1,275 @@
-[
-  {
-    "accuracy": 94.0,
-    "dataset": "caltech101",
-    "log": "/content/benchmark_runs/logs/tda_caltech101.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:06:20.631172+00:00"
-  },
-  {
-    "accuracy": 93.91480730223124,
-    "dataset": "caltech101",
-    "log": "/content/benchmark_runs/logs/dota_caltech101.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:07:10.911163+00:00"
-  },
-  {
-    "accuracy": 44.74,
-    "dataset": "dtd",
-    "log": "/content/benchmark_runs/logs/tda_dtd.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:07:47.527805+00:00"
-  },
-  {
-    "accuracy": 47.695035460992905,
-    "dataset": "dtd",
-    "log": "/content/benchmark_runs/logs/dota_dtd.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:08:20.378186+00:00"
-  },
-  {
-    "accuracy": 61.56,
-    "dataset": "eurosat",
-    "log": "/content/benchmark_runs/logs/tda_eurosat.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:10:06.496836+00:00"
-  },
-  {
-    "accuracy": 62.95061728395062,
-    "dataset": "eurosat",
-    "log": "/content/benchmark_runs/logs/dota_eurosat.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:11:57.829842+00:00"
-  },
-  {
-    "accuracy": 25.32,
-    "dataset": "fgvc",
-    "log": "/content/benchmark_runs/logs/tda_fgvc.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:13:55.105577+00:00"
-  },
-  {
-    "accuracy": 26.13261326132613,
-    "dataset": "fgvc",
-    "log": "/content/benchmark_runs/logs/dota_fgvc.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:14:58.997758+00:00"
-  },
-  {
-    "accuracy": 86.1,
-    "dataset": "food101",
-    "log": "/content/benchmark_runs/logs/tda_food101.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:22:48.196954+00:00"
-  },
-  {
-    "accuracy": 86.87128712871286,
-    "dataset": "food101",
-    "log": "/content/benchmark_runs/logs/dota_food101.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:31:13.603572+00:00"
-  },
-  {
-    "accuracy": 71.3,
-    "dataset": "oxford_flowers",
-    "log": "/content/benchmark_runs/logs/tda_oxford_flowers.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:32:13.505139+00:00"
-  },
-  {
-    "accuracy": 75.19285424279335,
-    "dataset": "oxford_flowers",
-    "log": "/content/benchmark_runs/logs/dota_oxford_flowers.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:33:03.485183+00:00"
-  },
-  {
-    "accuracy": 89.62,
-    "dataset": "oxford_pets",
-    "log": "/content/benchmark_runs/logs/tda_oxford_pets.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:34:20.325902+00:00"
-  },
-  {
-    "accuracy": 91.93240665031344,
-    "dataset": "oxford_pets",
-    "log": "/content/benchmark_runs/logs/dota_oxford_pets.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:35:21.799443+00:00"
-  },
-  {
-    "accuracy": 67.58,
-    "dataset": "stanford_cars",
-    "log": "/content/benchmark_runs/logs/tda_stanford_cars.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:37:54.566646+00:00"
-  },
-  {
-    "accuracy": 69.80475065290386,
-    "dataset": "stanford_cars",
-    "log": "/content/benchmark_runs/logs/dota_stanford_cars.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:40:49.121778+00:00"
-  },
-  {
-    "accuracy": 67.79,
-    "dataset": "sun397",
-    "log": "/content/benchmark_runs/logs/tda_sun397.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T13:59:53.083375+00:00"
-  },
-  {
-    "accuracy": 69.73803526448363,
-    "dataset": "sun397",
-    "log": "/content/benchmark_runs/logs/dota_sun397.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T14:09:31.468372+00:00"
-  },
-  {
-    "accuracy": 70.53,
-    "dataset": "ucf101",
-    "log": "/content/benchmark_runs/logs/tda_ucf101.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T14:10:37.666193+00:00"
-  },
-  {
-    "accuracy": 72.19138250066085,
-    "dataset": "ucf101",
-    "log": "/content/benchmark_runs/logs/dota_ucf101.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T14:11:50.069968+00:00"
-  },
-  {
-    "accuracy": 60.2,
-    "dataset": "A",
-    "log": "/content/benchmark_runs/logs/tda_A.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T14:30:57.910429+00:00"
-  },
-  {
-    "accuracy": 61.60011658408627,
-    "dataset": "A",
-    "log": "/content/benchmark_runs/logs/dota_A.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T14:50:23.197488+00:00"
-  },
-  {
-    "accuracy": 64.62,
-    "dataset": "V",
-    "log": "/content/benchmark_runs/logs/tda_V.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-10T15:18:55.971384+00:00"
-  },
-  {
-    "accuracy": 64.56,
-    "dataset": "V",
-    "log": "/content/benchmark_runs/logs/dota_V.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-11T10:33:06.585543+00:00"
-  },
-  {
-    "accuracy": 80.8,
-    "dataset": "R",
-    "log": "/content/benchmark_runs/logs/tda_R.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-11T11:56:33.446583+00:00"
-  },
-  {
-    "accuracy": 81.32333333333334,
-    "dataset": "R",
-    "log": "/content/benchmark_runs/logs/dota_R.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-11T13:21:57.889719+00:00"
-  },
-  {
-    "accuracy": 50.92,
-    "dataset": "S",
-    "log": "/content/benchmark_runs/logs/tda_S.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-11T16:02:46.829008+00:00"
-  },
-  {
-    "accuracy": 51.80883884533003,
-    "dataset": "S",
-    "log": "/content/benchmark_runs/logs/dota_S.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-11T18:48:50.284947+00:00"
-  },
-  {
-    "accuracy": 69.44,
-    "dataset": "I",
-    "log": "/content/benchmark_runs/logs/tda_I.log",
-    "method": "tda",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-11T20:01:47.117780+00:00"
-  },
-  {
-    "accuracy": 70.678,
-    "dataset": "I",
-    "log": "/content/benchmark_runs/logs/dota_I.log",
-    "method": "dota",
-    "return_code": 0,
-    "status": "ok",
-    "timestamp_utc": "2026-11-11T20:46:43.896159+00:00"
-  }
-]
+{
+  "_comment": "TDA and DOTA runs made on Google Colab (2026-11-10) with older versions of notebooks/test_colab.ipynb. They are still our reproduction of the results reported in the TDA and DOTA papers. Log paths point to the Colab runtime (/content/...) and are not in this repo.",
+  "runs": [
+    {
+      "accuracy": 94.0,
+      "dataset": "caltech101",
+      "log": "/content/benchmark_runs/logs/tda_caltech101.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:06:20.631172+00:00"
+    },
+    {
+      "accuracy": 93.91480730223124,
+      "dataset": "caltech101",
+      "log": "/content/benchmark_runs/logs/dota_caltech101.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:07:10.911163+00:00"
+    },
+    {
+      "accuracy": 44.74,
+      "dataset": "dtd",
+      "log": "/content/benchmark_runs/logs/tda_dtd.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:07:47.527805+00:00"
+    },
+    {
+      "accuracy": 47.695035460992905,
+      "dataset": "dtd",
+      "log": "/content/benchmark_runs/logs/dota_dtd.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:08:20.378186+00:00"
+    },
+    {
+      "accuracy": 61.56,
+      "dataset": "eurosat",
+      "log": "/content/benchmark_runs/logs/tda_eurosat.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:10:06.496836+00:00"
+    },
+    {
+      "accuracy": 62.95061728395062,
+      "dataset": "eurosat",
+      "log": "/content/benchmark_runs/logs/dota_eurosat.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:11:57.829842+00:00"
+    },
+    {
+      "accuracy": 25.32,
+      "dataset": "fgvc",
+      "log": "/content/benchmark_runs/logs/tda_fgvc.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:13:55.105577+00:00"
+    },
+    {
+      "accuracy": 26.13261326132613,
+      "dataset": "fgvc",
+      "log": "/content/benchmark_runs/logs/dota_fgvc.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:14:58.997758+00:00"
+    },
+    {
+      "accuracy": 86.1,
+      "dataset": "food101",
+      "log": "/content/benchmark_runs/logs/tda_food101.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:22:48.196954+00:00"
+    },
+    {
+      "accuracy": 86.87128712871286,
+      "dataset": "food101",
+      "log": "/content/benchmark_runs/logs/dota_food101.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:31:13.603572+00:00"
+    },
+    {
+      "accuracy": 71.3,
+      "dataset": "oxford_flowers",
+      "log": "/content/benchmark_runs/logs/tda_oxford_flowers.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:32:13.505139+00:00"
+    },
+    {
+      "accuracy": 75.19285424279335,
+      "dataset": "oxford_flowers",
+      "log": "/content/benchmark_runs/logs/dota_oxford_flowers.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:33:03.485183+00:00"
+    },
+    {
+      "accuracy": 89.62,
+      "dataset": "oxford_pets",
+      "log": "/content/benchmark_runs/logs/tda_oxford_pets.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:34:20.325902+00:00"
+    },
+    {
+      "accuracy": 91.93240665031344,
+      "dataset": "oxford_pets",
+      "log": "/content/benchmark_runs/logs/dota_oxford_pets.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:35:21.799443+00:00"
+    },
+    {
+      "accuracy": 67.58,
+      "dataset": "stanford_cars",
+      "log": "/content/benchmark_runs/logs/tda_stanford_cars.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:37:54.566646+00:00"
+    },
+    {
+      "accuracy": 69.80475065290386,
+      "dataset": "stanford_cars",
+      "log": "/content/benchmark_runs/logs/dota_stanford_cars.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:40:49.121778+00:00"
+    },
+    {
+      "accuracy": 67.79,
+      "dataset": "sun397",
+      "log": "/content/benchmark_runs/logs/tda_sun397.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T13:59:53.083375+00:00"
+    },
+    {
+      "accuracy": 69.73803526448363,
+      "dataset": "sun397",
+      "log": "/content/benchmark_runs/logs/dota_sun397.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T14:09:31.468372+00:00"
+    },
+    {
+      "accuracy": 70.53,
+      "dataset": "ucf101",
+      "log": "/content/benchmark_runs/logs/tda_ucf101.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T14:10:37.666193+00:00"
+    },
+    {
+      "accuracy": 72.19138250066085,
+      "dataset": "ucf101",
+      "log": "/content/benchmark_runs/logs/dota_ucf101.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T14:11:50.069968+00:00"
+    },
+    {
+      "accuracy": 60.2,
+      "dataset": "A",
+      "log": "/content/benchmark_runs/logs/tda_A.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T14:30:57.910429+00:00"
+    },
+    {
+      "accuracy": 61.60011658408627,
+      "dataset": "A",
+      "log": "/content/benchmark_runs/logs/dota_A.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T14:50:23.197488+00:00"
+    },
+    {
+      "accuracy": 64.62,
+      "dataset": "V",
+      "log": "/content/benchmark_runs/logs/tda_V.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-10T15:18:55.971384+00:00"
+    },
+    {
+      "accuracy": 64.56,
+      "dataset": "V",
+      "log": "/content/benchmark_runs/logs/dota_V.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-11T10:33:06.585543+00:00"
+    },
+    {
+      "accuracy": 80.8,
+      "dataset": "R",
+      "log": "/content/benchmark_runs/logs/tda_R.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-11T11:56:33.446583+00:00"
+    },
+    {
+      "accuracy": 81.32333333333334,
+      "dataset": "R",
+      "log": "/content/benchmark_runs/logs/dota_R.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-11T13:21:57.889719+00:00"
+    },
+    {
+      "accuracy": 50.92,
+      "dataset": "S",
+      "log": "/content/benchmark_runs/logs/tda_S.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-11T16:02:46.829008+00:00"
+    },
+    {
+      "accuracy": 51.80883884533003,
+      "dataset": "S",
+      "log": "/content/benchmark_runs/logs/dota_S.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-11T18:48:50.284947+00:00"
+    },
+    {
+      "accuracy": 69.44,
+      "dataset": "I",
+      "log": "/content/benchmark_runs/logs/tda_I.log",
+      "method": "tda",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-11T20:01:47.117780+00:00"
+    },
+    {
+      "accuracy": 70.678,
+      "dataset": "I",
+      "log": "/content/benchmark_runs/logs/dota_I.log",
+      "method": "dota",
+      "return_code": 0,
+      "status": "ok",
+      "timestamp_utc": "2026-11-11T20:46:43.896159+00:00"
+    }
+  ]
+}

@@ -33,6 +33,8 @@ lanciato, **perché**, **con quale codice e quali variabili**, e cosa è uscito.
 
 | Job ID | Data | Metodo | Commit | Variante | Dataset | Stato |
 |---|---|---|---|---|---|---|
+| 754873 | 2026-11-11 | latent-hole | 2553282 | `--init-mean text --c0 10` | 11 (tutti) | completato (gnode04) |
+| 754872 | 2026-11-11 | latent-hole | 2553282 | `--init-mean text --c0 1` | 11 (tutti) | completato (gnode01) |
 | 754510 | 2026-11-11 | latent-hole | 4e7a6c2 | `--init-mean text --c0 10` | 5 leggeri | completato (gnode01) |
 | 754509 | 2026-11-11 | latent-hole | 4e7a6c2 | `--init-mean text --c0 1` | 5 leggeri | completato (gnode01) |
 | 754425 | 2026-11-11 | latent-hole | a4cd7b2 | default (τ=1) + diagnostiche | 5 leggeri | completato (gnode01) |
@@ -42,7 +44,8 @@ lanciato, **perché**, **con quale codice e quali variabili**, e cosa è uscito.
 | 749583 | 2026-11-09 | TDA | c1cab9b | ufficiale | 4 | completato |
 | 749477 | 2026-11-09 | TDA | 0a8da26 | ufficiale | 4 | fallito (`gdown` mancante) |
 
-"4" = caltech101/dtd/eurosat/ucf101. "5 leggeri" = i 4 + oxford_flowers.
+"4" = caltech101/dtd/eurosat/ucf101. "5 leggeri" = i 4 + oxford_flowers. "11 (tutti)" = i 5 +
+oxford_pets/fgvc/stanford_cars/food101/A/R.
 
 **Riproducibilità tra nodi.** La colonna DOTA di latent-hole coincide con DOTA ufficiale (749619,
 gnode04) quando il job gira sullo **stesso nodo**: 751697 (gnode04) dà 94.16 / 62.90 / 72.56
@@ -53,6 +56,47 @@ non il nostro codice (l'ipotesi fp16 vs fp32 era sbagliata). Conseguenza: confro
 job diversi non sono significative.
 
 ---
+
+## 754872 / 754873 — latent-hole, medie dal testo c₀ = 1 / c₀ = 10, tutti gli 11 dataset
+
+- **Comandi:** `sbatch cluster/run_latent_hole.sh --init-mean text --c0 1` (754872, gnode01) e
+  `... --c0 10` (754873, gnode04), lanciati insieme; ~1 h 40 / 1 h 30 (food101 da solo ~1 h 05).
+- **Scopo:** stessa coppia di 754509/754510 estesa ai 6 dataset mai provati (pets, fgvc, cars,
+  food101, ImageNet-A, ImageNet-R): capire se il guadagno di c₀=1 e il collasso di c₀=10 tengono.
+- **Variabili:** come 754509/754510 (commit 2553282 aggiunge solo risultati, codice invariato).
+- **Controllo:** sui 5 leggeri 754872 rifà 754509 sullo stesso nodo: CLIP/DOTA identici,
+  latent-hole entro 0.25 (eurosat 49.21 vs 49.46). 754873 su gnode04 vs 754510 su gnode01: entro 0.2.
+- **Risultati** (ogni riga CLIP/DOTA dal proprio job; tra i due job differiscono ≤ 0.2):
+
+  | | caltech | dtd | eurosat | flowers | ucf | pets | fgvc | cars | food | A | R | media |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | CLIP | 94.16 | 44.44 | 47.57 | 71.30 | 66.77 | 89.10 | 24.84 | 65.81 | 86.10 | 59.85 | 80.17 | 66.37 |
+  | DOTA (stesso stream) | 94.16 | 47.70 | 63.28 | 75.23 | 72.61 | 92.04 | 26.16 | 69.57 | 87.09 | 61.25 | 80.97 | 70.01 |
+  | **latent-hole c₀=1** | 93.71 | **47.99** | 49.21 | **75.72** | 71.74 | 91.33 | 25.29 | 68.37 | 86.04 | 61.09 | 80.93 | 68.31 |
+  | latent-hole c₀=10 | 93.47 | 46.45 | 50.98 | 67.52 | 67.59 | 90.81 | 22.44 | 61.76 | 85.99 | 61.05 | 80.85 | 66.26 |
+  | khat c₀=1 | 92.25 | 48.58 | 61.96 | 72.72 | 71.29 | 90.16 | 25.92 | 66.97 | 85.47 | 59.95 | 80.38 | 68.70 |
+
+  Diagnostiche c₀=1 sui 6 nuovi (c₀=10 tra parentesi dove cambia):
+
+  | | pets | fgvc | cars | food | A | R |
+  |---|---|---|---|---|---|---|
+  | text(mu)=khat | 100 | 83.0 (97.3) | 98.0 | 100 | 100 | 100 |
+  | ours=khat | 96.1 | 64.4 (73.8) | 86.6 (92.8) | 98.6 | 94.0 | 98.0 |
+  | r_max | 96.4 | 50.4 | 87.8 | 98.1 | 96.1 | 97.8 |
+  | fix / break | 4.5 / 2.2 | 3.7 / 3.2 (4.1 / 6.2) | 7.2 / 4.6 (5.8 / 9.9) | 3.8 / 3.8 | 4.2 / 3.0 | 2.9 / 2.1 |
+
+- **Lettura:**
+  - **c₀=1 tiene sui 6 nuovi:** sopra CLIP su 5 su 6 (+1.2 in media), ma sotto DOTA su tutti
+    (−0.7 in media; da −0.04 su R a −1.2 su cars). Su 11 dataset: +1.9 su CLIP, −1.7 da DOTA;
+    batte DOTA solo su dtd e flowers. Sotto CLIP su caltech (−0.45) e food101 (−0.06).
+  - **c₀=10 collassa dove le immagini per classe sono poche** (fgvc ~33, cars ~41, flowers ~24,
+    ucf ~37): fgvc −2.2 e cars −4.1 sotto CLIP, con break > fix. Neutro dove sono tante (food
+    ~300, pets) e su A/R. Confermato: c₀ fisso non va; se serve, scalarlo col numero di
+    immagini per classe.
+  - **Su food101, A, R, pets la lettura funziona** (`text(mu)=khat` 100, `ours=khat` ≥ 94) ma
+    k̂ stesso è sotto DOTA (food 85.5 vs 87.1): il limite è la qualità di k̂, come su caltech/ucf.
+  - **fgvc somiglia a eurosat:** r morbido (r_max 50) e il testo legge male le medie
+    (`text(mu)=khat` 83), ma qui anche k̂ è debole (25.9), quindi non c'è margine da recuperare.
 
 ## 754509 / 754510 — latent-hole, medie iniziali dal testo, c₀ = 1 e c₀ = 10
 
