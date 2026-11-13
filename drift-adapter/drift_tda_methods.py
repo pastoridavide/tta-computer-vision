@@ -5,7 +5,7 @@ Everything is TDA's code except:
   - run_test_tda: takes `ret_cfg`, picks the update function, and for `oracle` empties the caches
     at the domain switches listed in STREAM_STARTS (set by drift_adapter_runner.py; privileged information);
   - main: passes cfg.get('retention') to run_test_tda.
-See exactly what changed with:  diff ../tda/tda_runner.py drift_methods.py
+See exactly what changed with:  diff ../tda/tda_runner.py drift_tda_methods.py
 
 Policies (ret_cfg['policy']):
   entropy  TDA's update_cache, unchanged (same result as tda_runner.py)

@@ -1,8 +1,9 @@
-"""Run TDA and our cache-retention variants on continual test-time adaptation (CTTA) streams.
+"""Run TDA, DOTA and our forgetting variants of both on continual test-time adaptation (CTTA) streams.
 
     cd drift-adapter
     python drift_adapter_runner.py --datasets cifar10c/cifar100c/imagenetc --protocol recurring --rounds 3 \
-        --n-per-domain 2000 --methods clip,tda,fifo,decay,adaptive,oracle --data-root ../dataset/ --log-path ./log
+        --n-per-domain 2000 --methods clip,tda,fifo,decay,adaptive,oracle,dota,dota-decay,dota-oracle \
+        --data-root ../dataset/ --log-path ./log
 
 Datasets are processed one after the other, as in TDA/DOTA/latent-hole (`--datasets a/b/c`); for each
 one, all methods run on the same stream. `--dataset X` is kept as an alias (used by the notebooks).
@@ -14,14 +15,20 @@ How the original code is reused:
     stream loader (ctta_datasets/), the same way a new file in tda/datasets/ would. Config files are
     read by TDA's own get_config_file from drift-adapter/configs/.
   * `clip` is the same TDA code with both caches disabled (= CLIP zero-shot on the same stream).
-  * `fifo`, `decay`, `adaptive`, `oracle` run drift_methods.py, a copy of tda_runner.py that only changes
-    the cache-retention rule (diff ../tda/tda_runner.py drift_methods.py).
-  * clip, utils and datasets.imagenet come from tda/ for every method.
+  * `fifo`, `decay`, `adaptive`, `oracle` run drift_tda_methods.py, a copy of tda_runner.py that only changes
+    the cache-retention rule (diff ../tda/tda_runner.py drift_tda_methods.py).
+  * `dota` runs dota/dota.py exactly as published (imported from ../dota), with the same two swaps
+    (loader, config: the yaml's `dota` block). `dota-decay` and `dota-oracle` run the same dota.main()
+    with dota.DOTA swapped for DotaDecay (drift_dota_methods.py, a subclass that only changes fit).
+  * clip and datasets come from tda/ for every method (tda/ and dota/ have the same clip/ and
+    classnames); utils is tda/'s for the TDA family and dota/'s for the DOTA family.
 
 Every method calls the module's own main(): CLIP loading, seeds, config printing, cache logic and
-the "TDA's test accuracy" prints are TDA's. Two read-only hooks collect per-step results for the
-stream metrics: a wrapper around cls_acc (records each step's accuracy, returns it unchanged) and a
-wrapper around the update functions (remembers in which domain each cached feature was inserted).
+the "TDA's test accuracy" prints are TDA's (for the DOTA family: DOTA's, its log lines go to stdout).
+Read-only hooks collect per-step results for the stream metrics: a wrapper around cls_acc (records
+each step's accuracy, returns it unchanged), around TDA's update functions (remembers in which
+domain each cached feature was inserted) and around DOTA's model constructor (keeps the model, to
+read its counts at the end).
 
 Output: stdout (on the cluster: results/drift_adapter_<jobID>.out) and, if --log-path is set, a copy in
 <log-path>/<name>.log plus one line per method in <log-path>/results.jsonl (same as latent-hole).
@@ -30,6 +37,7 @@ summary.csv, with the 'protocol: ...' line) and '<ds> diagnostics (<m>): {...}' 
 """
 import argparse
 import json
+import logging
 import os
 import sys
 import traceback
@@ -39,14 +47,34 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TDA_DIR = os.path.normpath(os.path.join(HERE, "..", "tda"))
+DOTA_DIR = os.path.normpath(os.path.join(HERE, "..", "dota"))
 sys.path.insert(0, TDA_DIR)          # clip, utils, datasets, tda_runner -> tda/
 os.environ.setdefault("WANDB_MODE", "disabled")   # tda_runner always calls wandb.log
 
 from ctta_datasets import build_corruption_dataset, build_stream_loader, describe  # noqa: E402
 from ctta_datasets.streams import GRADUAL_SEVERITIES  # noqa: E402
 
-METHODS = ["clip", "tda", "fifo", "decay", "adaptive", "oracle"]
+import tda_runner  # noqa: E402
+import drift_tda_methods  # noqa: E402
+
+# tda/ and dota/ both have top-level clip, datasets and utils. clip and datasets stay tda/'s (clip/
+# identical, datasets/ differ only in imagenet.py, not used by the streams); dota.py must get its
+# own utils.py (get_clip_logits_aug). Import dota with dota/'s utils, then put tda/'s back.
+_tda_utils = sys.modules.pop("utils")
+sys.path.insert(0, DOTA_DIR)
+import dota  # noqa: E402
+import drift_dota_methods  # noqa: E402
+sys.modules["utils"] = _tda_utils
+sys.path.remove(DOTA_DIR)
+
+import torch.backends.cudnn as cudnn  # noqa: E402
+
+TDA_METHODS = ["clip", "tda", "fifo", "decay", "adaptive", "oracle"]
+DOTA_METHODS = ["dota", "dota-decay", "dota-oracle"]
+METHODS = TDA_METHODS + DOTA_METHODS
 DATASETS = ["cifar10c", "cifar100c", "imagenetc"]
+# '<ds> diagnostics (<m>)' line (log only); trust_weight / c_fit_mean: DOTA family, end of the stream
+DIAGNOSTICS = ("per_round", "per_segment", "stale_cache", "trust_weight", "c_fit_mean")
 
 
 def get_arguments():
@@ -70,7 +98,7 @@ def get_arguments():
     p.add_argument("--stream-seed", type=int, default=0, help="seed of the stream (TDA's own seed stays 1)")
     # overrides and metrics
     p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE",
-                   help="override yaml values: positive.alpha=1.0, retention.adaptive.kappa=0.2, ...")
+                   help="override yaml values: positive.alpha=1.0, retention.adaptive.kappa=0.2, dota.rho=0.01, ...")
     p.add_argument("--window", type=int, default=200, help="steps after a domain switch for the recovery metric")
     p.add_argument("--diag-every", type=int, default=100, help="measure the stale-cache fraction every N steps")
     return p.parse_args()
@@ -171,12 +199,29 @@ def set_nested(cfg, key, value):
     node[last] = value
 
 
-def run_method(method, dataset, args, stream_args, cache):
+def apply_overrides(cfg, overrides):
+    """--set KEY=VALUE on the yaml, values parsed as yaml (1e-3, True, [1, 2], ...)."""
     import yaml
+    for item in overrides:
+        key, value = item.split("=", 1)
+        set_nested(cfg, key, yaml.safe_load(value))
+
+
+def shared_stream(cache, dataset_name, root_path, preprocess, stream_args):
+    """Same stream for every method: built once, reused."""
+    if "loader" not in cache:
+        cache["loader"], cache["classnames"], cache["templates"], cache["info"] = \
+            build_stream_loader(dataset_name, root_path, preprocess, stream_args)
+    return cache["loader"], cache["classnames"], cache["templates"], cache["info"]
+
+
+def run_method(method, dataset, args, stream_args, cache):
+    if method in DOTA_METHODS:
+        return run_dota_method(method, dataset, args, stream_args, cache)
     if method in ("clip", "tda"):
-        import tda_runner as module
+        module = tda_runner
     else:
-        import drift_methods as module
+        module = drift_tda_methods
         module.STREAM_STARTS = set()
 
     rec = {}
@@ -186,24 +231,19 @@ def run_method(method, dataset, args, stream_args, cache):
         original["update_cache_retention"] = module.update_cache_retention
 
     def build_test_data_loader(dataset_name, root_path, preprocess):
-        # Same stream for every method: built once, reused.
-        if "loader" not in cache:
-            cache["loader"], cache["classnames"], cache["templates"], cache["info"] = \
-                build_stream_loader(dataset_name, root_path, preprocess, stream_args)
-        info = cache["info"]
+        loader, classnames, templates, info = shared_stream(cache, dataset_name, root_path, preprocess, stream_args)
         rec["r"] = Recorder(info, args.window, args.diag_every)
         module.cls_acc = rec["r"].wrap_cls_acc(original["cls_acc"])
         module.update_cache = rec["r"].wrap_update(original["update_cache"])
         if "update_cache_retention" in original:
             module.update_cache_retention = rec["r"].wrap_update(original["update_cache_retention"])
             module.STREAM_STARTS = info.starts
-        return cache["loader"], cache["classnames"], cache["templates"]
+        return loader, classnames, templates
 
     def get_config_file(config_path, dataset_name):
         cfg = original["get_config_file"](config_path, dataset_name)
-        for item in args.set:
-            key, value = item.split("=", 1)
-            set_nested(cfg, key, yaml.safe_load(value))
+        apply_overrides(cfg, args.set)
+        cfg.pop("dota", None)
         if method in ("clip", "tda"):
             cfg.pop("retention", None)
             if method == "clip":
@@ -229,6 +269,57 @@ def run_method(method, dataset, args, stream_args, cache):
     return rec["r"].summary(), rec["cfg"]
 
 
+def run_dota_method(method, dataset, args, stream_args, cache):
+    """DOTA family: dota.main() as published, with the loader and config swapped (as for tda), and
+    for dota-decay / dota-oracle the DOTA class swapped for drift_dota_methods.DotaDecay."""
+    module = dota
+    rec, models = {}, []
+    original = {name: getattr(module, name) for name in
+                ("build_test_data_loader", "get_config_file", "cls_acc", "DOTA")}
+    cls = original["DOTA"] if method == "dota" else drift_dota_methods.DotaDecay
+
+    def build_test_data_loader(dataset_name, root_path, preprocess):
+        loader, classnames, templates, info = shared_stream(cache, dataset_name, root_path, preprocess, stream_args)
+        rec["r"] = Recorder(info, args.window, args.diag_every)
+        module.cls_acc = rec["r"].wrap_cls_acc(original["cls_acc"])
+        drift_dota_methods.STREAM_STARTS = info.starts if method == "dota-oracle" else set()
+        return loader, classnames, templates
+
+    def get_config_file(config_path, dataset_name):
+        full = original["get_config_file"](config_path, dataset_name)
+        apply_overrides(full, args.set)
+        cfg = dict(full["dota"])            # DOTA reads flat keys: epsilon, sigma, rho, eta
+        if method != "dota":
+            cfg["policy"] = method
+            cfg.update(full["retention"].get(method, {}))
+        rec["cfg"] = cfg
+        return cfg
+
+    module.build_test_data_loader = build_test_data_loader
+    module.get_config_file = get_config_file
+    module.DOTA = drift_dota_methods.dota_factory(cls, original["DOTA"], models)
+    argv = sys.argv
+    # dota.py has no --wandb-log; its logging.basicConfig(filename=...) is a no-op, since main() already
+    # sent logging to stdout (no file is written in --log-path)
+    sys.argv = ["dota.py", "--config", args.config, "--datasets", dataset, "--data-root", args.data_root,
+                "--backbone", args.backbone, "--log-path", args.log_path]
+    # dota.setup_seeds sets cudnn.deterministic / benchmark for the whole process: restore them after
+    cudnn_flags = cudnn.deterministic, cudnn.benchmark
+    try:
+        print(f"\n==== method: {method} ({module.__name__}.main) ====", flush=True)
+        module.main()
+    finally:
+        sys.argv = argv
+        cudnn.deterministic, cudnn.benchmark = cudnn_flags
+        for name, fn in original.items():
+            setattr(module, name, fn)
+    res, model = rec["r"].summary(), models[-1]
+    res["trust_weight"] = drift_dota_methods.trust_weight(model, rec["cfg"])
+    if method == "dota-decay":
+        res["c_fit_mean"] = float(model.c_fit.mean())
+    return res, rec["cfg"]
+
+
 def run_dataset(dataset, methods, args, stream_args, date):
     """All methods on one dataset's stream (built once, shared by the methods)."""
     print(f"\n######## dataset: {dataset} ########")
@@ -249,7 +340,7 @@ def run_dataset(dataset, methods, args, stream_args, date):
         print(f"{dataset} results ({method}): "
               f"{ {'accuracy': res['accuracy'], 'recovery': res['recovery']} }")
         print(f"{dataset} diagnostics ({method}): "
-              f"{ {k: res[k] for k in ('per_round', 'per_segment', 'stale_cache')} }")
+              f"{ {k: res[k] for k in DIAGNOSTICS if k in res} }")
         print(f"---- {method} accuracy on {dataset} {args.protocol} stream: {res['accuracy']:.2f} | "
               f"recovery@{args.window}: {rec} | per round: {[round(a, 2) for a in res['per_round']]} ----",
               flush=True)
@@ -275,6 +366,9 @@ def main():
         unknown = [x for x in given if x not in valid]
         if unknown:
             raise SystemExit(f"unknown {name} {unknown}, choose from {valid}")
+    # dota.py accepts only ViT-B/16 (its argparse exit would not be caught as a failed dataset)
+    if args.backbone != "ViT-B/16" and set(methods) & set(DOTA_METHODS):
+        raise SystemExit(f"{[m for m in methods if m in DOTA_METHODS]} need --backbone ViT-B/16 (dota.py accepts only it)")
     # gradual needs every severity on disk: fail now, not after hours on the previous datasets
     if args.protocol == "gradual":
         for d in datasets:
@@ -287,6 +381,11 @@ def main():
     if args.log_path:
         os.makedirs(args.log_path, exist_ok=True)
         sys.stdout = Tee(os.path.join(args.log_path, f"{'_'.join(datasets)}_{args.protocol}_{date}.log"))
+    # DOTA writes through logging only, into a file under --log-path set up by logging.basicConfig:
+    # send logging to stdout first (as cluster/run_dota.sh), so that call is a no-op. force: replace a
+    # handler that an imported library may have installed (it would make this call the no-op instead)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
+                        handlers=[logging.StreamHandler(sys.stdout)], force=True)
     print(f"datasets: {datasets} | methods: {methods}", flush=True)
 
     # a failing dataset is reported and skipped; exit with an error at the end

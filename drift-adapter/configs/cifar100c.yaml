@@ -1,7 +1,8 @@
-# CIFAR-100-C: TDA cache + retention policies.
-# Cache values are TDA's ImageNet ones (tda/configs/imagenet.yaml): TDA has no config for the
-# corruption benchmarks. Retention values are untuned starting points: tune them on a
-# development stream (different seed/order), never on the final evaluation stream.
+# CIFAR-100-C: TDA cache, DOTA + retention policies.
+# Cache values are TDA's ImageNet ones (tda/configs/imagenet.yaml), DOTA values are DOTA's ImageNet
+# ones (dota/configs/vit/imagenet.yaml): neither has a config for the corruption benchmarks.
+# Retention values are untuned starting points: tune them on a development stream (different
+# seed/order), never on the final evaluation stream.
 
 # --- Positive cache (TDA) ---
 positive:
@@ -23,7 +24,14 @@ negative:
     lower: 0.03
     upper: 1.0
 
-# --- Retention policies (drift_methods.py; ignored by the original TDA) ---
+# --- DOTA (dota.py; read by the DOTA family only) ---
+dota:
+  epsilon: 0.0001               # shrinkage towards the identity when inverting the covariance
+  sigma: 0.002                  # initial covariance sigma * I
+  eta: 0.2                      # max weight of DOTA's logits in the fusion
+  rho: 0.005                    # the weight grows as rho * mean class count
+
+# --- Retention policies (drift_tda_methods.py, drift_dota_methods.py; ignored by TDA and DOTA) ---
 # Time unit = one test image. drift_adapter_runner.py sets retention.policy from --methods.
 retention:
   decay:
@@ -33,3 +41,5 @@ retention:
     kappa: 0.1                  # extra decay per unit of discrepancy above delta
     delta: 0.05                 # discrepancy tolerated without extra decay
     momentum: 0.9               # EMA of the recent features of each class
+  dota-decay:
+    memory: 5000                # effective memory of the class means/covariances, 1/(1-gamma) images

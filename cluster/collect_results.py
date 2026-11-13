@@ -81,7 +81,9 @@ def parse_drift(lines):
     """drift-adapter (drift_adapter_runner.py): several methods on one stream, one row per method.
 
     'protocol: ...' once at the top; per method '==== method: <m>', TDA's own config print, then
-    '<ds> results (<m>): {accuracy, recovery}'. The 'clip' method gives clip_same_stream to all rows.
+    '<ds> results (<m>): {accuracy, recovery}'. The 'clip' method gives clip_same_stream to all rows,
+    the 'dota' method dota_same_stream (DOTA logs its config after the same 'Running dataset
+    configurations' line, with a timestamp before the dict).
     """
     rows, protocol, method, config = [], '', None, None
     for i, line in enumerate(lines):
@@ -97,10 +99,11 @@ def parse_drift(lines):
             rows.append({'dataset': m.group(1), 'method': f'drift-{m.group(2)}', 'config': config,
                          'accuracy': res['accuracy'], 'recovery': res.get('recovery'),
                          'protocol': protocol})
-    clip = {r['dataset']: r['accuracy'] for r in rows if r['method'] == 'drift-clip'}
-    for r in rows:
-        if r['dataset'] in clip and r['method'] != 'drift-clip':
-            r['clip_same_stream'] = clip[r['dataset']]
+    for ref in ('clip', 'dota'):
+        acc = {r['dataset']: r['accuracy'] for r in rows if r['method'] == f'drift-{ref}'}
+        for r in rows:
+            if r['dataset'] in acc and r['method'] != f'drift-{ref}':
+                r[f'{ref}_same_stream'] = acc[r['dataset']]
     return rows
 
 
