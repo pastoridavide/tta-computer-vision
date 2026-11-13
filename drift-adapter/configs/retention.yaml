@@ -1,0 +1,16 @@
+# Retention policies, shared by every dataset (CTTA and CoOp/OOD): drift_adapter_runner.py adds this
+# block to the dataset's config. Values are untuned starting points: tune them on a development
+# stream (different seed/order), never on the final evaluation stream.
+
+# --- Retention policies (drift_tda_methods.py, drift_dota_methods.py; ignored by TDA and DOTA) ---
+# Time unit = one test image. drift_adapter_runner.py sets retention.policy from --methods.
+retention:
+  decay:
+    lam0: 1.0e-3                # entry weight drops by e every 1/lam0 images
+  adaptive:
+    lam0: 1.0e-4                # base decay when nothing changes
+    kappa: 0.1                  # extra decay per unit of discrepancy above delta
+    delta: 0.05                 # discrepancy tolerated without extra decay
+    momentum: 0.9               # EMA of the recent features of each class
+  dota-decay:
+    memory: 5000                # effective memory of the class means/covariances, 1/(1-gamma) images

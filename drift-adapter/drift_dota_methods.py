@@ -27,8 +27,11 @@ C_FIT_MIN = 1e-6        # floor of c_fit: with fp16 soft labels many classes get
                         # gamma^t -> 0 would turn their fit into 0/0
 
 
-def trust_weight(model, cfg, n_views=1):
-    """DOTA's fusion weight for the current counts (dota.py:105); our streams give one view per image."""
+def trust_weight(model, cfg, dataset):
+    """DOTA's fusion weight for the current counts (dota.py:105), divided by the views DOTA keeps:
+    A/V/R/S give 1 + 63 AugMix views (get_ood_preprocess), of which get_clip_logits_aug keeps the
+    lowest-entropy 10% = int(64 * 0.1) = 6; every other dataset (our streams included) gives one."""
+    n_views = int((1 + 63) * 0.1) if dataset in ('A', 'V', 'R', 'S') else 1
     return min(cfg['rho'] * float(model.c.mean()) / n_views, cfg['eta'])
 
 

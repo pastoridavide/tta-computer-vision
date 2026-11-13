@@ -16,6 +16,10 @@ The same question for DOTA, whose per-class Gaussians are cumulative means over 
   its `main()`. The only thing it replaces is `build_test_data_loader`, so that dataset names like
   `cifar10c` return a stream loader from `ctta_datasets/`, as a new file in `tda/datasets/` would.
   CLIP loading, seeds, config handling, caches and prints are all TDA's.
+- **Single-domain datasets.** The CoOp/OOD names of TDA/DOTA (`I A V R S caltech101 dtd eurosat fgvc
+  food101 oxford_flowers oxford_pets stanford_cars sun397 ucf101`) are also accepted: they get TDA's
+  own loader unchanged (its shuffled order, seed 1, as the standalone `tda` / `dota` jobs) as a
+  one-segment stream, so `oracle` and `dota-oracle` are skipped (no domain switch) and `recovery` is empty.
 - **`clip`** is the same TDA code with both caches disabled (CLIP zero-shot on the same stream).
 - **Our variants** run `drift_tda_methods.py`, a copy of `tda_runner.py` that only adds the retention rules.
   `diff ../tda/tda_runner.py drift_tda_methods.py` shows every change.
@@ -51,8 +55,10 @@ image with weight `c` on the old values, and DOTA's logits enter the prediction 
 | `dota-oracle` | `drift_dota_methods.py` | as `dota`, but restarted from scratch (means, covariances, counts, trust) at the true domain switches | upper reference (privileged boundaries) |
 
 Formulas: docstrings of `drift_tda_methods.py` and `drift_dota_methods.py`. Hyperparameters:
-`configs/<dataset>.yaml` (TDA's cache values, DOTA's values in a `dota:` block, plus an untuned
-`retention:` block, ignored by the original TDA and DOTA). `dota*` need `--backbone ViT-B/16` (DOTA's only one).
+`configs/<dataset>.yaml` for the CTTA datasets (TDA's cache values, DOTA's values in a `dota:`
+block); for the CoOp/OOD datasets TDA's `tda/configs/` and DOTA's `dota/configs/vit/` (its flat keys
+put under `dota:` by the runner). Every dataset also gets the untuned `retention:` block of
+`configs/retention.yaml`, ignored by the original TDA and DOTA. `dota*` need `--backbone ViT-B/16` (DOTA's only one).
 
 ## Streams (`ctta_datasets/streams.py`)
 
@@ -119,7 +125,9 @@ model to read its counts at the end).
 
 ## Data
 
-`bash drift-adapter/scripts/download_data.sh cifar10c cifar100c imagenetc` (login node, repo root).
+On the cluster the datasets are downloaded by hand; the Colab/Kaggle notebooks download them
+automatically (CIFAR-C tars extracted while downloading, without the 4 extra corruptions
+`speckle_noise gaussian_blur spatter saturate`; ImageNet-C one parquet per corruption).
 
 | Dataset | Source | Disk | Layout under `--data-root` |
 |---|---|---|---|
@@ -138,7 +146,6 @@ drift_adapter_runner.py  entry point: builds the stream, runs each method's main
 drift_tda_methods.py     copy of tda/tda_runner.py + retention policies (fifo, decay, adaptive, oracle)
 drift_dota_methods.py    DotaDecay, subclass of dota/dota.py's DOTA (dota-decay, dota-oracle)
 ctta_datasets/           corruptions.py (CIFAR-C / ImageNet-C readers), streams.py, loader.py
-configs/                 TDA cache values + DOTA values + retention block, per dataset
-scripts/                 download_data.sh
+configs/                 TDA cache values + DOTA values per CTTA dataset; retention.yaml for every dataset
 docs/                    local only (gitignored): group proposal, dataset research
 ```

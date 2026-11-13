@@ -10,7 +10,8 @@ original TDA (imported from `tda/`, not copied) and our cache-retention variants
 our drift-driven decay `adaptive`, oracle reset; in `drift_tda_methods.py`, a copy of `tda_runner.py`),
 and the original DOTA (imported from `dota/`) with our forgetting variants (`dota-decay`,
 `dota-oracle`; in `drift_dota_methods.py`, a subclass of DOTA's model) on continual TTA streams
-(CIFAR-10-C, CIFAR-100-C, ImageNet-C; continual / recurring / gradual). **Classification only**:
+(CIFAR-10-C, CIFAR-100-C, ImageNet-C; continual / recurring / gradual) and on the single-domain
+CoOp/OOD datasets of TDA/DOTA (TDA's own loader, one segment: oracles skipped). **Classification only**:
 the segmentation framing of the group proposal (Cityscapes→ACDC, SegFormer) was dropped on 2026-11-10 because TDA would have to be redesigned for dense prediction.
 
 ## Structure
@@ -19,12 +20,14 @@ the segmentation framing of the group proposal (Cityscapes→ACDC, SegFormer) wa
 tda/           official TDA code (kdiAAA/TDA), unchanged          entry point: tda_runner.py
 dota/          official DOTA code (skylineeeeen/DOTA), unchanged  entry point: dota.py
 latent-hole/   our method: backbone from tda/ + DOTA's bits (utils.py, imagenet.py)  entry point: latent_hole_runner.py
-drift-adapter/ second study: TDA/DOTA memory retention on CTTA streams  entry point: drift_adapter_runner.py
+drift-adapter/ second study: TDA/DOTA memory retention on CTTA streams (+ CoOp/OOD)  entry point: drift_adapter_runner.py
                NOT self-contained on purpose: imports clip/, utils.py, datasets/ and tda_runner.py
                from tda/ and dota.py (with dota/'s utils.py) from dota/ (sys.path), so the TDA and
                DOTA baselines are the published code. ctta_datasets/ = stream loaders (the only
                thing swapped into tda_runner / dota), drift_tda_methods.py = copy of tda_runner.py +
                retention policies, drift_dota_methods.py = DotaDecay (subclass of dota.DOTA).
+               Config = configs/<ds>.yaml (CTTA) or tda/configs + dota/configs/vit (CoOp/OOD, the
+               `dota` block composed by the runner), plus configs/retention.yaml for every dataset.
                docs/ local only (STATO.md = project status, DATASET_RESEARCH.md, proposal PPT)
 cluster/       Slurm job scripts (run_tda.sh, run_dota.sh, run_latent_hole.sh, run_drift_adapter.sh) + conda environment.yml
 results/       standard output of every cluster job: only <method>_<jobID>.out/.err (committed from
@@ -34,7 +37,7 @@ results/       standard output of every cluster job: only <method>_<jobID>.out/.
                JOBS.md = log of every job (purpose, commit, variables, results, reading), edited only
                from the Mac: add a block whenever the user reports a new sbatch, fill it when the
                results are pulled, then rerun collect_results.py
-docs/paper/    TDA and DOTA papers (PDF)
+docs/paper/    TDA, DOTA, BayesTTA, MS-TTA and CoTTA papers (PDF)
 docs/cluster/  Bocconi HPC cluster docs (pages 01–09 as Markdown + PDFs)
 docs/PASSAGGI.md  log of the setup steps done so far + open issues (Italian)
                (all of docs/ is gitignored: local only, not on GitHub or the cluster)
@@ -80,8 +83,8 @@ Do not try to deduplicate the shared code across folders.
    latent_hole/drift only). The notebook clones the repo from GitHub
    (`pastoridavide/tta-computer-vision`, currently **public**; if made private again it needs a
    `GITHUB_TOKEN` secret; `HF_TOKEN` only for ImageNet `I`), installs the packages, downloads the
-   union of all datasets once (koorye/ImageNet from Hugging Face, CTTA ones via
-   `drift-adapter/scripts/download_data.sh`), then runs each method in one process (drift: one
+   union of all datasets once (koorye/ImageNet from Hugging Face, CIFAR-C from Zenodo and ImageNet-C
+   from HF `WNJXYK/TTA-ImageNet-C`, all in Python in the notebook), then runs each method in one process (drift: one
    process per dataset) into its own `results/<method>_<YYYYMMDDHHMMSS>.out/.err` (same RUN_ID for
    all methods, node `colab`/`kaggle`); a failed method does not stop the next ones. It deletes the
    data, then runs `collect_results.py`. No resume: an interrupted run is started again. Changes
@@ -116,6 +119,33 @@ Do not try to deduplicate the shared code across folders.
    weights copied, package installed, env recreated), update this list right away without being
    asked, and mention the update in the reply. Code changes need no tracking here: they are in git.
 
+   Dataset availability used by `docs/results_report/build_results_report.py`. Keep the keys and the
+   `ready` / `partial` / `missing` status values unchanged; update status, occupied GB and note when
+   the cluster changes. A blank GB value means that the size has not been measured yet.
+
+   <!-- dataset-cluster-inventory:start -->
+   | Dataset key | Status | Size GB | Note |
+   |---|---|---:|---|
+   | fgvc | ready | | Present as `fgvc_aircraft` |
+   | caltech101 | ready | | Present as `caltech-101` |
+   | stanford_cars | partial | | Images present; required `split_zhou_StanfordCars.json` absent |
+   | dtd | ready | | Present |
+   | eurosat | ready | | Present |
+   | oxford_flowers | ready | | Present |
+   | food101 | ready | | Present as `food-101` |
+   | oxford_pets | ready | | Present |
+   | sun397 | missing | 0 | Deleted on 2026-11-11 |
+   | ucf101 | ready | | Present |
+   | I | partial | | Only `classnames.txt`; no images |
+   | A | ready | | Present as `imagenet-adversarial` |
+   | V | partial | | Incomplete: 0/10,000 images |
+   | R | ready | | Present as `imagenet-rendition` |
+   | S | missing | 0 | Deleted on 2026-11-11 |
+   | cifar10c | ready | 2.2 | Approximate `du -sh`: 2.2 G |
+   | cifar100c | ready | 2.2 | Approximate `du -sh`: 2.2 G; extra file to inspect |
+   | imagenetc | ready | 9.9 | Approximate `du -sh`: 9.9 G |
+   <!-- dataset-cluster-inventory:end -->
+
    | What | Where on the cluster | Current content |
    |---|---|---|
    | Datasets | `~/cv-project/dataset/` | Live `ls` confirmed by the user on 2026-11-13: directories `caltech-101`, `dtd`, `eurosat`, `ucf101`, `oxford_pets`, `oxford_flowers`, `food-101`, `fgvc_aircraft`, `stanford_cars`, `imagenet-adversarial`, `imagenet-rendition`, `CIFAR-10-C`, `CIFAR-100-C`, `imagenet-c`, `imagenet`, `imagenetv2`; also file `stanford_cars_split.json`. The user confirmed that `stanford_cars/split_zhou_StanfordCars.json`, the path required by the TDA/DOTA/latent-hole loaders, is currently absent; inspect the root JSON and copy/rename it only if it has the expected CoOp `train`/`val`/`test` schema. The 11 CoOp/OOD datasets had passed test-file/count validation on 2026-11-10, before this discrepancy was observed. `sun397` and `imagenet-sketch` were deleted on 2026-11-11 to free home quota (43.5/50 GB used before; re-download from `koorye` if needed). `imagenet/` holds only `classnames.txt` (no images); `imagenetv2` is incomplete (0/10,000 images). drift-adapter (2026-11-11, `download_data.sh`): `CIFAR-10-C` (16 files, 2.2 G) and `CIFAR-100-C` (17 files, 2.2 G; one more file than expected, to check) complete; `imagenet-c` complete: 15/15 corruptions, severity 5, 9.9 G. `~/.conda` ≈ 9.8 GB, `~/.cache` ≈ 335 MB (mostly CLIP weights). |
@@ -144,8 +174,8 @@ Do not try to deduplicate the shared code across folders.
      `clip_same_stream` and the `dota` method as `dota_same_stream`); `<ds> diagnostics (<m>):
      {per_round, per_segment, stale_cache[, trust_weight, c_fit_mean]}` stays in the .out only, like
      latent-hole's diagnostics. DOTA's log lines (timestamped) go to stdout too, no log file.
-     drift-adapter on ImageNet-C needs `pyarrow` (in `environment.yml`, installed on the cluster: 8.0.0). Datasets: `bash drift-adapter/scripts/download_data.sh cifar10c|cifar100c|imagenetc`
-     on the login node (wget, extracts while downloading; check `lquota` first).
+     drift-adapter on ImageNet-C needs `pyarrow` (in `environment.yml`, installed on the cluster: 8.0.0). Datasets on the cluster are downloaded by hand by the user
+     (the notebook does it automatically on Colab/Kaggle; check `lquota` first).
 
 ## Running the methods
 
@@ -159,7 +189,7 @@ mkdir -p log && python dota.py --config configs/vit --log-path ./log \
 cd latent-hole  # also reports CLIP and DOTA (same stream); yaml values overridable (--eta, --steps, ...)
 python latent_hole_runner.py --config configs --log-path ./log \
     --datasets eurosat/caltech101/ucf101 --backbone ViT-B/16 --data-root <DATA>/
-cd drift-adapter  # CTTA streams; runs tda_runner / drift_tda_methods / dota .main() per method, same stream
+cd drift-adapter  # CTTA streams or CoOp/OOD datasets; runs tda_runner / drift_tda_methods / dota .main() per method, same stream
 python drift_adapter_runner.py --datasets cifar10c/cifar100c --protocol recurring --rounds 3 --n-per-domain 2000 \
     --data-root <DATA>/ --log-path ./log [--methods clip,tda,adaptive --set retention.adaptive.kappa=0.2]
 ```

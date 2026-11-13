@@ -158,6 +158,9 @@ backbone usato dal notebook). Il totale è circa 9 × la colonna immagini (≈ 1
 `['--methods', 'dota,dota-decay,dota-oracle']` (solo la famiglia DOTA) o
 `['--n-per-domain', '2000']` (= 15 × 2.000 immagini per metodo). Gli iperparametri dei config si
 cambiano con `--set`, es. `['--set', 'dota.rho=0.01', 'retention.dota-decay.memory=2000']`.
+
+drift_adapter accetta anche i dataset della tabella precedente: stream a dominio singolo nell'ordine
+di TDA, senza `oracle` e `dota-oracle` (nessun cambio di dominio, sarebbero uguali a `tda` / `dota`).
 """
 
 
@@ -198,7 +201,7 @@ DEFAULT_DATASETS = {{
     'drift_adapter': ['cifar10c'],
 }}
 
-# Chiavi accettate dai loader: TDA/DOTA/latent-hole (CoOp + OOD) e drift-adapter (CTTA).
+# Chiavi accettate dai loader: TDA/DOTA/latent-hole (CoOp + OOD); drift-adapter accetta anche le CTTA.
 BENCHMARK_DATASETS = ['caltech101', 'dtd', 'eurosat', 'fgvc', 'food101', 'oxford_flowers',
                       'oxford_pets', 'stanford_cars', 'sun397', 'ucf101', 'I', 'A', 'V', 'R', 'S']
 DRIFT_DATASETS = ['cifar10c', 'cifar100c', 'imagenetc']
@@ -228,7 +231,7 @@ for method, spec in RUNS.items():
         assert not args, f'{{method}} non accetta argomenti extra: togli args'
     if method == 'drift_adapter':
         assert not uses_flag(args, '--dataset'), 'drift_adapter: scegli i dataset con datasets, non con args'
-        unknown = set(datasets) - set(DRIFT_DATASETS)
+        unknown = set(datasets) - set(DRIFT_DATASETS + BENCHMARK_DATASETS)
     else:
         assert not uses_flag(args, '--datasets'), f'{{method}}: scegli i dataset con datasets, non con args'
         unknown = set(datasets) - set(BENCHMARK_DATASETS)
@@ -300,9 +303,9 @@ subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', *PACKAGES], check=
 DOWNLOADS = r'''
 import os
 import shutil
-import subprocess
-import sys
 import tarfile
+import tempfile
+import urllib.request
 from functools import partial
 from pathlib import Path
 from huggingface_hub import HfApi, hf_hub_download
@@ -326,6 +329,20 @@ KOORYE_SOURCES = {
     'R':             ('koorye/ImageNet-Rendition', ['imagenet-rendition.tar.gz'], 'imagenet-rendition'),
     'S':             ('koorye/ImageNet-Sketch', ['aa', 'ab', 'ac', 'ad'], 'imagenet-sketch'),
 }
+
+# drift-adapter: CIFAR-C da Zenodo (tar non compresso), ImageNet-C severity 5 dal mirror HF in parquet
+CIFAR_C_SOURCES = {
+    'cifar10c':  ('https://zenodo.org/records/2535967/files/CIFAR-10-C.tar?download=1', 'CIFAR-10-C'),
+    'cifar100c': ('https://zenodo.org/records/3555552/files/CIFAR-100-C.tar?download=1', 'CIFAR-100-C'),
+}
+CIFAR_C_EXTRA = ['speckle_noise', 'gaussian_blur', 'spatter', 'saturate']  # nessun protocollo le usa
+IMAGENET_C_REPO = 'WNJXYK/TTA-ImageNet-C'
+CORRUPTIONS = [  # le 15 di drift-adapter/ctta_datasets/corruptions.py
+    'gaussian_noise', 'shot_noise', 'impulse_noise',
+    'defocus_blur', 'glass_blur', 'motion_blur', 'zoom_blur',
+    'snow', 'frost', 'fog',
+    'brightness', 'contrast', 'elastic_transform', 'pixelate', 'jpeg_compression',
+]
 
 if 'I' in DATASETS:
     try:
@@ -398,7 +415,7 @@ class LazyArchiveParts:
 
 def _extract_stream(fileobj, destination):
     base = os.path.realpath(destination)
-    with tarfile.open(fileobj=fileobj, mode='r|gz') as archive:
+    with tarfile.open(fileobj=fileobj, mode='r|*') as archive:  # r|* = gz o non compresso
         for member in archive:
             if hasattr(tarfile, 'data_filter'):
                 member = tarfile.data_filter(member, destination)
@@ -409,6 +426,20 @@ def _extract_stream(fileobj, destination):
                 if os.path.commonpath([base, target]) != base:
                     raise RuntimeError(f'Percorso non sicuro nell archivio: {member.name}')
             archive.extract(member, destination)
+
+
+def _extract_atomic(fileobj, folder):
+    """Extract into a temporary folder inside DATA_DIR, then move `folder` into place: a folder
+    that exists is always complete (an interrupted extraction leaves only the temporary one)."""
+    tmp = tempfile.mkdtemp(prefix='.extract_', dir=DATA_DIR)
+    try:
+        _extract_stream(fileobj, tmp)
+        extracted = Path(tmp, folder)
+        if not extracted.is_dir():
+            raise FileNotFoundError(f'archivio estratto ma cartella {folder} non trovata')
+        extracted.rename(Path(DATA_DIR, folder))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def ensure_imagenet():
@@ -480,30 +511,48 @@ def ensure_koorye(dataset):
     print(f'{dataset}: download ed estrazione...')
     stream = LazyArchiveParts(repo_id, parts)
     try:
-        _extract_stream(stream, DATA_DIR)
+        _extract_atomic(stream, folder)
     finally:
         stream.close()
         shutil.rmtree(HF_CACHE_DIR, ignore_errors=True)
 
-    if not target.is_dir():
-        raise FileNotFoundError(f'{dataset}: archivio estratto ma cartella {target} non trovata')
     print(f'{dataset}: pronto in {target}')
     return target
 
 
-def ensure_drift(dataset):
-    """drift-adapter's own download script, with DATA_ROOT pointing at DATA_DIR."""
-    wgetrc = Path(WORK_DIR, 'wgetrc')
-    wgetrc.write_text('progress = dot:giga\n')  # avanzamento compatto nella cella (1 riga = 32 MB)
-    env = {**os.environ, 'DATA_ROOT': DATA_DIR, 'WGETRC': str(wgetrc)}
-    process = subprocess.Popen(
-        ['bash', 'drift-adapter/scripts/download_data.sh', dataset], cwd=REPO_DIR, env=env,
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
-    )
-    for line in process.stdout:
-        print(line, end='')
-    if process.wait() != 0:
-        raise RuntimeError(f'download_data.sh {dataset} terminato con codice {process.returncode}')
+def ensure_cifar_c(dataset):
+    """Stream the Zenodo tar and extract it while downloading (no copy of the archive on disk)."""
+    url, folder = CIFAR_C_SOURCES[dataset]
+    target = Path(DATA_DIR, folder)
+    if target.is_dir():
+        print(f'{dataset}: già presente in {target}')
+        return target
+
+    print(f'{dataset}: download ed estrazione da Zenodo...')
+    with urllib.request.urlopen(url) as response:
+        _extract_atomic(response, folder)
+    for corruption in CIFAR_C_EXTRA:
+        Path(target, f'{corruption}.npy').unlink(missing_ok=True)
+    print(f'{dataset}: pronto in {target} ({len(list(target.iterdir()))} file)')
+    return target
+
+
+def ensure_imagenet_c():
+    """One parquet per corruption (severity 5): complete only when all 15 are on disk."""
+    target = Path(DATA_DIR, 'imagenet-c')
+    for corruption in CORRUPTIONS:
+        filename = f'data/{corruption}/severity_5/data-00000.parquet'
+        if Path(target, filename).is_file():
+            print(f'imagenetc: {corruption} già presente')
+            continue
+        print(f'  download {IMAGENET_C_REPO}/{filename}')
+        try:
+            hf_hub_download(IMAGENET_C_REPO, filename, repo_type='dataset', local_dir=target,
+                            cache_dir=HF_CACHE_DIR)
+        finally:
+            shutil.rmtree(HF_CACHE_DIR, ignore_errors=True)
+    print(f'imagenetc: pronto in {target}')
+    return target
 
 
 # dataset -> (funzione di download, cartella estratta da cancellare a fine run)
@@ -511,9 +560,9 @@ DOWNLOADS = {
     'I': (ensure_imagenet, 'imagenet'),
     **{name: (partial(ensure_koorye, name), folder)
        for name, (_, _, folder) in KOORYE_SOURCES.items()},
-    'cifar10c': (partial(ensure_drift, 'cifar10c'), 'CIFAR-10-C'),
-    'cifar100c': (partial(ensure_drift, 'cifar100c'), 'CIFAR-100-C'),
-    'imagenetc': (partial(ensure_drift, 'imagenetc'), 'imagenet-c'),
+    **{name: (partial(ensure_cifar_c, name), folder)
+       for name, (_, folder) in CIFAR_C_SOURCES.items()},
+    'imagenetc': (ensure_imagenet_c, 'imagenet-c'),
 }
 missing = set(DATASETS) - DOWNLOADS.keys()
 assert not missing, f'Dataset senza download configurato: {sorted(missing)}'
@@ -722,8 +771,11 @@ Non usiamo `requirements.txt`, che contiene versioni obsolete: installiamo i pac
 
 Layout atteso dai loader del repo. TDA/DOTA/latent-hole: archivi CoOp del mirror
 Hugging Face `koorye` (gli archivi multipart sono letti in sequenza, eliminando ogni parte appena
-consumata) e la validation di ImageNet da `ILSVRC/imagenet-1k`. drift-adapter:
-il suo script di download `drift-adapter/scripts/download_data.sh`.
+consumata) e la validation di ImageNet da `ILSVRC/imagenet-1k`. drift-adapter: CIFAR-10-C e
+CIFAR-100-C da Zenodo (estratti durante il download, senza le 4 corruzioni extra) e ImageNet-C
+severity 5 dal mirror Hugging Face `WNJXYK/TTA-ImageNet-C` (un parquet per corruzione).
+Ogni archivio è estratto in una cartella temporanea e spostato al suo posto solo a estrazione
+completata: una cartella presente è sempre completa.
 Questa cella definisce solo le funzioni: i download partono nella cella 6.
 """
         ),

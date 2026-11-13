@@ -8,7 +8,7 @@ Each reader exposes the same interface:
     labels(corruption, severity) -> np.ndarray of int labels
     load(corruption, severity, indices) -> ImageStore with the selected images
 
-Expected layout under --data-root (see scripts/download_data.sh):
+Expected layout under --data-root (downloaded by the notebooks, or by hand: see drift-adapter/README.md):
     CIFAR-10-C/<corruption>.npy, CIFAR-10-C/labels.npy      (Zenodo tar, extracted)
     CIFAR-100-C/<corruption>.npy, CIFAR-100-C/labels.npy
     imagenet-c/data/<corruption>/severity_<s>/*.parquet     (HF mirror WNJXYK/TTA-ImageNet-C)
@@ -101,7 +101,7 @@ class CifarC:
         folder = "CIFAR-10-C" if num_classes == 10 else "CIFAR-100-C"
         self.dir = os.path.join(root, folder)
         if not os.path.isdir(self.dir):
-            raise FileNotFoundError(f"{self.dir} not found (see scripts/download_data.sh)")
+            raise FileNotFoundError(f"{self.dir} not found (see Data in drift-adapter/README.md)")
         self.classnames = CIFAR10_CLASSES if num_classes == 10 else CIFAR100_CLASSES
         self.templates = CIFAR_TEMPLATES
         self.corruptions = [c for c in CORRUPTIONS if os.path.exists(os.path.join(self.dir, f"{c}.npy"))]
@@ -138,7 +138,7 @@ class ImageNetC:
     def __init__(self, root):
         self.dir = os.path.join(root, "imagenet-c", "data")
         if not os.path.isdir(self.dir):
-            raise FileNotFoundError(f"{self.dir} not found (see scripts/download_data.sh)")
+            raise FileNotFoundError(f"{self.dir} not found (see Data in drift-adapter/README.md)")
         self.classnames, self.templates = _tda_imagenet_names()
         self.corruptions = [c for c in CORRUPTIONS if os.path.isdir(os.path.join(self.dir, c))]
         self.severities = sorted({int(os.path.basename(p).split("_")[1])
