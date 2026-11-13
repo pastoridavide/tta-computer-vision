@@ -1,0 +1,3733 @@
+date:     Fri Nov 13 12:52:49 PM CET 2026
+node:     gnode01
+commit:   4e09ebd
+datasets: cifar10c/cifar100c/imagenetc
+args:     --datasets cifar10c/cifar100c --protocol recurring --rounds 3 --n-per-domain 2000
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+
+datasets: ['cifar10c', 'cifar100c'] | methods: ['clip', 'tda', 'fifo', 'decay', 'adaptive', 'oracle', 'dota', 'dota-decay', 'dota-oracle']
+
+######## dataset: cifar10c ########
+protocol: recurring rounds=3 n=2000 severity=5 order=standard seed=0 window=200
+
+==== method: clip (tda_runner.main) ====
+Processing cifar10c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 37.46. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 38.55
+---- TDA's test accuracy: 38.58. ----
+
+---- TDA's test accuracy: 39.69. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 42.05
+---- TDA's test accuracy: 40.29. ----
+
+---- TDA's test accuracy: 43.29. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 54.85
+---- TDA's test accuracy: 45.16. ----
+
+---- TDA's test accuracy: 49.06. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 71.50
+---- TDA's test accuracy: 51.74. ----
+
+---- TDA's test accuracy: 50.45. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 41.45
+---- TDA's test accuracy: 49.69. ----
+
+---- TDA's test accuracy: 51.30. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 68.10
+---- TDA's test accuracy: 52.75. ----
+
+---- TDA's test accuracy: 54.40. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 73.55
+---- TDA's test accuracy: 55.72. ----
+
+---- TDA's test accuracy: 56.96. ----
+
+[segment 8/45] snow@5 round 0: accuracy 73.75
+---- TDA's test accuracy: 57.98. ----
+
+---- TDA's test accuracy: 58.98. ----
+
+[segment 9/45] frost@5 round 0: accuracy 76.00
+---- TDA's test accuracy: 59.98. ----
+
+---- TDA's test accuracy: 60.52. ----
+
+[segment 10/45] fog@5 round 0: accuracy 69.70
+---- TDA's test accuracy: 60.95. ----
+
+---- TDA's test accuracy: 62.04. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 84.00
+---- TDA's test accuracy: 63.04. ----
+
+---- TDA's test accuracy: 63.03. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 61.75
+---- TDA's test accuracy: 62.93. ----
+
+---- TDA's test accuracy: 62.63. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 54.35
+---- TDA's test accuracy: 62.28. ----
+
+---- TDA's test accuracy: 61.81. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 48.60
+---- TDA's test accuracy: 61.30. ----
+
+---- TDA's test accuracy: 61.26. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 60.80
+---- TDA's test accuracy: 61.26. ----
+
+---- TDA's test accuracy: 60.49. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 37.90
+---- TDA's test accuracy: 59.81. ----
+
+---- TDA's test accuracy: 59.27. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 40.65
+---- TDA's test accuracy: 58.68. ----
+
+---- TDA's test accuracy: 58.52. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 54.55
+---- TDA's test accuracy: 58.45. ----
+
+---- TDA's test accuracy: 58.78. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 71.45
+---- TDA's test accuracy: 59.14. ----
+
+---- TDA's test accuracy: 58.67. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 41.15
+---- TDA's test accuracy: 58.24. ----
+
+---- TDA's test accuracy: 58.45. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 67.50
+---- TDA's test accuracy: 58.68. ----
+
+---- TDA's test accuracy: 59.02. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 72.50
+---- TDA's test accuracy: 59.31. ----
+
+---- TDA's test accuracy: 59.65. ----
+
+[segment 23/45] snow@5 round 1: accuracy 73.10
+---- TDA's test accuracy: 59.91. ----
+
+---- TDA's test accuracy: 60.23. ----
+
+[segment 24/45] frost@5 round 1: accuracy 77.00
+---- TDA's test accuracy: 60.62. ----
+
+---- TDA's test accuracy: 60.80. ----
+
+[segment 25/45] fog@5 round 1: accuracy 69.60
+---- TDA's test accuracy: 60.98. ----
+
+---- TDA's test accuracy: 61.46. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 84.70
+---- TDA's test accuracy: 61.89. ----
+
+---- TDA's test accuracy: 61.86. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 62.05
+---- TDA's test accuracy: 61.90. ----
+
+---- TDA's test accuracy: 61.82. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 54.50
+---- TDA's test accuracy: 61.63. ----
+
+---- TDA's test accuracy: 61.35. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 47.20
+---- TDA's test accuracy: 61.13. ----
+
+---- TDA's test accuracy: 61.10. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 58.75
+---- TDA's test accuracy: 61.05. ----
+
+---- TDA's test accuracy: 60.67. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 37.10
+---- TDA's test accuracy: 60.28. ----
+
+---- TDA's test accuracy: 60.00. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 41.55
+---- TDA's test accuracy: 59.69. ----
+
+---- TDA's test accuracy: 59.59. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 52.95
+---- TDA's test accuracy: 59.49. ----
+
+---- TDA's test accuracy: 59.67. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 71.20
+---- TDA's test accuracy: 59.84. ----
+
+---- TDA's test accuracy: 59.54. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 39.50
+---- TDA's test accuracy: 59.25. ----
+
+---- TDA's test accuracy: 59.38. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 67.25
+---- TDA's test accuracy: 59.48. ----
+
+---- TDA's test accuracy: 59.66. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 72.85
+---- TDA's test accuracy: 59.84. ----
+
+---- TDA's test accuracy: 60.03. ----
+
+[segment 38/45] snow@5 round 2: accuracy 73.25
+---- TDA's test accuracy: 60.19. ----
+
+---- TDA's test accuracy: 60.42. ----
+
+[segment 39/45] frost@5 round 2: accuracy 78.00
+---- TDA's test accuracy: 60.65. ----
+
+---- TDA's test accuracy: 60.77. ----
+
+[segment 40/45] fog@5 round 2: accuracy 69.75
+---- TDA's test accuracy: 60.88. ----
+
+---- TDA's test accuracy: 61.17. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 83.70
+---- TDA's test accuracy: 61.43. ----
+
+---- TDA's test accuracy: 61.41. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 60.70
+---- TDA's test accuracy: 61.41. ----
+
+---- TDA's test accuracy: 61.28. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 51.00
+---- TDA's test accuracy: 61.17. ----
+
+---- TDA's test accuracy: 60.98. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 45.15
+---- TDA's test accuracy: 60.81. ----
+
+---- TDA's test accuracy: 60.77. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 58.20
+---- TDA's test accuracy: 60.75. ----
+
+stream: 45 segments, 15 distinct domains, 90000 images; order: gaussian_noise@5 -> shot_noise@5 -> impulse_noise@5 -> defocus_blur@5 -> glass_blur@5 -> motion_blur@5 -> zoom_blur@5 -> snow@5 -> frost@5 -> fog@5 -> brightness@5 -> contrast@5 -> elastic_transform@5 -> pixelate@5 -> jpeg_compression@5 ...
+cifar10c results (clip): {'accuracy': 60.75000000000001, 'recovery': 61.26136363636362}
+cifar10c diagnostics (clip): {'per_round': [61.266666666666666, 60.84, 60.14333333333334], 'per_segment': [38.550000000000004, 42.05, 54.85, 71.5, 41.449999999999996, 68.10000000000001, 73.55000000000001, 73.75, 76.0, 69.69999999999999, 84.0, 61.75000000000001, 54.35, 48.6, 60.8, 37.9, 40.65, 54.55, 71.45, 41.15, 67.5, 72.5, 73.1, 77.0, 69.6, 84.7, 62.050000000000004, 54.50000000000001, 47.199999999999996, 58.75, 37.1, 41.55, 52.949999999999996, 71.2, 39.5, 67.25, 72.85000000000001, 73.25, 78.0, 69.75, 83.7, 60.699999999999996, 51.0, 45.15, 58.199999999999996], 'stale_cache': None}
+---- clip accuracy on cifar10c recurring stream: 60.75 | recovery@200: 61.26 | per round: [61.27, 60.84, 60.14] ----
+
+==== method: tda (tda_runner.main) ====
+Processing cifar10c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 40.66. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 42.55
+---- TDA's test accuracy: 42.58. ----
+
+---- TDA's test accuracy: 44.62. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 47.70
+---- TDA's test accuracy: 45.11. ----
+
+---- TDA's test accuracy: 47.47. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 54.50
+---- TDA's test accuracy: 48.26. ----
+
+---- TDA's test accuracy: 51.92. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 72.85
+---- TDA's test accuracy: 54.41. ----
+
+---- TDA's test accuracy: 53.28. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 46.15
+---- TDA's test accuracy: 52.75. ----
+
+---- TDA's test accuracy: 54.46. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 71.40
+---- TDA's test accuracy: 55.85. ----
+
+---- TDA's test accuracy: 57.43. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 75.30
+---- TDA's test accuracy: 58.64. ----
+
+---- TDA's test accuracy: 59.83. ----
+
+[segment 8/45] snow@5 round 0: accuracy 76.00
+---- TDA's test accuracy: 60.81. ----
+
+---- TDA's test accuracy: 61.69. ----
+
+[segment 9/45] frost@5 round 0: accuracy 76.75
+---- TDA's test accuracy: 62.58. ----
+
+---- TDA's test accuracy: 63.02. ----
+
+[segment 10/45] fog@5 round 0: accuracy 71.35
+---- TDA's test accuracy: 63.46. ----
+
+---- TDA's test accuracy: 64.48. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 84.90
+---- TDA's test accuracy: 65.41. ----
+
+---- TDA's test accuracy: 65.30. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 61.60
+---- TDA's test accuracy: 65.09. ----
+
+---- TDA's test accuracy: 64.77. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 57.40
+---- TDA's test accuracy: 64.50. ----
+
+---- TDA's test accuracy: 63.98. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 49.25
+---- TDA's test accuracy: 63.41. ----
+
+---- TDA's test accuracy: 63.26. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 60.40
+---- TDA's test accuracy: 63.20. ----
+
+---- TDA's test accuracy: 62.33. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 36.05
+---- TDA's test accuracy: 61.51. ----
+
+---- TDA's test accuracy: 60.91. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 40.60
+---- TDA's test accuracy: 60.28. ----
+
+---- TDA's test accuracy: 60.09. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 53.05
+---- TDA's test accuracy: 59.88. ----
+
+---- TDA's test accuracy: 60.18. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 71.55
+---- TDA's test accuracy: 60.49. ----
+
+---- TDA's test accuracy: 60.12. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 45.55
+---- TDA's test accuracy: 59.75. ----
+
+---- TDA's test accuracy: 60.00. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 69.70
+---- TDA's test accuracy: 60.22. ----
+
+---- TDA's test accuracy: 60.55. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 73.60
+---- TDA's test accuracy: 60.83. ----
+
+---- TDA's test accuracy: 61.18. ----
+
+[segment 23/45] snow@5 round 1: accuracy 74.85
+---- TDA's test accuracy: 61.44. ----
+
+---- TDA's test accuracy: 61.76. ----
+
+[segment 24/45] frost@5 round 1: accuracy 78.05
+---- TDA's test accuracy: 62.13. ----
+
+---- TDA's test accuracy: 62.29. ----
+
+[segment 25/45] fog@5 round 1: accuracy 70.65
+---- TDA's test accuracy: 62.47. ----
+
+---- TDA's test accuracy: 62.92. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 85.40
+---- TDA's test accuracy: 63.35. ----
+
+---- TDA's test accuracy: 63.30. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 61.75
+---- TDA's test accuracy: 63.29. ----
+
+---- TDA's test accuracy: 63.24. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 57.75
+---- TDA's test accuracy: 63.09. ----
+
+---- TDA's test accuracy: 62.81. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 48.70
+---- TDA's test accuracy: 62.60. ----
+
+---- TDA's test accuracy: 62.52. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 58.85
+---- TDA's test accuracy: 62.47. ----
+
+---- TDA's test accuracy: 62.07. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 37.05
+---- TDA's test accuracy: 61.65. ----
+
+---- TDA's test accuracy: 61.34. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 40.70
+---- TDA's test accuracy: 61.00. ----
+
+---- TDA's test accuracy: 60.85. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 51.95
+---- TDA's test accuracy: 60.72. ----
+
+---- TDA's test accuracy: 60.89. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 71.50
+---- TDA's test accuracy: 61.04. ----
+
+---- TDA's test accuracy: 60.75. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 42.20
+---- TDA's test accuracy: 60.50. ----
+
+---- TDA's test accuracy: 60.64. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 69.40
+---- TDA's test accuracy: 60.75. ----
+
+---- TDA's test accuracy: 60.92. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 74.50
+---- TDA's test accuracy: 61.12. ----
+
+---- TDA's test accuracy: 61.32. ----
+
+[segment 38/45] snow@5 round 2: accuracy 75.40
+---- TDA's test accuracy: 61.50. ----
+
+---- TDA's test accuracy: 61.71. ----
+
+[segment 39/45] frost@5 round 2: accuracy 79.35
+---- TDA's test accuracy: 61.95. ----
+
+---- TDA's test accuracy: 62.08. ----
+
+[segment 40/45] fog@5 round 2: accuracy 71.35
+---- TDA's test accuracy: 62.19. ----
+
+---- TDA's test accuracy: 62.49. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 84.95
+---- TDA's test accuracy: 62.75. ----
+
+---- TDA's test accuracy: 62.72. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 61.50
+---- TDA's test accuracy: 62.72. ----
+
+---- TDA's test accuracy: 62.61. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 55.30
+---- TDA's test accuracy: 62.54. ----
+
+---- TDA's test accuracy: 62.36. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 47.85
+---- TDA's test accuracy: 62.21. ----
+
+---- TDA's test accuracy: 62.15. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 57.65
+---- TDA's test accuracy: 62.11. ----
+
+cifar10c results (tda): {'accuracy': 62.10777777777777, 'recovery': 62.14772727272726}
+cifar10c diagnostics (tda): {'per_round': [63.20666666666666, 61.739999999999995, 61.376666666666665], 'per_segment': [42.55, 47.699999999999996, 54.50000000000001, 72.85000000000001, 46.150000000000006, 71.39999999999999, 75.3, 76.0, 76.75, 71.35000000000001, 84.89999999999999, 61.6, 57.4, 49.25, 60.4, 36.05, 40.6, 53.05, 71.55, 45.550000000000004, 69.69999999999999, 73.6, 74.85000000000001, 78.05, 70.65, 85.39999999999999, 61.75000000000001, 57.75, 48.699999999999996, 58.85, 37.05, 40.699999999999996, 51.949999999999996, 71.5, 42.199999999999996, 69.39999999999999, 74.5, 75.4, 79.35, 71.35000000000001, 84.95, 61.5, 55.300000000000004, 47.85, 57.65], 'stale_cache': 0.8864814814814815}
+---- tda accuracy on cifar10c recurring stream: 62.11 | recovery@200: 62.15 | per round: [63.21, 61.74, 61.38] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing cifar10c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 39.16. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 39.90
+---- TDA's test accuracy: 39.93. ----
+
+---- TDA's test accuracy: 41.25. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 44.10
+---- TDA's test accuracy: 41.99. ----
+
+---- TDA's test accuracy: 44.67. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 56.00
+---- TDA's test accuracy: 46.68. ----
+
+---- TDA's test accuracy: 50.41. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 71.95
+---- TDA's test accuracy: 52.99. ----
+
+---- TDA's test accuracy: 51.71. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 43.30
+---- TDA's test accuracy: 51.05. ----
+
+---- TDA's test accuracy: 52.60. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 68.60
+---- TDA's test accuracy: 53.97. ----
+
+---- TDA's test accuracy: 55.58. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 74.15
+---- TDA's test accuracy: 56.86. ----
+
+---- TDA's test accuracy: 58.04. ----
+
+[segment 8/45] snow@5 round 0: accuracy 74.10
+---- TDA's test accuracy: 59.02. ----
+
+---- TDA's test accuracy: 59.96. ----
+
+[segment 9/45] frost@5 round 0: accuracy 76.05
+---- TDA's test accuracy: 60.91. ----
+
+---- TDA's test accuracy: 61.40. ----
+
+[segment 10/45] fog@5 round 0: accuracy 69.90
+---- TDA's test accuracy: 61.81. ----
+
+---- TDA's test accuracy: 62.86. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 84.15
+---- TDA's test accuracy: 63.83. ----
+
+---- TDA's test accuracy: 63.81. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 62.35
+---- TDA's test accuracy: 63.71. ----
+
+---- TDA's test accuracy: 63.41. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 55.35
+---- TDA's test accuracy: 63.07. ----
+
+---- TDA's test accuracy: 62.62. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 49.95
+---- TDA's test accuracy: 62.13. ----
+
+---- TDA's test accuracy: 62.08. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 61.60
+---- TDA's test accuracy: 62.09. ----
+
+---- TDA's test accuracy: 61.33. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 39.15
+---- TDA's test accuracy: 60.66. ----
+
+---- TDA's test accuracy: 60.18. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 43.50
+---- TDA's test accuracy: 59.65. ----
+
+---- TDA's test accuracy: 59.50. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 55.15
+---- TDA's test accuracy: 59.40. ----
+
+---- TDA's test accuracy: 59.73. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 71.75
+---- TDA's test accuracy: 60.05. ----
+
+---- TDA's test accuracy: 59.59. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 43.10
+---- TDA's test accuracy: 59.21. ----
+
+---- TDA's test accuracy: 59.42. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 68.15
+---- TDA's test accuracy: 59.63. ----
+
+---- TDA's test accuracy: 59.97. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 72.85
+---- TDA's test accuracy: 60.23. ----
+
+---- TDA's test accuracy: 60.56. ----
+
+[segment 23/45] snow@5 round 1: accuracy 73.35
+---- TDA's test accuracy: 60.80. ----
+
+---- TDA's test accuracy: 61.12. ----
+
+[segment 24/45] frost@5 round 1: accuracy 77.30
+---- TDA's test accuracy: 61.49. ----
+
+---- TDA's test accuracy: 61.66. ----
+
+[segment 25/45] fog@5 round 1: accuracy 69.75
+---- TDA's test accuracy: 61.82. ----
+
+---- TDA's test accuracy: 62.29. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 84.85
+---- TDA's test accuracy: 62.71. ----
+
+---- TDA's test accuracy: 62.67. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 62.45
+---- TDA's test accuracy: 62.70. ----
+
+---- TDA's test accuracy: 62.63. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 56.10
+---- TDA's test accuracy: 62.46. ----
+
+---- TDA's test accuracy: 62.19. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 48.65
+---- TDA's test accuracy: 61.98. ----
+
+---- TDA's test accuracy: 61.93. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 58.90
+---- TDA's test accuracy: 61.88. ----
+
+---- TDA's test accuracy: 61.51. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 38.95
+---- TDA's test accuracy: 61.14. ----
+
+---- TDA's test accuracy: 60.87. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 43.40
+---- TDA's test accuracy: 60.59. ----
+
+---- TDA's test accuracy: 60.48. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 54.10
+---- TDA's test accuracy: 60.39. ----
+
+---- TDA's test accuracy: 60.57. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 72.00
+---- TDA's test accuracy: 60.73. ----
+
+---- TDA's test accuracy: 60.42. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 40.75
+---- TDA's test accuracy: 60.16. ----
+
+---- TDA's test accuracy: 60.29. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 67.95
+---- TDA's test accuracy: 60.38. ----
+
+---- TDA's test accuracy: 60.55. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 73.30
+---- TDA's test accuracy: 60.73. ----
+
+---- TDA's test accuracy: 60.92. ----
+
+[segment 38/45] snow@5 round 2: accuracy 73.70
+---- TDA's test accuracy: 61.07. ----
+
+---- TDA's test accuracy: 61.29. ----
+
+[segment 39/45] frost@5 round 2: accuracy 78.60
+---- TDA's test accuracy: 61.52. ----
+
+---- TDA's test accuracy: 61.63. ----
+
+[segment 40/45] fog@5 round 2: accuracy 69.80
+---- TDA's test accuracy: 61.73. ----
+
+---- TDA's test accuracy: 62.02. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 83.95
+---- TDA's test accuracy: 62.27. ----
+
+---- TDA's test accuracy: 62.24. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 61.10
+---- TDA's test accuracy: 62.24. ----
+
+---- TDA's test accuracy: 62.10. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 51.95
+---- TDA's test accuracy: 62.00. ----
+
+---- TDA's test accuracy: 61.82. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 47.25
+---- TDA's test accuracy: 61.67. ----
+
+---- TDA's test accuracy: 61.62. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 58.80
+---- TDA's test accuracy: 61.60. ----
+
+cifar10c results (fifo): {'accuracy': 61.60111111111111, 'recovery': 61.73863636363637}
+cifar10c diagnostics (fifo): {'per_round': [62.096666666666664, 61.66666666666667, 61.040000000000006], 'per_segment': [39.900000000000006, 44.1, 56.00000000000001, 71.95, 43.3, 68.60000000000001, 74.15, 74.1, 76.05, 69.89999999999999, 84.15, 62.35000000000001, 55.35, 49.95, 61.6, 39.15, 43.5, 55.15, 71.75, 43.1, 68.15, 72.85000000000001, 73.35000000000001, 77.3, 69.75, 84.85000000000001, 62.45, 56.10000000000001, 48.65, 58.9, 38.95, 43.4, 54.1, 72.0, 40.75, 67.95, 73.3, 73.7, 78.60000000000001, 69.8, 83.95, 61.1, 51.949999999999996, 47.25, 58.8], 'stale_cache': 0.05207407407407407}
+---- fifo accuracy on cifar10c recurring stream: 61.60 | recovery@200: 61.74 | per round: [62.1, 61.67, 61.04] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing cifar10c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 41.16. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 42.40
+---- TDA's test accuracy: 42.43. ----
+
+---- TDA's test accuracy: 44.22. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 47.40
+---- TDA's test accuracy: 44.89. ----
+
+---- TDA's test accuracy: 47.51. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 58.75
+---- TDA's test accuracy: 49.53. ----
+
+---- TDA's test accuracy: 53.14. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 73.70
+---- TDA's test accuracy: 55.57. ----
+
+---- TDA's test accuracy: 54.23. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 45.65
+---- TDA's test accuracy: 53.58. ----
+
+---- TDA's test accuracy: 55.09. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 70.35
+---- TDA's test accuracy: 56.37. ----
+
+---- TDA's test accuracy: 57.95. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 76.00
+---- TDA's test accuracy: 59.18. ----
+
+---- TDA's test accuracy: 60.23. ----
+
+[segment 8/45] snow@5 round 0: accuracy 75.15
+---- TDA's test accuracy: 61.18. ----
+
+---- TDA's test accuracy: 62.08. ----
+
+[segment 9/45] frost@5 round 0: accuracy 78.10
+---- TDA's test accuracy: 63.06. ----
+
+---- TDA's test accuracy: 63.51. ----
+
+[segment 10/45] fog@5 round 0: accuracy 71.05
+---- TDA's test accuracy: 63.86. ----
+
+---- TDA's test accuracy: 64.90. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 85.20
+---- TDA's test accuracy: 65.80. ----
+
+---- TDA's test accuracy: 65.76. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 64.10
+---- TDA's test accuracy: 65.65. ----
+
+---- TDA's test accuracy: 65.37. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 58.20
+---- TDA's test accuracy: 65.08. ----
+
+---- TDA's test accuracy: 64.65. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 54.05
+---- TDA's test accuracy: 64.29. ----
+
+---- TDA's test accuracy: 64.13. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 61.90
+---- TDA's test accuracy: 64.13. ----
+
+---- TDA's test accuracy: 63.39. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 41.80
+---- TDA's test accuracy: 62.74. ----
+
+---- TDA's test accuracy: 62.29. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 47.25
+---- TDA's test accuracy: 61.82. ----
+
+---- TDA's test accuracy: 61.66. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 58.20
+---- TDA's test accuracy: 61.63. ----
+
+---- TDA's test accuracy: 61.90. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 72.50
+---- TDA's test accuracy: 62.20. ----
+
+---- TDA's test accuracy: 61.71. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 45.90
+---- TDA's test accuracy: 61.38. ----
+
+---- TDA's test accuracy: 61.62. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 70.90
+---- TDA's test accuracy: 61.84. ----
+
+---- TDA's test accuracy: 62.15. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 74.80
+---- TDA's test accuracy: 62.43. ----
+
+---- TDA's test accuracy: 62.71. ----
+
+[segment 23/45] snow@5 round 1: accuracy 74.05
+---- TDA's test accuracy: 62.93. ----
+
+---- TDA's test accuracy: 63.21. ----
+
+[segment 24/45] frost@5 round 1: accuracy 77.50
+---- TDA's test accuracy: 63.54. ----
+
+---- TDA's test accuracy: 63.69. ----
+
+[segment 25/45] fog@5 round 1: accuracy 70.30
+---- TDA's test accuracy: 63.81. ----
+
+---- TDA's test accuracy: 64.25. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 85.80
+---- TDA's test accuracy: 64.65. ----
+
+---- TDA's test accuracy: 64.58. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 63.45
+---- TDA's test accuracy: 64.61. ----
+
+---- TDA's test accuracy: 64.52. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 57.05
+---- TDA's test accuracy: 64.34. ----
+
+---- TDA's test accuracy: 64.09. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 51.30
+---- TDA's test accuracy: 63.89. ----
+
+---- TDA's test accuracy: 63.81. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 59.85
+---- TDA's test accuracy: 63.75. ----
+
+---- TDA's test accuracy: 63.36. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 40.85
+---- TDA's test accuracy: 63.02. ----
+
+---- TDA's test accuracy: 62.75. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 46.45
+---- TDA's test accuracy: 62.50. ----
+
+---- TDA's test accuracy: 62.41. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 57.90
+---- TDA's test accuracy: 62.36. ----
+
+---- TDA's test accuracy: 62.53. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 73.05
+---- TDA's test accuracy: 62.67. ----
+
+---- TDA's test accuracy: 62.36. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 43.90
+---- TDA's test accuracy: 62.14. ----
+
+---- TDA's test accuracy: 62.26. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 70.05
+---- TDA's test accuracy: 62.36. ----
+
+---- TDA's test accuracy: 62.53. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 74.75
+---- TDA's test accuracy: 62.69. ----
+
+---- TDA's test accuracy: 62.87. ----
+
+[segment 38/45] snow@5 round 2: accuracy 75.40
+---- TDA's test accuracy: 63.03. ----
+
+---- TDA's test accuracy: 63.23. ----
+
+[segment 39/45] frost@5 round 2: accuracy 79.50
+---- TDA's test accuracy: 63.45. ----
+
+---- TDA's test accuracy: 63.55. ----
+
+[segment 40/45] fog@5 round 2: accuracy 71.40
+---- TDA's test accuracy: 63.65. ----
+
+---- TDA's test accuracy: 63.93. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 84.90
+---- TDA's test accuracy: 64.17. ----
+
+---- TDA's test accuracy: 64.16. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 64.20
+---- TDA's test accuracy: 64.17. ----
+
+---- TDA's test accuracy: 64.07. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 55.90
+---- TDA's test accuracy: 63.97. ----
+
+---- TDA's test accuracy: 63.81. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 50.50
+---- TDA's test accuracy: 63.67. ----
+
+---- TDA's test accuracy: 63.62. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 59.45
+---- TDA's test accuracy: 63.57. ----
+
+cifar10c results (decay): {'accuracy': 63.574444444444445, 'recovery': 62.25000000000001}
+cifar10c diagnostics (decay): {'per_round': [64.13333333333333, 63.37666666666667, 63.21333333333333], 'per_segment': [42.4, 47.4, 58.75, 73.7, 45.65, 70.35, 76.0, 75.14999999999999, 78.10000000000001, 71.05, 85.2, 64.1, 58.199999999999996, 54.05, 61.9, 41.8, 47.25, 58.199999999999996, 72.5, 45.9, 70.89999999999999, 74.8, 74.05000000000001, 77.5, 70.3, 85.8, 63.449999999999996, 57.05, 51.300000000000004, 59.85, 40.849999999999994, 46.45, 57.9, 73.05, 43.9, 70.05, 74.75, 75.4, 79.5, 71.39999999999999, 84.89999999999999, 64.2, 55.900000000000006, 50.5, 59.45], 'stale_cache': 0.0751111111111111}
+---- decay accuracy on cifar10c recurring stream: 63.57 | recovery@200: 62.25 | per round: [64.13, 63.38, 63.21] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing cifar10c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 40.06. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 42.05
+---- TDA's test accuracy: 42.08. ----
+
+---- TDA's test accuracy: 43.72. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 46.90
+---- TDA's test accuracy: 44.46. ----
+
+---- TDA's test accuracy: 46.69. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 57.25
+---- TDA's test accuracy: 48.74. ----
+
+---- TDA's test accuracy: 52.48. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 74.00
+---- TDA's test accuracy: 55.06. ----
+
+---- TDA's test accuracy: 53.46. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 43.05
+---- TDA's test accuracy: 52.65. ----
+
+---- TDA's test accuracy: 54.24. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 70.50
+---- TDA's test accuracy: 55.62. ----
+
+---- TDA's test accuracy: 57.24. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 75.85
+---- TDA's test accuracy: 58.52. ----
+
+---- TDA's test accuracy: 59.56. ----
+
+[segment 8/45] snow@5 round 0: accuracy 75.10
+---- TDA's test accuracy: 60.59. ----
+
+---- TDA's test accuracy: 61.53. ----
+
+[segment 9/45] frost@5 round 0: accuracy 77.80
+---- TDA's test accuracy: 62.50. ----
+
+---- TDA's test accuracy: 62.94. ----
+
+[segment 10/45] fog@5 round 0: accuracy 71.20
+---- TDA's test accuracy: 63.37. ----
+
+---- TDA's test accuracy: 64.41. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 85.20
+---- TDA's test accuracy: 65.36. ----
+
+---- TDA's test accuracy: 65.27. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 62.55
+---- TDA's test accuracy: 65.12. ----
+
+---- TDA's test accuracy: 64.77. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 56.85
+---- TDA's test accuracy: 64.49. ----
+
+---- TDA's test accuracy: 63.99. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 51.55
+---- TDA's test accuracy: 63.56. ----
+
+---- TDA's test accuracy: 63.41. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 61.60
+---- TDA's test accuracy: 63.43. ----
+
+---- TDA's test accuracy: 62.63. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 39.65
+---- TDA's test accuracy: 61.94. ----
+
+---- TDA's test accuracy: 61.47. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 45.85
+---- TDA's test accuracy: 61.00. ----
+
+---- TDA's test accuracy: 60.78. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 56.35
+---- TDA's test accuracy: 60.74. ----
+
+---- TDA's test accuracy: 61.03. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 72.55
+---- TDA's test accuracy: 61.36. ----
+
+---- TDA's test accuracy: 60.87. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 42.90
+---- TDA's test accuracy: 60.44. ----
+
+---- TDA's test accuracy: 60.67. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 70.00
+---- TDA's test accuracy: 60.89. ----
+
+---- TDA's test accuracy: 61.23. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 74.95
+---- TDA's test accuracy: 61.53. ----
+
+---- TDA's test accuracy: 61.87. ----
+
+[segment 23/45] snow@5 round 1: accuracy 74.80
+---- TDA's test accuracy: 62.11. ----
+
+---- TDA's test accuracy: 62.42. ----
+
+[segment 24/45] frost@5 round 1: accuracy 77.95
+---- TDA's test accuracy: 62.77. ----
+
+---- TDA's test accuracy: 62.93. ----
+
+[segment 25/45] fog@5 round 1: accuracy 69.60
+---- TDA's test accuracy: 63.04. ----
+
+---- TDA's test accuracy: 63.49. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 84.55
+---- TDA's test accuracy: 63.87. ----
+
+---- TDA's test accuracy: 63.80. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 62.35
+---- TDA's test accuracy: 63.81. ----
+
+---- TDA's test accuracy: 63.70. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 55.95
+---- TDA's test accuracy: 63.53. ----
+
+---- TDA's test accuracy: 63.22. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 49.35
+---- TDA's test accuracy: 63.04. ----
+
+---- TDA's test accuracy: 62.98. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 60.15
+---- TDA's test accuracy: 62.95. ----
+
+---- TDA's test accuracy: 62.51. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 37.60
+---- TDA's test accuracy: 62.13. ----
+
+---- TDA's test accuracy: 61.87. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 44.70
+---- TDA's test accuracy: 61.58. ----
+
+---- TDA's test accuracy: 61.45. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 54.55
+---- TDA's test accuracy: 61.37. ----
+
+---- TDA's test accuracy: 61.55. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 72.80
+---- TDA's test accuracy: 61.71. ----
+
+---- TDA's test accuracy: 61.38. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 41.50
+---- TDA's test accuracy: 61.13. ----
+
+---- TDA's test accuracy: 61.27. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 70.40
+---- TDA's test accuracy: 61.39. ----
+
+---- TDA's test accuracy: 61.57. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 74.50
+---- TDA's test accuracy: 61.74. ----
+
+---- TDA's test accuracy: 61.93. ----
+
+[segment 38/45] snow@5 round 2: accuracy 75.60
+---- TDA's test accuracy: 62.11. ----
+
+---- TDA's test accuracy: 62.33. ----
+
+[segment 39/45] frost@5 round 2: accuracy 79.20
+---- TDA's test accuracy: 62.54. ----
+
+---- TDA's test accuracy: 62.65. ----
+
+[segment 40/45] fog@5 round 2: accuracy 70.45
+---- TDA's test accuracy: 62.74. ----
+
+---- TDA's test accuracy: 63.02. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 84.75
+---- TDA's test accuracy: 63.28. ----
+
+---- TDA's test accuracy: 63.25. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 62.50
+---- TDA's test accuracy: 63.26. ----
+
+---- TDA's test accuracy: 63.13. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 54.30
+---- TDA's test accuracy: 63.05. ----
+
+---- TDA's test accuracy: 62.86. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 48.20
+---- TDA's test accuracy: 62.72. ----
+
+---- TDA's test accuracy: 62.66. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 58.40
+---- TDA's test accuracy: 62.62. ----
+
+cifar10c results (adaptive): {'accuracy': 62.61888888888889, 'recovery': 61.965909090909086}
+cifar10c diagnostics (adaptive): {'per_round': [63.43, 62.46333333333334, 61.96333333333334], 'per_segment': [42.05, 46.9, 57.25, 74.0, 43.05, 70.5, 75.85, 75.1, 77.8, 71.2, 85.2, 62.55, 56.85, 51.55, 61.6, 39.65, 45.85, 56.35, 72.55, 42.9, 70.0, 74.95, 74.8, 77.95, 69.6, 84.55, 62.35000000000001, 55.95, 49.35, 60.150000000000006, 37.6, 44.7, 54.55, 72.8, 41.5, 70.39999999999999, 74.5, 75.6, 79.2, 70.45, 84.75, 62.5, 54.300000000000004, 48.199999999999996, 58.4], 'stale_cache': 0.12892592592592592}
+---- adaptive accuracy on cifar10c recurring stream: 62.62 | recovery@200: 61.97 | per round: [63.43, 62.46, 61.96] ----
+
+==== method: oracle (drift_tda_methods.main) ====
+Processing cifar10c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'oracle'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 40.66. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 42.55
+---- TDA's test accuracy: 42.58. ----
+
+---- TDA's test accuracy: 44.09. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 47.25
+---- TDA's test accuracy: 44.89. ----
+
+---- TDA's test accuracy: 47.63. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 58.45
+---- TDA's test accuracy: 49.43. ----
+
+---- TDA's test accuracy: 53.05. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 74.25
+---- TDA's test accuracy: 55.63. ----
+
+---- TDA's test accuracy: 54.23. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 43.70
+---- TDA's test accuracy: 53.24. ----
+
+---- TDA's test accuracy: 54.73. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 70.10
+---- TDA's test accuracy: 56.05. ----
+
+---- TDA's test accuracy: 57.58. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 75.65
+---- TDA's test accuracy: 58.85. ----
+
+---- TDA's test accuracy: 59.94. ----
+
+[segment 8/45] snow@5 round 0: accuracy 75.70
+---- TDA's test accuracy: 60.96. ----
+
+---- TDA's test accuracy: 61.86. ----
+
+[segment 9/45] frost@5 round 0: accuracy 77.15
+---- TDA's test accuracy: 62.76. ----
+
+---- TDA's test accuracy: 63.15. ----
+
+[segment 10/45] fog@5 round 0: accuracy 70.70
+---- TDA's test accuracy: 63.55. ----
+
+---- TDA's test accuracy: 64.60. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 84.85
+---- TDA's test accuracy: 65.48. ----
+
+---- TDA's test accuracy: 65.41. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 62.85
+---- TDA's test accuracy: 65.26. ----
+
+---- TDA's test accuracy: 64.91. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 55.90
+---- TDA's test accuracy: 64.55. ----
+
+---- TDA's test accuracy: 64.19. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 54.00
+---- TDA's test accuracy: 63.79. ----
+
+---- TDA's test accuracy: 63.68. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 61.95
+---- TDA's test accuracy: 63.67. ----
+
+---- TDA's test accuracy: 62.98. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 41.75
+---- TDA's test accuracy: 62.30. ----
+
+---- TDA's test accuracy: 61.87. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 47.15
+---- TDA's test accuracy: 61.41. ----
+
+---- TDA's test accuracy: 61.26. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 57.70
+---- TDA's test accuracy: 61.20. ----
+
+---- TDA's test accuracy: 61.50. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 72.50
+---- TDA's test accuracy: 61.80. ----
+
+---- TDA's test accuracy: 61.37. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 44.85
+---- TDA's test accuracy: 60.95. ----
+
+---- TDA's test accuracy: 61.16. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 70.15
+---- TDA's test accuracy: 61.39. ----
+
+---- TDA's test accuracy: 61.72. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 74.90
+---- TDA's test accuracy: 62.00. ----
+
+---- TDA's test accuracy: 62.34. ----
+
+[segment 23/45] snow@5 round 1: accuracy 74.60
+---- TDA's test accuracy: 62.55. ----
+
+---- TDA's test accuracy: 62.83. ----
+
+[segment 24/45] frost@5 round 1: accuracy 78.20
+---- TDA's test accuracy: 63.20. ----
+
+---- TDA's test accuracy: 63.35. ----
+
+[segment 25/45] fog@5 round 1: accuracy 70.80
+---- TDA's test accuracy: 63.51. ----
+
+---- TDA's test accuracy: 63.95. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 85.30
+---- TDA's test accuracy: 64.34. ----
+
+---- TDA's test accuracy: 64.31. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 63.75
+---- TDA's test accuracy: 64.32. ----
+
+---- TDA's test accuracy: 64.23. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 56.65
+---- TDA's test accuracy: 64.05. ----
+
+---- TDA's test accuracy: 63.83. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 52.75
+---- TDA's test accuracy: 63.66. ----
+
+---- TDA's test accuracy: 63.61. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 60.65
+---- TDA's test accuracy: 63.56. ----
+
+---- TDA's test accuracy: 63.17. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 39.85
+---- TDA's test accuracy: 62.79. ----
+
+---- TDA's test accuracy: 62.53. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 45.70
+---- TDA's test accuracy: 62.26. ----
+
+---- TDA's test accuracy: 62.18. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 57.75
+---- TDA's test accuracy: 62.12. ----
+
+---- TDA's test accuracy: 62.29. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 72.95
+---- TDA's test accuracy: 62.44. ----
+
+---- TDA's test accuracy: 62.15. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 43.20
+---- TDA's test accuracy: 61.89. ----
+
+---- TDA's test accuracy: 62.03. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 69.70
+---- TDA's test accuracy: 62.11. ----
+
+---- TDA's test accuracy: 62.28. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 74.70
+---- TDA's test accuracy: 62.45. ----
+
+---- TDA's test accuracy: 62.62. ----
+
+[segment 38/45] snow@5 round 2: accuracy 75.05
+---- TDA's test accuracy: 62.78. ----
+
+---- TDA's test accuracy: 62.99. ----
+
+[segment 39/45] frost@5 round 2: accuracy 80.05
+---- TDA's test accuracy: 63.22. ----
+
+---- TDA's test accuracy: 63.34. ----
+
+[segment 40/45] fog@5 round 2: accuracy 71.95
+---- TDA's test accuracy: 63.44. ----
+
+---- TDA's test accuracy: 63.74. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 86.10
+---- TDA's test accuracy: 63.99. ----
+
+---- TDA's test accuracy: 64.00. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 64.55
+---- TDA's test accuracy: 64.01. ----
+
+---- TDA's test accuracy: 63.90. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 54.95
+---- TDA's test accuracy: 63.80. ----
+
+---- TDA's test accuracy: 63.65. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 52.55
+---- TDA's test accuracy: 63.54. ----
+
+---- TDA's test accuracy: 63.49. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 58.75
+---- TDA's test accuracy: 63.43. ----
+
+cifar10c results (oracle): {'accuracy': 63.43444444444445, 'recovery': 62.13636363636365}
+cifar10c diagnostics (oracle): {'per_round': [63.67, 63.446666666666665, 63.18666666666667], 'per_segment': [42.55, 47.25, 58.45, 74.25, 43.7, 70.1, 75.64999999999999, 75.7, 77.14999999999999, 70.7, 84.85000000000001, 62.849999999999994, 55.900000000000006, 54.0, 61.95, 41.75, 47.15, 57.699999999999996, 72.5, 44.85, 70.15, 74.9, 74.6, 78.2, 70.8, 85.3, 63.74999999999999, 56.65, 52.75, 60.650000000000006, 39.85, 45.7, 57.75, 72.95, 43.2, 69.69999999999999, 74.7, 75.05, 80.05, 71.95, 86.1, 64.55, 54.949999999999996, 52.55, 58.75], 'stale_cache': 0.0}
+---- oracle accuracy on cifar10c recurring stream: 63.43 | recovery@200: 62.14 | per round: [63.67, 63.45, 63.19] ----
+
+==== method: dota (dota.main) ====
+2026-11-13 13:52:42,092 Processing cifar10c dataset.
+2026-11-13 13:52:42,104 
+Running dataset configurations:
+2026-11-13 13:52:42,106 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.2, 'rho': 0.005}
+2026-11-13 13:52:52,847 Last 1000 samples' accuracies - Fusion: 39.80% | Overall accuracies - Fusion: 39.80% 
+[segment 1/45] gaussian_noise@5 round 0: accuracy 41.15
+2026-11-13 13:53:02,276 Last 1000 samples' accuracies - Fusion: 42.50% | Overall accuracies - Fusion: 41.15% 
+2026-11-13 13:53:11,757 Last 1000 samples' accuracies - Fusion: 45.80% | Overall accuracies - Fusion: 42.70% 
+[segment 2/45] shot_noise@5 round 0: accuracy 45.50
+2026-11-13 13:53:21,215 Last 1000 samples' accuracies - Fusion: 45.20% | Overall accuracies - Fusion: 43.33% 
+2026-11-13 13:53:30,735 Last 1000 samples' accuracies - Fusion: 57.60% | Overall accuracies - Fusion: 46.18% 
+[segment 3/45] impulse_noise@5 round 0: accuracy 57.60
+2026-11-13 13:53:40,185 Last 1000 samples' accuracies - Fusion: 57.60% | Overall accuracies - Fusion: 48.08% 
+2026-11-13 13:53:49,651 Last 1000 samples' accuracies - Fusion: 74.30% | Overall accuracies - Fusion: 51.83% 
+[segment 4/45] defocus_blur@5 round 0: accuracy 73.65
+2026-11-13 13:53:59,088 Last 1000 samples' accuracies - Fusion: 73.00% | Overall accuracies - Fusion: 54.48% 
+2026-11-13 13:54:08,517 Last 1000 samples' accuracies - Fusion: 41.20% | Overall accuracies - Fusion: 53.00% 
+[segment 5/45] glass_blur@5 round 0: accuracy 43.10
+2026-11-13 13:54:17,958 Last 1000 samples' accuracies - Fusion: 45.00% | Overall accuracies - Fusion: 52.20% 
+2026-11-13 13:54:27,429 Last 1000 samples' accuracies - Fusion: 70.30% | Overall accuracies - Fusion: 53.85% 
+[segment 6/45] motion_blur@5 round 0: accuracy 70.00
+2026-11-13 13:54:36,884 Last 1000 samples' accuracies - Fusion: 69.70% | Overall accuracies - Fusion: 55.17% 
+2026-11-13 13:54:46,344 Last 1000 samples' accuracies - Fusion: 75.90% | Overall accuracies - Fusion: 56.76% 
+[segment 7/45] zoom_blur@5 round 0: accuracy 76.25
+2026-11-13 13:54:56,292 Last 1000 samples' accuracies - Fusion: 76.60% | Overall accuracies - Fusion: 58.18% 
+2026-11-13 13:55:06,319 Last 1000 samples' accuracies - Fusion: 75.60% | Overall accuracies - Fusion: 59.34% 
+[segment 8/45] snow@5 round 0: accuracy 75.35
+2026-11-13 13:55:16,056 Last 1000 samples' accuracies - Fusion: 75.10% | Overall accuracies - Fusion: 60.33% 
+2026-11-13 13:55:25,479 Last 1000 samples' accuracies - Fusion: 76.90% | Overall accuracies - Fusion: 61.30% 
+[segment 9/45] frost@5 round 0: accuracy 77.90
+2026-11-13 13:55:34,889 Last 1000 samples' accuracies - Fusion: 78.90% | Overall accuracies - Fusion: 62.28% 
+2026-11-13 13:55:44,303 Last 1000 samples' accuracies - Fusion: 72.00% | Overall accuracies - Fusion: 62.79% 
+[segment 10/45] fog@5 round 0: accuracy 72.10
+2026-11-13 13:55:53,697 Last 1000 samples' accuracies - Fusion: 72.20% | Overall accuracies - Fusion: 63.26% 
+2026-11-13 13:56:03,116 Last 1000 samples' accuracies - Fusion: 85.50% | Overall accuracies - Fusion: 64.32% 
+[segment 11/45] brightness@5 round 0: accuracy 85.60
+2026-11-13 13:56:12,527 Last 1000 samples' accuracies - Fusion: 85.70% | Overall accuracies - Fusion: 65.29% 
+2026-11-13 13:56:21,943 Last 1000 samples' accuracies - Fusion: 65.40% | Overall accuracies - Fusion: 65.30% 
+[segment 12/45] contrast@5 round 0: accuracy 64.15
+2026-11-13 13:56:31,365 Last 1000 samples' accuracies - Fusion: 62.90% | Overall accuracies - Fusion: 65.20% 
+2026-11-13 13:56:40,782 Last 1000 samples' accuracies - Fusion: 57.40% | Overall accuracies - Fusion: 64.88% 
+[segment 13/45] elastic_transform@5 round 0: accuracy 56.75
+2026-11-13 13:56:50,199 Last 1000 samples' accuracies - Fusion: 56.10% | Overall accuracies - Fusion: 64.55% 
+2026-11-13 13:56:59,618 Last 1000 samples' accuracies - Fusion: 51.60% | Overall accuracies - Fusion: 64.07% 
+[segment 14/45] pixelate@5 round 0: accuracy 50.95
+2026-11-13 13:57:09,096 Last 1000 samples' accuracies - Fusion: 50.30% | Overall accuracies - Fusion: 63.58% 
+2026-11-13 13:57:18,542 Last 1000 samples' accuracies - Fusion: 61.10% | Overall accuracies - Fusion: 63.49% 
+[segment 15/45] jpeg_compression@5 round 0: accuracy 62.00
+2026-11-13 13:57:27,976 Last 1000 samples' accuracies - Fusion: 62.90% | Overall accuracies - Fusion: 63.47% 
+2026-11-13 13:57:37,409 Last 1000 samples' accuracies - Fusion: 37.80% | Overall accuracies - Fusion: 62.64% 
+[segment 16/45] gaussian_noise@5 round 1: accuracy 38.30
+2026-11-13 13:57:46,834 Last 1000 samples' accuracies - Fusion: 38.80% | Overall accuracies - Fusion: 61.90% 
+2026-11-13 13:57:56,248 Last 1000 samples' accuracies - Fusion: 43.10% | Overall accuracies - Fusion: 61.33% 
+[segment 17/45] shot_noise@5 round 1: accuracy 41.55
+2026-11-13 13:58:05,667 Last 1000 samples' accuracies - Fusion: 40.00% | Overall accuracies - Fusion: 60.70% 
+2026-11-13 13:58:15,086 Last 1000 samples' accuracies - Fusion: 54.50% | Overall accuracies - Fusion: 60.52% 
+[segment 18/45] impulse_noise@5 round 1: accuracy 55.80
+2026-11-13 13:58:24,476 Last 1000 samples' accuracies - Fusion: 57.10% | Overall accuracies - Fusion: 60.43% 
+2026-11-13 13:58:33,886 Last 1000 samples' accuracies - Fusion: 72.30% | Overall accuracies - Fusion: 60.75% 
+[segment 19/45] defocus_blur@5 round 1: accuracy 72.75
+2026-11-13 13:58:43,317 Last 1000 samples' accuracies - Fusion: 73.20% | Overall accuracies - Fusion: 61.08% 
+2026-11-13 13:58:52,733 Last 1000 samples' accuracies - Fusion: 42.10% | Overall accuracies - Fusion: 60.59% 
+[segment 20/45] glass_blur@5 round 1: accuracy 42.55
+2026-11-13 13:59:02,140 Last 1000 samples' accuracies - Fusion: 43.00% | Overall accuracies - Fusion: 60.15% 
+2026-11-13 13:59:11,556 Last 1000 samples' accuracies - Fusion: 68.60% | Overall accuracies - Fusion: 60.36% 
+[segment 21/45] motion_blur@5 round 1: accuracy 68.55
+2026-11-13 13:59:20,980 Last 1000 samples' accuracies - Fusion: 68.50% | Overall accuracies - Fusion: 60.55% 
+2026-11-13 13:59:30,375 Last 1000 samples' accuracies - Fusion: 75.00% | Overall accuracies - Fusion: 60.89% 
+[segment 22/45] zoom_blur@5 round 1: accuracy 74.20
+2026-11-13 13:59:39,785 Last 1000 samples' accuracies - Fusion: 73.40% | Overall accuracies - Fusion: 61.17% 
+2026-11-13 13:59:49,207 Last 1000 samples' accuracies - Fusion: 75.80% | Overall accuracies - Fusion: 61.50% 
+[segment 23/45] snow@5 round 1: accuracy 74.55
+2026-11-13 13:59:58,619 Last 1000 samples' accuracies - Fusion: 73.30% | Overall accuracies - Fusion: 61.75% 
+2026-11-13 14:00:08,038 Last 1000 samples' accuracies - Fusion: 77.30% | Overall accuracies - Fusion: 62.08% 
+[segment 24/45] frost@5 round 1: accuracy 78.80
+2026-11-13 14:00:17,455 Last 1000 samples' accuracies - Fusion: 80.30% | Overall accuracies - Fusion: 62.46% 
+2026-11-13 14:00:26,871 Last 1000 samples' accuracies - Fusion: 70.30% | Overall accuracies - Fusion: 62.62% 
+[segment 25/45] fog@5 round 1: accuracy 70.70
+2026-11-13 14:00:36,295 Last 1000 samples' accuracies - Fusion: 71.10% | Overall accuracies - Fusion: 62.79% 
+2026-11-13 14:00:45,727 Last 1000 samples' accuracies - Fusion: 86.50% | Overall accuracies - Fusion: 63.26% 
+[segment 26/45] brightness@5 round 1: accuracy 85.70
+2026-11-13 14:00:55,161 Last 1000 samples' accuracies - Fusion: 84.90% | Overall accuracies - Fusion: 63.67% 
+2026-11-13 14:01:04,564 Last 1000 samples' accuracies - Fusion: 61.80% | Overall accuracies - Fusion: 63.64% 
+[segment 27/45] contrast@5 round 1: accuracy 63.60
+2026-11-13 14:01:13,994 Last 1000 samples' accuracies - Fusion: 65.40% | Overall accuracies - Fusion: 63.67% 
+2026-11-13 14:01:23,426 Last 1000 samples' accuracies - Fusion: 59.90% | Overall accuracies - Fusion: 63.60% 
+[segment 28/45] elastic_transform@5 round 1: accuracy 57.10
+2026-11-13 14:01:32,847 Last 1000 samples' accuracies - Fusion: 54.30% | Overall accuracies - Fusion: 63.44% 
+2026-11-13 14:01:42,266 Last 1000 samples' accuracies - Fusion: 48.20% | Overall accuracies - Fusion: 63.17% 
+[segment 29/45] pixelate@5 round 1: accuracy 49.90
+2026-11-13 14:01:51,701 Last 1000 samples' accuracies - Fusion: 51.60% | Overall accuracies - Fusion: 62.97% 
+2026-11-13 14:02:01,136 Last 1000 samples' accuracies - Fusion: 60.60% | Overall accuracies - Fusion: 62.93% 
+[segment 30/45] jpeg_compression@5 round 1: accuracy 60.65
+2026-11-13 14:02:10,571 Last 1000 samples' accuracies - Fusion: 60.70% | Overall accuracies - Fusion: 62.89% 
+2026-11-13 14:02:19,997 Last 1000 samples' accuracies - Fusion: 38.90% | Overall accuracies - Fusion: 62.50% 
+[segment 31/45] gaussian_noise@5 round 2: accuracy 38.15
+2026-11-13 14:02:29,445 Last 1000 samples' accuracies - Fusion: 37.40% | Overall accuracies - Fusion: 62.09% 
+2026-11-13 14:02:38,886 Last 1000 samples' accuracies - Fusion: 43.30% | Overall accuracies - Fusion: 61.80% 
+[segment 32/45] shot_noise@5 round 2: accuracy 42.20
+2026-11-13 14:02:48,336 Last 1000 samples' accuracies - Fusion: 41.10% | Overall accuracies - Fusion: 61.47% 
+2026-11-13 14:02:57,777 Last 1000 samples' accuracies - Fusion: 53.70% | Overall accuracies - Fusion: 61.35% 
+[segment 33/45] impulse_noise@5 round 2: accuracy 53.70
+2026-11-13 14:03:07,252 Last 1000 samples' accuracies - Fusion: 53.70% | Overall accuracies - Fusion: 61.24% 
+2026-11-13 14:03:16,923 Last 1000 samples' accuracies - Fusion: 73.00% | Overall accuracies - Fusion: 61.41% 
+[segment 34/45] defocus_blur@5 round 2: accuracy 72.65
+2026-11-13 14:03:26,606 Last 1000 samples' accuracies - Fusion: 72.30% | Overall accuracies - Fusion: 61.57% 
+2026-11-13 14:03:36,197 Last 1000 samples' accuracies - Fusion: 39.10% | Overall accuracies - Fusion: 61.25% 
+[segment 35/45] glass_blur@5 round 2: accuracy 40.25
+2026-11-13 14:03:45,833 Last 1000 samples' accuracies - Fusion: 41.40% | Overall accuracies - Fusion: 60.96% 
+2026-11-13 14:03:55,829 Last 1000 samples' accuracies - Fusion: 70.90% | Overall accuracies - Fusion: 61.10% 
+[segment 36/45] motion_blur@5 round 2: accuracy 69.40
+2026-11-13 14:04:05,348 Last 1000 samples' accuracies - Fusion: 67.90% | Overall accuracies - Fusion: 61.20% 
+2026-11-13 14:04:14,808 Last 1000 samples' accuracies - Fusion: 74.40% | Overall accuracies - Fusion: 61.38% 
+[segment 37/45] zoom_blur@5 round 2: accuracy 74.80
+2026-11-13 14:04:24,250 Last 1000 samples' accuracies - Fusion: 75.20% | Overall accuracies - Fusion: 61.56% 
+2026-11-13 14:04:33,708 Last 1000 samples' accuracies - Fusion: 75.90% | Overall accuracies - Fusion: 61.76% 
+[segment 38/45] snow@5 round 2: accuracy 75.00
+2026-11-13 14:04:43,153 Last 1000 samples' accuracies - Fusion: 74.10% | Overall accuracies - Fusion: 61.92% 
+2026-11-13 14:04:52,606 Last 1000 samples' accuracies - Fusion: 79.30% | Overall accuracies - Fusion: 62.14% 
+[segment 39/45] frost@5 round 2: accuracy 79.65
+2026-11-13 14:05:02,054 Last 1000 samples' accuracies - Fusion: 80.00% | Overall accuracies - Fusion: 62.37% 
+2026-11-13 14:05:11,511 Last 1000 samples' accuracies - Fusion: 71.30% | Overall accuracies - Fusion: 62.49% 
+[segment 40/45] fog@5 round 2: accuracy 70.90
+2026-11-13 14:05:20,966 Last 1000 samples' accuracies - Fusion: 70.50% | Overall accuracies - Fusion: 62.59% 
+2026-11-13 14:05:30,412 Last 1000 samples' accuracies - Fusion: 86.60% | Overall accuracies - Fusion: 62.88% 
+[segment 41/45] brightness@5 round 2: accuracy 85.10
+2026-11-13 14:05:39,830 Last 1000 samples' accuracies - Fusion: 83.60% | Overall accuracies - Fusion: 63.14% 
+2026-11-13 14:05:49,289 Last 1000 samples' accuracies - Fusion: 62.50% | Overall accuracies - Fusion: 63.13% 
+[segment 42/45] contrast@5 round 2: accuracy 63.15
+2026-11-13 14:05:58,727 Last 1000 samples' accuracies - Fusion: 63.80% | Overall accuracies - Fusion: 63.14% 
+2026-11-13 14:06:08,151 Last 1000 samples' accuracies - Fusion: 53.10% | Overall accuracies - Fusion: 63.02% 
+[segment 43/45] elastic_transform@5 round 2: accuracy 53.50
+2026-11-13 14:06:17,601 Last 1000 samples' accuracies - Fusion: 53.90% | Overall accuracies - Fusion: 62.91% 
+2026-11-13 14:06:27,064 Last 1000 samples' accuracies - Fusion: 46.60% | Overall accuracies - Fusion: 62.72% 
+[segment 44/45] pixelate@5 round 2: accuracy 47.10
+2026-11-13 14:06:36,506 Last 1000 samples' accuracies - Fusion: 47.60% | Overall accuracies - Fusion: 62.55% 
+2026-11-13 14:06:45,953 Last 1000 samples' accuracies - Fusion: 58.30% | Overall accuracies - Fusion: 62.50% 
+[segment 45/45] jpeg_compression@5 round 2: accuracy 59.60
+2026-11-13 14:06:55,409 Last 1000 samples' accuracies - Fusion: 60.90% | Overall accuracies - Fusion: 62.49% 
+2026-11-13 14:06:55,478 {'overall_fusion_accuracy': 62.486666666666665, 'recent_fusion_accuracy': 60.9}
+cifar10c results (dota): {'accuracy': 62.486666666666665, 'recovery': 62.82954545454545}
+cifar10c diagnostics (dota): {'per_round': [63.470000000000006, 62.31333333333333, 61.67666666666667], 'per_segment': [41.15, 45.5, 57.599999999999994, 73.65, 43.1, 70.0, 76.25, 75.35, 77.9, 72.1, 85.6, 64.14999999999999, 56.75, 50.949999999999996, 62.0, 38.3, 41.55, 55.800000000000004, 72.75, 42.55, 68.55, 74.2, 74.55000000000001, 78.8, 70.7, 85.7, 63.6, 57.099999999999994, 49.9, 60.650000000000006, 38.15, 42.199999999999996, 53.7, 72.65, 40.25, 69.39999999999999, 74.8, 75.0, 79.65, 70.89999999999999, 85.1, 63.14999999999999, 53.5, 47.099999999999994, 59.599999999999994], 'stale_cache': None, 'trust_weight': 0.2}
+---- dota accuracy on cifar10c recurring stream: 62.49 | recovery@200: 62.83 | per round: [63.47, 62.31, 61.68] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-13 14:06:57,622 Processing cifar10c dataset.
+2026-11-13 14:06:57,635 
+Running dataset configurations:
+2026-11-13 14:06:57,637 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.2, 'rho': 0.005, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-13 14:07:07,974 Last 1000 samples' accuracies - Fusion: 39.90% | Overall accuracies - Fusion: 39.90% 
+[segment 1/45] gaussian_noise@5 round 0: accuracy 41.30
+2026-11-13 14:07:17,552 Last 1000 samples' accuracies - Fusion: 42.70% | Overall accuracies - Fusion: 41.30% 
+2026-11-13 14:07:27,108 Last 1000 samples' accuracies - Fusion: 45.50% | Overall accuracies - Fusion: 42.70% 
+[segment 2/45] shot_noise@5 round 0: accuracy 45.25
+2026-11-13 14:07:36,652 Last 1000 samples' accuracies - Fusion: 45.00% | Overall accuracies - Fusion: 43.27% 
+2026-11-13 14:07:46,197 Last 1000 samples' accuracies - Fusion: 57.70% | Overall accuracies - Fusion: 46.16% 
+[segment 3/45] impulse_noise@5 round 0: accuracy 57.80
+2026-11-13 14:07:55,744 Last 1000 samples' accuracies - Fusion: 57.90% | Overall accuracies - Fusion: 48.12% 
+2026-11-13 14:08:05,290 Last 1000 samples' accuracies - Fusion: 74.40% | Overall accuracies - Fusion: 51.87% 
+[segment 4/45] defocus_blur@5 round 0: accuracy 73.70
+2026-11-13 14:08:14,875 Last 1000 samples' accuracies - Fusion: 73.00% | Overall accuracies - Fusion: 54.51% 
+2026-11-13 14:08:24,412 Last 1000 samples' accuracies - Fusion: 41.60% | Overall accuracies - Fusion: 53.08% 
+[segment 5/45] glass_blur@5 round 0: accuracy 43.15
+2026-11-13 14:08:33,969 Last 1000 samples' accuracies - Fusion: 44.70% | Overall accuracies - Fusion: 52.24% 
+2026-11-13 14:08:43,502 Last 1000 samples' accuracies - Fusion: 69.80% | Overall accuracies - Fusion: 53.84% 
+[segment 6/45] motion_blur@5 round 0: accuracy 69.95
+2026-11-13 14:08:53,070 Last 1000 samples' accuracies - Fusion: 70.10% | Overall accuracies - Fusion: 55.19% 
+2026-11-13 14:09:02,651 Last 1000 samples' accuracies - Fusion: 76.20% | Overall accuracies - Fusion: 56.81% 
+[segment 7/45] zoom_blur@5 round 0: accuracy 75.95
+2026-11-13 14:09:12,197 Last 1000 samples' accuracies - Fusion: 75.70% | Overall accuracies - Fusion: 58.16% 
+2026-11-13 14:09:21,740 Last 1000 samples' accuracies - Fusion: 75.00% | Overall accuracies - Fusion: 59.28% 
+[segment 8/45] snow@5 round 0: accuracy 75.15
+2026-11-13 14:09:31,284 Last 1000 samples' accuracies - Fusion: 75.30% | Overall accuracies - Fusion: 60.28% 
+2026-11-13 14:09:40,833 Last 1000 samples' accuracies - Fusion: 76.60% | Overall accuracies - Fusion: 61.24% 
+[segment 9/45] frost@5 round 0: accuracy 77.30
+2026-11-13 14:09:50,386 Last 1000 samples' accuracies - Fusion: 78.00% | Overall accuracies - Fusion: 62.17% 
+2026-11-13 14:09:59,943 Last 1000 samples' accuracies - Fusion: 72.80% | Overall accuracies - Fusion: 62.73% 
+[segment 10/45] fog@5 round 0: accuracy 72.20
+2026-11-13 14:10:09,503 Last 1000 samples' accuracies - Fusion: 71.60% | Overall accuracies - Fusion: 63.17% 
+2026-11-13 14:10:19,038 Last 1000 samples' accuracies - Fusion: 85.20% | Overall accuracies - Fusion: 64.22% 
+[segment 11/45] brightness@5 round 0: accuracy 85.40
+2026-11-13 14:10:28,577 Last 1000 samples' accuracies - Fusion: 85.60% | Overall accuracies - Fusion: 65.20% 
+2026-11-13 14:10:38,146 Last 1000 samples' accuracies - Fusion: 65.70% | Overall accuracies - Fusion: 65.22% 
+[segment 12/45] contrast@5 round 0: accuracy 64.65
+2026-11-13 14:10:47,721 Last 1000 samples' accuracies - Fusion: 63.60% | Overall accuracies - Fusion: 65.15% 
+2026-11-13 14:10:57,296 Last 1000 samples' accuracies - Fusion: 56.50% | Overall accuracies - Fusion: 64.80% 
+[segment 13/45] elastic_transform@5 round 0: accuracy 56.50
+2026-11-13 14:11:06,838 Last 1000 samples' accuracies - Fusion: 56.50% | Overall accuracies - Fusion: 64.48% 
+2026-11-13 14:11:16,401 Last 1000 samples' accuracies - Fusion: 51.70% | Overall accuracies - Fusion: 64.01% 
+[segment 14/45] pixelate@5 round 0: accuracy 50.80
+2026-11-13 14:11:25,959 Last 1000 samples' accuracies - Fusion: 49.90% | Overall accuracies - Fusion: 63.51% 
+2026-11-13 14:11:35,518 Last 1000 samples' accuracies - Fusion: 61.10% | Overall accuracies - Fusion: 63.42% 
+[segment 15/45] jpeg_compression@5 round 0: accuracy 62.85
+2026-11-13 14:11:45,085 Last 1000 samples' accuracies - Fusion: 64.60% | Overall accuracies - Fusion: 63.46% 
+2026-11-13 14:11:54,673 Last 1000 samples' accuracies - Fusion: 37.70% | Overall accuracies - Fusion: 62.63% 
+[segment 16/45] gaussian_noise@5 round 1: accuracy 38.25
+2026-11-13 14:12:04,223 Last 1000 samples' accuracies - Fusion: 38.80% | Overall accuracies - Fusion: 61.89% 
+2026-11-13 14:12:13,777 Last 1000 samples' accuracies - Fusion: 42.60% | Overall accuracies - Fusion: 61.30% 
+[segment 17/45] shot_noise@5 round 1: accuracy 42.30
+2026-11-13 14:12:23,322 Last 1000 samples' accuracies - Fusion: 42.00% | Overall accuracies - Fusion: 60.74% 
+2026-11-13 14:12:32,886 Last 1000 samples' accuracies - Fusion: 54.60% | Overall accuracies - Fusion: 60.56% 
+[segment 18/45] impulse_noise@5 round 1: accuracy 56.45
+2026-11-13 14:12:42,457 Last 1000 samples' accuracies - Fusion: 58.30% | Overall accuracies - Fusion: 60.50% 
+2026-11-13 14:12:52,002 Last 1000 samples' accuracies - Fusion: 72.20% | Overall accuracies - Fusion: 60.81% 
+[segment 19/45] defocus_blur@5 round 1: accuracy 72.80
+2026-11-13 14:13:01,552 Last 1000 samples' accuracies - Fusion: 73.40% | Overall accuracies - Fusion: 61.14% 
+2026-11-13 14:13:11,101 Last 1000 samples' accuracies - Fusion: 42.00% | Overall accuracies - Fusion: 60.65% 
+[segment 20/45] glass_blur@5 round 1: accuracy 42.35
+2026-11-13 14:13:20,651 Last 1000 samples' accuracies - Fusion: 42.70% | Overall accuracies - Fusion: 60.20% 
+2026-11-13 14:13:30,205 Last 1000 samples' accuracies - Fusion: 68.60% | Overall accuracies - Fusion: 60.41% 
+[segment 21/45] motion_blur@5 round 1: accuracy 68.95
+2026-11-13 14:13:39,761 Last 1000 samples' accuracies - Fusion: 69.30% | Overall accuracies - Fusion: 60.62% 
+2026-11-13 14:13:49,312 Last 1000 samples' accuracies - Fusion: 75.70% | Overall accuracies - Fusion: 60.97% 
+[segment 22/45] zoom_blur@5 round 1: accuracy 74.75
+2026-11-13 14:13:58,857 Last 1000 samples' accuracies - Fusion: 73.80% | Overall accuracies - Fusion: 61.26% 
+2026-11-13 14:14:08,406 Last 1000 samples' accuracies - Fusion: 76.40% | Overall accuracies - Fusion: 61.60% 
+[segment 23/45] snow@5 round 1: accuracy 74.55
+2026-11-13 14:14:17,960 Last 1000 samples' accuracies - Fusion: 72.70% | Overall accuracies - Fusion: 61.84% 
+2026-11-13 14:14:27,513 Last 1000 samples' accuracies - Fusion: 76.10% | Overall accuracies - Fusion: 62.14% 
+[segment 24/45] frost@5 round 1: accuracy 78.15
+2026-11-13 14:14:37,052 Last 1000 samples' accuracies - Fusion: 80.20% | Overall accuracies - Fusion: 62.52% 
+2026-11-13 14:14:46,625 Last 1000 samples' accuracies - Fusion: 70.90% | Overall accuracies - Fusion: 62.69% 
+[segment 25/45] fog@5 round 1: accuracy 71.05
+2026-11-13 14:14:56,177 Last 1000 samples' accuracies - Fusion: 71.20% | Overall accuracies - Fusion: 62.86% 
+2026-11-13 14:15:05,708 Last 1000 samples' accuracies - Fusion: 86.50% | Overall accuracies - Fusion: 63.33% 
+[segment 26/45] brightness@5 round 1: accuracy 85.50
+2026-11-13 14:15:15,258 Last 1000 samples' accuracies - Fusion: 84.50% | Overall accuracies - Fusion: 63.73% 
+2026-11-13 14:15:24,825 Last 1000 samples' accuracies - Fusion: 62.20% | Overall accuracies - Fusion: 63.70% 
+[segment 27/45] contrast@5 round 1: accuracy 64.05
+2026-11-13 14:15:34,423 Last 1000 samples' accuracies - Fusion: 65.90% | Overall accuracies - Fusion: 63.74% 
+2026-11-13 14:15:43,984 Last 1000 samples' accuracies - Fusion: 58.90% | Overall accuracies - Fusion: 63.66% 
+[segment 28/45] elastic_transform@5 round 1: accuracy 56.50
+2026-11-13 14:15:53,523 Last 1000 samples' accuracies - Fusion: 54.10% | Overall accuracies - Fusion: 63.49% 
+2026-11-13 14:16:03,094 Last 1000 samples' accuracies - Fusion: 47.80% | Overall accuracies - Fusion: 63.21% 
+[segment 29/45] pixelate@5 round 1: accuracy 49.35
+2026-11-13 14:16:12,634 Last 1000 samples' accuracies - Fusion: 50.90% | Overall accuracies - Fusion: 63.00% 
+2026-11-13 14:16:22,198 Last 1000 samples' accuracies - Fusion: 59.40% | Overall accuracies - Fusion: 62.94% 
+[segment 30/45] jpeg_compression@5 round 1: accuracy 60.15
+2026-11-13 14:16:31,782 Last 1000 samples' accuracies - Fusion: 60.90% | Overall accuracies - Fusion: 62.90% 
+2026-11-13 14:16:41,335 Last 1000 samples' accuracies - Fusion: 38.10% | Overall accuracies - Fusion: 62.50% 
+[segment 31/45] gaussian_noise@5 round 2: accuracy 37.75
+2026-11-13 14:16:50,902 Last 1000 samples' accuracies - Fusion: 37.40% | Overall accuracies - Fusion: 62.09% 
+2026-11-13 14:17:00,458 Last 1000 samples' accuracies - Fusion: 43.30% | Overall accuracies - Fusion: 61.79% 
+[segment 32/45] shot_noise@5 round 2: accuracy 42.40
+2026-11-13 14:17:10,034 Last 1000 samples' accuracies - Fusion: 41.50% | Overall accuracies - Fusion: 61.48% 
+2026-11-13 14:17:19,593 Last 1000 samples' accuracies - Fusion: 53.20% | Overall accuracies - Fusion: 61.35% 
+[segment 33/45] impulse_noise@5 round 2: accuracy 54.05
+2026-11-13 14:17:29,146 Last 1000 samples' accuracies - Fusion: 54.90% | Overall accuracies - Fusion: 61.25% 
+2026-11-13 14:17:38,713 Last 1000 samples' accuracies - Fusion: 73.30% | Overall accuracies - Fusion: 61.43% 
+[segment 34/45] defocus_blur@5 round 2: accuracy 72.55
+2026-11-13 14:17:48,269 Last 1000 samples' accuracies - Fusion: 71.80% | Overall accuracies - Fusion: 61.58% 
+2026-11-13 14:17:57,801 Last 1000 samples' accuracies - Fusion: 40.60% | Overall accuracies - Fusion: 61.28% 
+[segment 35/45] glass_blur@5 round 2: accuracy 40.95
+2026-11-13 14:18:07,349 Last 1000 samples' accuracies - Fusion: 41.30% | Overall accuracies - Fusion: 60.99% 
+2026-11-13 14:18:16,914 Last 1000 samples' accuracies - Fusion: 70.40% | Overall accuracies - Fusion: 61.13% 
+[segment 36/45] motion_blur@5 round 2: accuracy 69.00
+2026-11-13 14:18:26,474 Last 1000 samples' accuracies - Fusion: 67.60% | Overall accuracies - Fusion: 61.22% 
+2026-11-13 14:18:36,025 Last 1000 samples' accuracies - Fusion: 74.20% | Overall accuracies - Fusion: 61.39% 
+[segment 37/45] zoom_blur@5 round 2: accuracy 74.95
+2026-11-13 14:18:45,577 Last 1000 samples' accuracies - Fusion: 75.70% | Overall accuracies - Fusion: 61.59% 
+2026-11-13 14:18:55,123 Last 1000 samples' accuracies - Fusion: 75.60% | Overall accuracies - Fusion: 61.77% 
+[segment 38/45] snow@5 round 2: accuracy 74.70
+2026-11-13 14:19:04,685 Last 1000 samples' accuracies - Fusion: 73.80% | Overall accuracies - Fusion: 61.93% 
+2026-11-13 14:19:14,259 Last 1000 samples' accuracies - Fusion: 79.30% | Overall accuracies - Fusion: 62.16% 
+[segment 39/45] frost@5 round 2: accuracy 79.65
+2026-11-13 14:19:23,954 Last 1000 samples' accuracies - Fusion: 80.00% | Overall accuracies - Fusion: 62.39% 
+2026-11-13 14:19:33,553 Last 1000 samples' accuracies - Fusion: 71.70% | Overall accuracies - Fusion: 62.51% 
+[segment 40/45] fog@5 round 2: accuracy 71.00
+2026-11-13 14:19:43,141 Last 1000 samples' accuracies - Fusion: 70.30% | Overall accuracies - Fusion: 62.60% 
+2026-11-13 14:19:52,761 Last 1000 samples' accuracies - Fusion: 86.50% | Overall accuracies - Fusion: 62.90% 
+[segment 41/45] brightness@5 round 2: accuracy 85.10
+2026-11-13 14:20:02,381 Last 1000 samples' accuracies - Fusion: 83.70% | Overall accuracies - Fusion: 63.15% 
+2026-11-13 14:20:11,988 Last 1000 samples' accuracies - Fusion: 61.60% | Overall accuracies - Fusion: 63.13% 
+[segment 42/45] contrast@5 round 2: accuracy 62.85
+2026-11-13 14:20:21,608 Last 1000 samples' accuracies - Fusion: 64.10% | Overall accuracies - Fusion: 63.14% 
+2026-11-13 14:20:31,252 Last 1000 samples' accuracies - Fusion: 51.10% | Overall accuracies - Fusion: 63.00% 
+[segment 43/45] elastic_transform@5 round 2: accuracy 52.65
+2026-11-13 14:20:40,888 Last 1000 samples' accuracies - Fusion: 54.20% | Overall accuracies - Fusion: 62.90% 
+2026-11-13 14:20:50,537 Last 1000 samples' accuracies - Fusion: 47.00% | Overall accuracies - Fusion: 62.72% 
+[segment 44/45] pixelate@5 round 2: accuracy 47.85
+2026-11-13 14:21:00,186 Last 1000 samples' accuracies - Fusion: 48.70% | Overall accuracies - Fusion: 62.56% 
+2026-11-13 14:21:09,849 Last 1000 samples' accuracies - Fusion: 58.80% | Overall accuracies - Fusion: 62.52% 
+[segment 45/45] jpeg_compression@5 round 2: accuracy 59.40
+2026-11-13 14:21:19,479 Last 1000 samples' accuracies - Fusion: 60.00% | Overall accuracies - Fusion: 62.49% 
+2026-11-13 14:21:19,579 {'overall_fusion_accuracy': 62.48777777777778, 'recent_fusion_accuracy': 60.0}
+cifar10c results (dota-decay): {'accuracy': 62.48777777777777, 'recovery': 62.76136363636363}
+cifar10c diagnostics (dota-decay): {'per_round': [63.46333333333334, 62.34333333333333, 61.65666666666667], 'per_segment': [41.3, 45.25, 57.8, 73.7, 43.15, 69.95, 75.94999999999999, 75.14999999999999, 77.3, 72.2, 85.39999999999999, 64.64999999999999, 56.49999999999999, 50.8, 62.849999999999994, 38.25, 42.3, 56.45, 72.8, 42.35, 68.95, 74.75, 74.55000000000001, 78.14999999999999, 71.05, 85.5, 64.05, 56.49999999999999, 49.35, 60.150000000000006, 37.75, 42.4, 54.05, 72.55, 40.949999999999996, 69.0, 74.95, 74.7, 79.65, 71.0, 85.1, 62.849999999999994, 52.65, 47.85, 59.4], 'stale_cache': None, 'trust_weight': 0.2, 'c_fit_mean': 500.06646728515625}
+---- dota-decay accuracy on cifar10c recurring stream: 62.49 | recovery@200: 62.76 | per round: [63.46, 62.34, 61.66] ----
+
+==== method: dota-oracle (dota.main) ====
+2026-11-13 14:21:21,628 Processing cifar10c dataset.
+2026-11-13 14:21:21,640 
+Running dataset configurations:
+2026-11-13 14:21:21,642 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.2, 'rho': 0.005, 'policy': 'dota-oracle'}
+2026-11-13 14:21:31,997 Last 1000 samples' accuracies - Fusion: 39.80% | Overall accuracies - Fusion: 39.80% 
+[segment 1/45] gaussian_noise@5 round 0: accuracy 41.15
+2026-11-13 14:21:41,606 Last 1000 samples' accuracies - Fusion: 42.50% | Overall accuracies - Fusion: 41.15% 
+2026-11-13 14:21:51,211 Last 1000 samples' accuracies - Fusion: 44.20% | Overall accuracies - Fusion: 42.17% 
+[segment 2/45] shot_noise@5 round 0: accuracy 44.50
+2026-11-13 14:22:00,806 Last 1000 samples' accuracies - Fusion: 44.80% | Overall accuracies - Fusion: 42.83% 
+2026-11-13 14:22:10,417 Last 1000 samples' accuracies - Fusion: 57.20% | Overall accuracies - Fusion: 45.70% 
+[segment 3/45] impulse_noise@5 round 0: accuracy 57.55
+2026-11-13 14:22:20,031 Last 1000 samples' accuracies - Fusion: 57.90% | Overall accuracies - Fusion: 47.73% 
+2026-11-13 14:22:29,626 Last 1000 samples' accuracies - Fusion: 74.60% | Overall accuracies - Fusion: 51.57% 
+[segment 4/45] defocus_blur@5 round 0: accuracy 73.60
+2026-11-13 14:22:39,250 Last 1000 samples' accuracies - Fusion: 72.60% | Overall accuracies - Fusion: 54.20% 
+2026-11-13 14:22:48,863 Last 1000 samples' accuracies - Fusion: 42.10% | Overall accuracies - Fusion: 52.86% 
+[segment 5/45] glass_blur@5 round 0: accuracy 43.80
+2026-11-13 14:22:58,481 Last 1000 samples' accuracies - Fusion: 45.50% | Overall accuracies - Fusion: 52.12% 
+2026-11-13 14:23:08,093 Last 1000 samples' accuracies - Fusion: 68.80% | Overall accuracies - Fusion: 53.64% 
+[segment 6/45] motion_blur@5 round 0: accuracy 69.75
+2026-11-13 14:23:17,679 Last 1000 samples' accuracies - Fusion: 70.70% | Overall accuracies - Fusion: 55.06% 
+2026-11-13 14:23:27,280 Last 1000 samples' accuracies - Fusion: 76.10% | Overall accuracies - Fusion: 56.68% 
+[segment 7/45] zoom_blur@5 round 0: accuracy 76.30
+2026-11-13 14:23:36,860 Last 1000 samples' accuracies - Fusion: 76.50% | Overall accuracies - Fusion: 58.09% 
+2026-11-13 14:23:46,452 Last 1000 samples' accuracies - Fusion: 74.80% | Overall accuracies - Fusion: 59.21% 
+[segment 8/45] snow@5 round 0: accuracy 75.15
+2026-11-13 14:23:56,042 Last 1000 samples' accuracies - Fusion: 75.50% | Overall accuracies - Fusion: 60.23% 
+2026-11-13 14:24:05,670 Last 1000 samples' accuracies - Fusion: 76.70% | Overall accuracies - Fusion: 61.19% 
+[segment 9/45] frost@5 round 0: accuracy 77.50
+2026-11-13 14:24:15,268 Last 1000 samples' accuracies - Fusion: 78.30% | Overall accuracies - Fusion: 62.14% 
+2026-11-13 14:24:24,873 Last 1000 samples' accuracies - Fusion: 71.30% | Overall accuracies - Fusion: 62.63% 
+[segment 10/45] fog@5 round 0: accuracy 71.45
+2026-11-13 14:24:34,473 Last 1000 samples' accuracies - Fusion: 71.60% | Overall accuracies - Fusion: 63.08% 
+2026-11-13 14:24:44,083 Last 1000 samples' accuracies - Fusion: 85.20% | Overall accuracies - Fusion: 64.13% 
+[segment 11/45] brightness@5 round 0: accuracy 85.40
+2026-11-13 14:24:53,693 Last 1000 samples' accuracies - Fusion: 85.60% | Overall accuracies - Fusion: 65.10% 
+2026-11-13 14:25:03,315 Last 1000 samples' accuracies - Fusion: 65.70% | Overall accuracies - Fusion: 65.13% 
+[segment 12/45] contrast@5 round 0: accuracy 64.75
+2026-11-13 14:25:12,901 Last 1000 samples' accuracies - Fusion: 63.80% | Overall accuracies - Fusion: 65.08% 
+2026-11-13 14:25:22,517 Last 1000 samples' accuracies - Fusion: 57.80% | Overall accuracies - Fusion: 64.78% 
+[segment 13/45] elastic_transform@5 round 0: accuracy 57.25
+2026-11-13 14:25:32,135 Last 1000 samples' accuracies - Fusion: 56.70% | Overall accuracies - Fusion: 64.47% 
+2026-11-13 14:25:41,750 Last 1000 samples' accuracies - Fusion: 52.90% | Overall accuracies - Fusion: 64.04% 
+[segment 14/45] pixelate@5 round 0: accuracy 52.25
+2026-11-13 14:25:51,374 Last 1000 samples' accuracies - Fusion: 51.60% | Overall accuracies - Fusion: 63.60% 
+2026-11-13 14:26:00,993 Last 1000 samples' accuracies - Fusion: 61.20% | Overall accuracies - Fusion: 63.52% 
+[segment 15/45] jpeg_compression@5 round 0: accuracy 62.90
+2026-11-13 14:26:10,587 Last 1000 samples' accuracies - Fusion: 64.60% | Overall accuracies - Fusion: 63.55% 
+2026-11-13 14:26:20,184 Last 1000 samples' accuracies - Fusion: 39.20% | Overall accuracies - Fusion: 62.77% 
+[segment 16/45] gaussian_noise@5 round 1: accuracy 40.15
+2026-11-13 14:26:29,784 Last 1000 samples' accuracies - Fusion: 41.10% | Overall accuracies - Fusion: 62.09% 
+2026-11-13 14:26:39,408 Last 1000 samples' accuracies - Fusion: 44.10% | Overall accuracies - Fusion: 61.55% 
+[segment 17/45] shot_noise@5 round 1: accuracy 43.85
+2026-11-13 14:26:49,003 Last 1000 samples' accuracies - Fusion: 43.60% | Overall accuracies - Fusion: 61.02% 
+2026-11-13 14:26:58,603 Last 1000 samples' accuracies - Fusion: 54.70% | Overall accuracies - Fusion: 60.84% 
+[segment 18/45] impulse_noise@5 round 1: accuracy 56.25
+2026-11-13 14:27:08,203 Last 1000 samples' accuracies - Fusion: 57.80% | Overall accuracies - Fusion: 60.75% 
+2026-11-13 14:27:17,736 Last 1000 samples' accuracies - Fusion: 72.00% | Overall accuracies - Fusion: 61.06% 
+[segment 19/45] defocus_blur@5 round 1: accuracy 72.45
+2026-11-13 14:27:27,168 Last 1000 samples' accuracies - Fusion: 72.90% | Overall accuracies - Fusion: 61.37% 
+2026-11-13 14:27:36,583 Last 1000 samples' accuracies - Fusion: 42.80% | Overall accuracies - Fusion: 60.89% 
+[segment 20/45] glass_blur@5 round 1: accuracy 43.00
+2026-11-13 14:27:46,013 Last 1000 samples' accuracies - Fusion: 43.20% | Overall accuracies - Fusion: 60.45% 
+2026-11-13 14:27:55,437 Last 1000 samples' accuracies - Fusion: 68.90% | Overall accuracies - Fusion: 60.66% 
+[segment 21/45] motion_blur@5 round 1: accuracy 69.25
+2026-11-13 14:28:04,875 Last 1000 samples' accuracies - Fusion: 69.60% | Overall accuracies - Fusion: 60.87% 
+2026-11-13 14:28:14,290 Last 1000 samples' accuracies - Fusion: 75.30% | Overall accuracies - Fusion: 61.20% 
+[segment 22/45] zoom_blur@5 round 1: accuracy 74.80
+2026-11-13 14:28:23,703 Last 1000 samples' accuracies - Fusion: 74.30% | Overall accuracies - Fusion: 61.50% 
+2026-11-13 14:28:33,144 Last 1000 samples' accuracies - Fusion: 75.40% | Overall accuracies - Fusion: 61.81% 
+[segment 23/45] snow@5 round 1: accuracy 74.05
+2026-11-13 14:28:42,565 Last 1000 samples' accuracies - Fusion: 72.70% | Overall accuracies - Fusion: 62.05% 
+2026-11-13 14:28:51,981 Last 1000 samples' accuracies - Fusion: 76.00% | Overall accuracies - Fusion: 62.34% 
+[segment 24/45] frost@5 round 1: accuracy 78.00
+2026-11-13 14:29:01,391 Last 1000 samples' accuracies - Fusion: 80.00% | Overall accuracies - Fusion: 62.71% 
+2026-11-13 14:29:10,805 Last 1000 samples' accuracies - Fusion: 70.20% | Overall accuracies - Fusion: 62.87% 
+[segment 25/45] fog@5 round 1: accuracy 70.50
+2026-11-13 14:29:20,240 Last 1000 samples' accuracies - Fusion: 70.80% | Overall accuracies - Fusion: 63.02% 
+2026-11-13 14:29:29,654 Last 1000 samples' accuracies - Fusion: 87.00% | Overall accuracies - Fusion: 63.49% 
+[segment 26/45] brightness@5 round 1: accuracy 86.00
+2026-11-13 14:29:39,061 Last 1000 samples' accuracies - Fusion: 85.00% | Overall accuracies - Fusion: 63.91% 
+2026-11-13 14:29:48,487 Last 1000 samples' accuracies - Fusion: 62.20% | Overall accuracies - Fusion: 63.88% 
+[segment 27/45] contrast@5 round 1: accuracy 64.10
+2026-11-13 14:29:57,924 Last 1000 samples' accuracies - Fusion: 66.00% | Overall accuracies - Fusion: 63.91% 
+2026-11-13 14:30:07,346 Last 1000 samples' accuracies - Fusion: 60.20% | Overall accuracies - Fusion: 63.85% 
+[segment 28/45] elastic_transform@5 round 1: accuracy 57.35
+2026-11-13 14:30:16,753 Last 1000 samples' accuracies - Fusion: 54.50% | Overall accuracies - Fusion: 63.68% 
+2026-11-13 14:30:26,193 Last 1000 samples' accuracies - Fusion: 47.70% | Overall accuracies - Fusion: 63.40% 
+[segment 29/45] pixelate@5 round 1: accuracy 50.05
+2026-11-13 14:30:35,629 Last 1000 samples' accuracies - Fusion: 52.40% | Overall accuracies - Fusion: 63.21% 
+2026-11-13 14:30:45,051 Last 1000 samples' accuracies - Fusion: 60.10% | Overall accuracies - Fusion: 63.16% 
+[segment 30/45] jpeg_compression@5 round 1: accuracy 60.15
+2026-11-13 14:30:54,476 Last 1000 samples' accuracies - Fusion: 60.20% | Overall accuracies - Fusion: 63.11% 
+2026-11-13 14:31:03,915 Last 1000 samples' accuracies - Fusion: 40.50% | Overall accuracies - Fusion: 62.74% 
+[segment 31/45] gaussian_noise@5 round 2: accuracy 39.90
+2026-11-13 14:31:13,337 Last 1000 samples' accuracies - Fusion: 39.30% | Overall accuracies - Fusion: 62.36% 
+2026-11-13 14:31:22,737 Last 1000 samples' accuracies - Fusion: 43.90% | Overall accuracies - Fusion: 62.07% 
+[segment 32/45] shot_noise@5 round 2: accuracy 44.10
+2026-11-13 14:31:32,145 Last 1000 samples' accuracies - Fusion: 44.30% | Overall accuracies - Fusion: 61.79% 
+2026-11-13 14:31:41,563 Last 1000 samples' accuracies - Fusion: 54.70% | Overall accuracies - Fusion: 61.68% 
+[segment 33/45] impulse_noise@5 round 2: accuracy 55.20
+2026-11-13 14:31:50,962 Last 1000 samples' accuracies - Fusion: 55.70% | Overall accuracies - Fusion: 61.59% 
+2026-11-13 14:32:00,409 Last 1000 samples' accuracies - Fusion: 73.90% | Overall accuracies - Fusion: 61.77% 
+[segment 34/45] defocus_blur@5 round 2: accuracy 73.45
+2026-11-13 14:32:09,855 Last 1000 samples' accuracies - Fusion: 73.00% | Overall accuracies - Fusion: 61.94% 
+2026-11-13 14:32:19,307 Last 1000 samples' accuracies - Fusion: 41.40% | Overall accuracies - Fusion: 61.64% 
+[segment 35/45] glass_blur@5 round 2: accuracy 41.60
+2026-11-13 14:32:28,823 Last 1000 samples' accuracies - Fusion: 41.80% | Overall accuracies - Fusion: 61.36% 
+2026-11-13 14:32:38,344 Last 1000 samples' accuracies - Fusion: 70.80% | Overall accuracies - Fusion: 61.49% 
+[segment 36/45] motion_blur@5 round 2: accuracy 69.65
+2026-11-13 14:32:47,782 Last 1000 samples' accuracies - Fusion: 68.50% | Overall accuracies - Fusion: 61.59% 
+2026-11-13 14:32:57,241 Last 1000 samples' accuracies - Fusion: 73.90% | Overall accuracies - Fusion: 61.76% 
+[segment 37/45] zoom_blur@5 round 2: accuracy 74.70
+2026-11-13 14:33:06,877 Last 1000 samples' accuracies - Fusion: 75.50% | Overall accuracies - Fusion: 61.94% 
+2026-11-13 14:33:16,515 Last 1000 samples' accuracies - Fusion: 75.70% | Overall accuracies - Fusion: 62.13% 
+[segment 38/45] snow@5 round 2: accuracy 74.80
+2026-11-13 14:33:25,927 Last 1000 samples' accuracies - Fusion: 73.90% | Overall accuracies - Fusion: 62.28% 
+2026-11-13 14:33:35,361 Last 1000 samples' accuracies - Fusion: 79.20% | Overall accuracies - Fusion: 62.50% 
+[segment 39/45] frost@5 round 2: accuracy 79.55
+2026-11-13 14:33:44,767 Last 1000 samples' accuracies - Fusion: 79.90% | Overall accuracies - Fusion: 62.72% 
+2026-11-13 14:33:54,294 Last 1000 samples' accuracies - Fusion: 71.20% | Overall accuracies - Fusion: 62.83% 
+[segment 40/45] fog@5 round 2: accuracy 71.05
+2026-11-13 14:34:03,794 Last 1000 samples' accuracies - Fusion: 70.90% | Overall accuracies - Fusion: 62.93% 
+2026-11-13 14:34:13,297 Last 1000 samples' accuracies - Fusion: 86.00% | Overall accuracies - Fusion: 63.22% 
+[segment 41/45] brightness@5 round 2: accuracy 85.05
+2026-11-13 14:34:22,787 Last 1000 samples' accuracies - Fusion: 84.10% | Overall accuracies - Fusion: 63.47% 
+2026-11-13 14:34:32,290 Last 1000 samples' accuracies - Fusion: 61.80% | Overall accuracies - Fusion: 63.45% 
+[segment 42/45] contrast@5 round 2: accuracy 63.65
+2026-11-13 14:34:41,796 Last 1000 samples' accuracies - Fusion: 65.50% | Overall accuracies - Fusion: 63.48% 
+2026-11-13 14:34:51,317 Last 1000 samples' accuracies - Fusion: 52.80% | Overall accuracies - Fusion: 63.35% 
+[segment 43/45] elastic_transform@5 round 2: accuracy 54.05
+2026-11-13 14:35:00,815 Last 1000 samples' accuracies - Fusion: 55.30% | Overall accuracies - Fusion: 63.26% 
+2026-11-13 14:35:10,304 Last 1000 samples' accuracies - Fusion: 46.30% | Overall accuracies - Fusion: 63.06% 
+[segment 44/45] pixelate@5 round 2: accuracy 48.05
+2026-11-13 14:35:19,783 Last 1000 samples' accuracies - Fusion: 49.80% | Overall accuracies - Fusion: 62.91% 
+2026-11-13 14:35:29,283 Last 1000 samples' accuracies - Fusion: 59.50% | Overall accuracies - Fusion: 62.87% 
+[segment 45/45] jpeg_compression@5 round 2: accuracy 60.40
+2026-11-13 14:35:38,816 Last 1000 samples' accuracies - Fusion: 61.30% | Overall accuracies - Fusion: 62.85% 
+2026-11-13 14:35:38,924 {'overall_fusion_accuracy': 62.85444444444445, 'recent_fusion_accuracy': 61.3}
+cifar10c results (dota-oracle): {'accuracy': 62.85444444444445, 'recovery': 61.65909090909092}
+cifar10c diagnostics (dota-oracle): {'per_round': [63.55333333333333, 62.66333333333334, 62.346666666666664], 'per_segment': [41.15, 44.5, 57.550000000000004, 73.6, 43.8, 69.75, 76.3, 75.14999999999999, 77.5, 71.45, 85.39999999999999, 64.75, 57.25, 52.25, 62.9, 40.150000000000006, 43.85, 56.25, 72.45, 43.0, 69.25, 74.8, 74.05000000000001, 78.0, 70.5, 86.0, 64.1, 57.35, 50.05, 60.150000000000006, 39.900000000000006, 44.1, 55.2, 73.45, 41.6, 69.65, 74.7, 74.8, 79.55, 71.05, 85.05, 63.65, 54.05, 48.05, 60.4], 'stale_cache': None, 'trust_weight': 0.2}
+---- dota-oracle accuracy on cifar10c recurring stream: 62.85 | recovery@200: 61.66 | per round: [63.55, 62.66, 62.35] ----
+
+######## dataset: cifar100c ########
+protocol: recurring rounds=3 n=2000 severity=5 order=standard seed=0 window=200
+
+==== method: clip (tda_runner.main) ====
+Processing cifar100c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 19.48. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 19.70
+---- TDA's test accuracy: 19.69. ----
+
+---- TDA's test accuracy: 20.13. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 20.95
+---- TDA's test accuracy: 20.32. ----
+
+---- TDA's test accuracy: 21.12. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 24.10
+---- TDA's test accuracy: 21.60. ----
+
+---- TDA's test accuracy: 24.84. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 43.45
+---- TDA's test accuracy: 27.06. ----
+
+---- TDA's test accuracy: 26.40. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 21.10
+---- TDA's test accuracy: 25.87. ----
+
+---- TDA's test accuracy: 27.52. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 43.50
+---- TDA's test accuracy: 28.81. ----
+
+---- TDA's test accuracy: 30.24. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 47.25
+---- TDA's test accuracy: 31.43. ----
+
+---- TDA's test accuracy: 32.64. ----
+
+[segment 8/45] snow@5 round 0: accuracy 48.75
+---- TDA's test accuracy: 33.60. ----
+
+---- TDA's test accuracy: 34.49. ----
+
+[segment 9/45] frost@5 round 0: accuracy 49.70
+---- TDA's test accuracy: 35.39. ----
+
+---- TDA's test accuracy: 35.81. ----
+
+[segment 10/45] fog@5 round 0: accuracy 42.80
+---- TDA's test accuracy: 36.13. ----
+
+---- TDA's test accuracy: 37.09. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 56.40
+---- TDA's test accuracy: 37.98. ----
+
+---- TDA's test accuracy: 37.87. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 35.95
+---- TDA's test accuracy: 37.80. ----
+
+---- TDA's test accuracy: 37.46. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 29.40
+---- TDA's test accuracy: 37.16. ----
+
+---- TDA's test accuracy: 36.69. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 23.15
+---- TDA's test accuracy: 36.16. ----
+
+---- TDA's test accuracy: 35.95. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 31.95
+---- TDA's test accuracy: 35.88. ----
+
+---- TDA's test accuracy: 35.45. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 21.30
+---- TDA's test accuracy: 34.96. ----
+
+---- TDA's test accuracy: 34.57. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 22.80
+---- TDA's test accuracy: 34.25. ----
+
+---- TDA's test accuracy: 34.02. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 26.35
+---- TDA's test accuracy: 33.81. ----
+
+---- TDA's test accuracy: 34.13. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 43.55
+---- TDA's test accuracy: 34.32. ----
+
+---- TDA's test accuracy: 33.99. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 20.25
+---- TDA's test accuracy: 33.62. ----
+
+---- TDA's test accuracy: 33.95. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 44.75
+---- TDA's test accuracy: 34.15. ----
+
+---- TDA's test accuracy: 34.52. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 48.30
+---- TDA's test accuracy: 34.79. ----
+
+---- TDA's test accuracy: 35.13. ----
+
+[segment 23/45] snow@5 round 1: accuracy 48.55
+---- TDA's test accuracy: 35.39. ----
+
+---- TDA's test accuracy: 35.72. ----
+
+[segment 24/45] frost@5 round 1: accuracy 51.00
+---- TDA's test accuracy: 36.04. ----
+
+---- TDA's test accuracy: 36.15. ----
+
+[segment 25/45] fog@5 round 1: accuracy 41.00
+---- TDA's test accuracy: 36.24. ----
+
+---- TDA's test accuracy: 36.63. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 58.00
+---- TDA's test accuracy: 37.08. ----
+
+---- TDA's test accuracy: 37.08. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 36.40
+---- TDA's test accuracy: 37.05. ----
+
+---- TDA's test accuracy: 36.90. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 29.25
+---- TDA's test accuracy: 36.77. ----
+
+---- TDA's test accuracy: 36.56. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 24.40
+---- TDA's test accuracy: 36.35. ----
+
+---- TDA's test accuracy: 36.33. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 34.60
+---- TDA's test accuracy: 36.29. ----
+
+---- TDA's test accuracy: 36.01. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 19.75
+---- TDA's test accuracy: 35.75. ----
+
+---- TDA's test accuracy: 35.50. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 20.85
+---- TDA's test accuracy: 35.29. ----
+
+---- TDA's test accuracy: 35.14. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 25.50
+---- TDA's test accuracy: 34.99. ----
+
+---- TDA's test accuracy: 35.09. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 42.50
+---- TDA's test accuracy: 35.21. ----
+
+---- TDA's test accuracy: 35.00. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 21.00
+---- TDA's test accuracy: 34.81. ----
+
+---- TDA's test accuracy: 34.94. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 42.90
+---- TDA's test accuracy: 35.03. ----
+
+---- TDA's test accuracy: 35.21. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 48.55
+---- TDA's test accuracy: 35.40. ----
+
+---- TDA's test accuracy: 35.56. ----
+
+[segment 38/45] snow@5 round 2: accuracy 49.15
+---- TDA's test accuracy: 35.76. ----
+
+---- TDA's test accuracy: 35.97. ----
+
+[segment 39/45] frost@5 round 2: accuracy 49.80
+---- TDA's test accuracy: 36.12. ----
+
+---- TDA's test accuracy: 36.19. ----
+
+[segment 40/45] fog@5 round 2: accuracy 41.15
+---- TDA's test accuracy: 36.24. ----
+
+---- TDA's test accuracy: 36.48. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 57.10
+---- TDA's test accuracy: 36.75. ----
+
+---- TDA's test accuracy: 36.74. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 33.75
+---- TDA's test accuracy: 36.68. ----
+
+---- TDA's test accuracy: 36.58. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 29.70
+---- TDA's test accuracy: 36.52. ----
+
+---- TDA's test accuracy: 36.40. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 24.10
+---- TDA's test accuracy: 36.24. ----
+
+---- TDA's test accuracy: 36.19. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 32.45
+---- TDA's test accuracy: 36.15. ----
+
+stream: 45 segments, 15 distinct domains, 90000 images; order: gaussian_noise@5 -> shot_noise@5 -> impulse_noise@5 -> defocus_blur@5 -> glass_blur@5 -> motion_blur@5 -> zoom_blur@5 -> snow@5 -> frost@5 -> fog@5 -> brightness@5 -> contrast@5 -> elastic_transform@5 -> pixelate@5 -> jpeg_compression@5 ...
+cifar100c results (clip): {'accuracy': 36.15333333333333, 'recovery': 37.215909090909086}
+cifar100c diagnostics (clip): {'per_round': [35.876666666666665, 36.7, 35.88333333333333], 'per_segment': [19.7, 20.95, 24.099999999999998, 43.45, 21.099999999999998, 43.5, 47.25, 48.75, 49.7, 42.8, 56.39999999999999, 35.949999999999996, 29.4, 23.150000000000002, 31.95, 21.3, 22.8, 26.35, 43.55, 20.25, 44.75, 48.3, 48.55, 51.0, 41.0, 57.99999999999999, 36.4, 29.25, 24.4, 34.599999999999994, 19.75, 20.849999999999998, 25.5, 42.5, 21.0, 42.9, 48.55, 49.15, 49.8, 41.15, 57.099999999999994, 33.75, 29.7, 24.099999999999998, 32.45], 'stale_cache': None}
+---- clip accuracy on cifar100c recurring stream: 36.15 | recovery@200: 37.22 | per round: [35.88, 36.7, 35.88] ----
+
+==== method: tda (tda_runner.main) ====
+Processing cifar100c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 18.88. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 21.30
+---- TDA's test accuracy: 21.29. ----
+
+---- TDA's test accuracy: 22.13. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 24.65
+---- TDA's test accuracy: 22.97. ----
+
+---- TDA's test accuracy: 24.28. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 28.90
+---- TDA's test accuracy: 24.96. ----
+
+---- TDA's test accuracy: 28.02. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 45.10
+---- TDA's test accuracy: 30.00. ----
+
+---- TDA's test accuracy: 28.90. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 20.40
+---- TDA's test accuracy: 28.08. ----
+
+---- TDA's test accuracy: 29.62. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 44.25
+---- TDA's test accuracy: 30.77. ----
+
+---- TDA's test accuracy: 32.24. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 50.10
+---- TDA's test accuracy: 33.53. ----
+
+---- TDA's test accuracy: 34.57. ----
+
+[segment 8/45] snow@5 round 0: accuracy 49.45
+---- TDA's test accuracy: 35.52. ----
+
+---- TDA's test accuracy: 36.35. ----
+
+[segment 9/45] frost@5 round 0: accuracy 50.05
+---- TDA's test accuracy: 37.14. ----
+
+---- TDA's test accuracy: 37.43. ----
+
+[segment 10/45] fog@5 round 0: accuracy 42.90
+---- TDA's test accuracy: 37.71. ----
+
+---- TDA's test accuracy: 38.68. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 57.75
+---- TDA's test accuracy: 39.53. ----
+
+---- TDA's test accuracy: 39.33. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 35.70
+---- TDA's test accuracy: 39.21. ----
+
+---- TDA's test accuracy: 38.83. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 29.25
+---- TDA's test accuracy: 38.44. ----
+
+---- TDA's test accuracy: 37.91. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 23.80
+---- TDA's test accuracy: 37.40. ----
+
+---- TDA's test accuracy: 37.16. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 32.40
+---- TDA's test accuracy: 37.07. ----
+
+---- TDA's test accuracy: 36.64. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 22.45
+---- TDA's test accuracy: 36.15. ----
+
+---- TDA's test accuracy: 35.81. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 24.55
+---- TDA's test accuracy: 35.47. ----
+
+---- TDA's test accuracy: 35.27. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 28.65
+---- TDA's test accuracy: 35.09. ----
+
+---- TDA's test accuracy: 35.35. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 43.60
+---- TDA's test accuracy: 35.54. ----
+
+---- TDA's test accuracy: 35.16. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 19.65
+---- TDA's test accuracy: 34.75. ----
+
+---- TDA's test accuracy: 35.03. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 44.70
+---- TDA's test accuracy: 35.22. ----
+
+---- TDA's test accuracy: 35.57. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 49.05
+---- TDA's test accuracy: 35.85. ----
+
+---- TDA's test accuracy: 36.16. ----
+
+[segment 23/45] snow@5 round 1: accuracy 47.90
+---- TDA's test accuracy: 36.37. ----
+
+---- TDA's test accuracy: 36.69. ----
+
+[segment 24/45] frost@5 round 1: accuracy 51.40
+---- TDA's test accuracy: 37.00. ----
+
+---- TDA's test accuracy: 37.09. ----
+
+[segment 25/45] fog@5 round 1: accuracy 41.25
+---- TDA's test accuracy: 37.17. ----
+
+---- TDA's test accuracy: 37.58. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 59.25
+---- TDA's test accuracy: 38.02. ----
+
+---- TDA's test accuracy: 38.01. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 36.35
+---- TDA's test accuracy: 37.96. ----
+
+---- TDA's test accuracy: 37.78. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 28.10
+---- TDA's test accuracy: 37.60. ----
+
+---- TDA's test accuracy: 37.40. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 25.30
+---- TDA's test accuracy: 37.18. ----
+
+---- TDA's test accuracy: 37.12. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 34.90
+---- TDA's test accuracy: 37.10. ----
+
+---- TDA's test accuracy: 36.83. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 20.75
+---- TDA's test accuracy: 36.58. ----
+
+---- TDA's test accuracy: 36.33. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 22.55
+---- TDA's test accuracy: 36.14. ----
+
+---- TDA's test accuracy: 36.02. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 28.65
+---- TDA's test accuracy: 35.91. ----
+
+---- TDA's test accuracy: 36.01. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 43.65
+---- TDA's test accuracy: 36.14. ----
+
+---- TDA's test accuracy: 35.92. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 20.75
+---- TDA's test accuracy: 35.70. ----
+
+---- TDA's test accuracy: 35.80. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 42.05
+---- TDA's test accuracy: 35.88. ----
+
+---- TDA's test accuracy: 36.05. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 49.00
+---- TDA's test accuracy: 36.23. ----
+
+---- TDA's test accuracy: 36.38. ----
+
+[segment 38/45] snow@5 round 2: accuracy 48.60
+---- TDA's test accuracy: 36.56. ----
+
+---- TDA's test accuracy: 36.76. ----
+
+[segment 39/45] frost@5 round 2: accuracy 51.05
+---- TDA's test accuracy: 36.93. ----
+
+---- TDA's test accuracy: 37.00. ----
+
+[segment 40/45] fog@5 round 2: accuracy 41.60
+---- TDA's test accuracy: 37.04. ----
+
+---- TDA's test accuracy: 37.28. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 57.60
+---- TDA's test accuracy: 37.54. ----
+
+---- TDA's test accuracy: 37.52. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 33.80
+---- TDA's test accuracy: 37.46. ----
+
+---- TDA's test accuracy: 37.33. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 28.20
+---- TDA's test accuracy: 37.24. ----
+
+---- TDA's test accuracy: 37.11. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 24.20
+---- TDA's test accuracy: 36.95. ----
+
+---- TDA's test accuracy: 36.89. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 32.15
+---- TDA's test accuracy: 36.84. ----
+
+cifar100c results (tda): {'accuracy': 36.83777777777778, 'recovery': 37.80681818181817}
+cifar100c diagnostics (tda): {'per_round': [37.06666666666666, 37.14, 36.306666666666665], 'per_segment': [21.3, 24.65, 28.9, 45.1, 20.4, 44.25, 50.1, 49.45, 50.05, 42.9, 57.75, 35.699999999999996, 29.25, 23.799999999999997, 32.4, 22.45, 24.55, 28.65, 43.6, 19.650000000000002, 44.7, 49.05, 47.9, 51.4, 41.25, 59.25, 36.35, 28.1, 25.3, 34.9, 20.75, 22.55, 28.65, 43.65, 20.75, 42.05, 49.0, 48.6, 51.05, 41.6, 57.599999999999994, 33.800000000000004, 28.199999999999996, 24.2, 32.15], 'stale_cache': 0.888553611414762}
+---- tda accuracy on cifar100c recurring stream: 36.84 | recovery@200: 37.81 | per round: [37.07, 37.14, 36.31] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing cifar100c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 18.58. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 21.05
+---- TDA's test accuracy: 21.04. ----
+
+---- TDA's test accuracy: 22.13. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 24.00
+---- TDA's test accuracy: 22.52. ----
+
+---- TDA's test accuracy: 23.88. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 29.75
+---- TDA's test accuracy: 24.95. ----
+
+---- TDA's test accuracy: 27.84. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 44.35
+---- TDA's test accuracy: 29.80. ----
+
+---- TDA's test accuracy: 28.79. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 22.15
+---- TDA's test accuracy: 28.27. ----
+
+---- TDA's test accuracy: 29.79. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 44.45
+---- TDA's test accuracy: 30.96. ----
+
+---- TDA's test accuracy: 32.34. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 48.35
+---- TDA's test accuracy: 33.44. ----
+
+---- TDA's test accuracy: 34.52. ----
+
+[segment 8/45] snow@5 round 0: accuracy 48.75
+---- TDA's test accuracy: 35.35. ----
+
+---- TDA's test accuracy: 36.19. ----
+
+[segment 9/45] frost@5 round 0: accuracy 50.90
+---- TDA's test accuracy: 37.09. ----
+
+---- TDA's test accuracy: 37.47. ----
+
+[segment 10/45] fog@5 round 0: accuracy 44.05
+---- TDA's test accuracy: 37.78. ----
+
+---- TDA's test accuracy: 38.70. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 57.10
+---- TDA's test accuracy: 39.54. ----
+
+---- TDA's test accuracy: 39.39. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 36.60
+---- TDA's test accuracy: 39.29. ----
+
+---- TDA's test accuracy: 38.89. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 29.60
+---- TDA's test accuracy: 38.54. ----
+
+---- TDA's test accuracy: 38.07. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 24.90
+---- TDA's test accuracy: 37.57. ----
+
+---- TDA's test accuracy: 37.30. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 32.25
+---- TDA's test accuracy: 37.22. ----
+
+---- TDA's test accuracy: 36.82. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 23.75
+---- TDA's test accuracy: 36.37. ----
+
+---- TDA's test accuracy: 36.05. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 25.95
+---- TDA's test accuracy: 35.76. ----
+
+---- TDA's test accuracy: 35.60. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 31.85
+---- TDA's test accuracy: 35.54. ----
+
+---- TDA's test accuracy: 35.80. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 43.90
+---- TDA's test accuracy: 35.98. ----
+
+---- TDA's test accuracy: 35.62. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 21.00
+---- TDA's test accuracy: 35.24. ----
+
+---- TDA's test accuracy: 35.54. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 45.45
+---- TDA's test accuracy: 35.72. ----
+
+---- TDA's test accuracy: 36.06. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 49.00
+---- TDA's test accuracy: 36.33. ----
+
+---- TDA's test accuracy: 36.64. ----
+
+[segment 23/45] snow@5 round 1: accuracy 48.90
+---- TDA's test accuracy: 36.87. ----
+
+---- TDA's test accuracy: 37.19. ----
+
+[segment 24/45] frost@5 round 1: accuracy 52.15
+---- TDA's test accuracy: 37.51. ----
+
+---- TDA's test accuracy: 37.59. ----
+
+[segment 25/45] fog@5 round 1: accuracy 41.55
+---- TDA's test accuracy: 37.67. ----
+
+---- TDA's test accuracy: 38.04. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 58.75
+---- TDA's test accuracy: 38.48. ----
+
+---- TDA's test accuracy: 38.46. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 36.80
+---- TDA's test accuracy: 38.42. ----
+
+---- TDA's test accuracy: 38.25. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 29.25
+---- TDA's test accuracy: 38.09. ----
+
+---- TDA's test accuracy: 37.88. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 26.40
+---- TDA's test accuracy: 37.69. ----
+
+---- TDA's test accuracy: 37.65. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 35.40
+---- TDA's test accuracy: 37.61. ----
+
+---- TDA's test accuracy: 37.35. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 22.45
+---- TDA's test accuracy: 37.12. ----
+
+---- TDA's test accuracy: 36.89. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 23.95
+---- TDA's test accuracy: 36.71. ----
+
+---- TDA's test accuracy: 36.61. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 31.85
+---- TDA's test accuracy: 36.56. ----
+
+---- TDA's test accuracy: 36.65. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 43.35
+---- TDA's test accuracy: 36.76. ----
+
+---- TDA's test accuracy: 36.53. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 20.95
+---- TDA's test accuracy: 36.31. ----
+
+---- TDA's test accuracy: 36.42. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 43.60
+---- TDA's test accuracy: 36.51. ----
+
+---- TDA's test accuracy: 36.68. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 49.60
+---- TDA's test accuracy: 36.87. ----
+
+---- TDA's test accuracy: 37.02. ----
+
+[segment 38/45] snow@5 round 2: accuracy 49.75
+---- TDA's test accuracy: 37.21. ----
+
+---- TDA's test accuracy: 37.42. ----
+
+[segment 39/45] frost@5 round 2: accuracy 50.80
+---- TDA's test accuracy: 37.56. ----
+
+---- TDA's test accuracy: 37.61. ----
+
+[segment 40/45] fog@5 round 2: accuracy 41.25
+---- TDA's test accuracy: 37.65. ----
+
+---- TDA's test accuracy: 37.87. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 57.45
+---- TDA's test accuracy: 38.13. ----
+
+---- TDA's test accuracy: 38.10. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 34.15
+---- TDA's test accuracy: 38.04. ----
+
+---- TDA's test accuracy: 37.93. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 30.30
+---- TDA's test accuracy: 37.86. ----
+
+---- TDA's test accuracy: 37.73. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 26.20
+---- TDA's test accuracy: 37.59. ----
+
+---- TDA's test accuracy: 37.54. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 32.80
+---- TDA's test accuracy: 37.48. ----
+
+cifar100c results (fifo): {'accuracy': 37.48444444444444, 'recovery': 37.79545454545454}
+cifar100c diagnostics (fifo): {'per_round': [37.21666666666666, 38.00666666666667, 37.230000000000004], 'per_segment': [21.05, 24.0, 29.75, 44.35, 22.15, 44.45, 48.35, 48.75, 50.9, 44.05, 57.099999999999994, 36.6, 29.599999999999998, 24.9, 32.25, 23.75, 25.95, 31.85, 43.9, 21.0, 45.45, 49.0, 48.9, 52.15, 41.55, 58.75, 36.8, 29.25, 26.400000000000002, 35.4, 22.45, 23.95, 31.85, 43.35, 20.95, 43.6, 49.6, 49.75, 50.8, 41.25, 57.45, 34.150000000000006, 30.3, 26.200000000000003, 32.800000000000004], 'stale_cache': 0.26331501031226984}
+---- fifo accuracy on cifar100c recurring stream: 37.48 | recovery@200: 37.80 | per round: [37.22, 38.01, 37.23] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing cifar100c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 18.18. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 21.55
+---- TDA's test accuracy: 21.54. ----
+
+---- TDA's test accuracy: 22.29. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 24.00
+---- TDA's test accuracy: 22.77. ----
+
+---- TDA's test accuracy: 24.32. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 30.35
+---- TDA's test accuracy: 25.31. ----
+
+---- TDA's test accuracy: 28.25. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 45.45
+---- TDA's test accuracy: 30.35. ----
+
+---- TDA's test accuracy: 29.19. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 21.65
+---- TDA's test accuracy: 28.61. ----
+
+---- TDA's test accuracy: 30.10. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 44.40
+---- TDA's test accuracy: 31.24. ----
+
+---- TDA's test accuracy: 32.66. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 49.65
+---- TDA's test accuracy: 33.86. ----
+
+---- TDA's test accuracy: 34.96. ----
+
+[segment 8/45] snow@5 round 0: accuracy 49.65
+---- TDA's test accuracy: 35.84. ----
+
+---- TDA's test accuracy: 36.74. ----
+
+[segment 9/45] frost@5 round 0: accuracy 52.00
+---- TDA's test accuracy: 37.64. ----
+
+---- TDA's test accuracy: 38.01. ----
+
+[segment 10/45] fog@5 round 0: accuracy 44.60
+---- TDA's test accuracy: 38.33. ----
+
+---- TDA's test accuracy: 39.26. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 57.90
+---- TDA's test accuracy: 40.11. ----
+
+---- TDA's test accuracy: 39.95. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 36.85
+---- TDA's test accuracy: 39.84. ----
+
+---- TDA's test accuracy: 39.43. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 29.95
+---- TDA's test accuracy: 39.08. ----
+
+---- TDA's test accuracy: 38.58. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 25.25
+---- TDA's test accuracy: 38.09. ----
+
+---- TDA's test accuracy: 37.82. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 32.80
+---- TDA's test accuracy: 37.74. ----
+
+---- TDA's test accuracy: 37.32. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 23.85
+---- TDA's test accuracy: 36.87. ----
+
+---- TDA's test accuracy: 36.57. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 26.80
+---- TDA's test accuracy: 36.28. ----
+
+---- TDA's test accuracy: 36.09. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 31.55
+---- TDA's test accuracy: 36.01. ----
+
+---- TDA's test accuracy: 36.26. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 44.50
+---- TDA's test accuracy: 36.46. ----
+
+---- TDA's test accuracy: 36.05. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 20.40
+---- TDA's test accuracy: 35.66. ----
+
+---- TDA's test accuracy: 35.98. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 46.50
+---- TDA's test accuracy: 36.17. ----
+
+---- TDA's test accuracy: 36.54. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 50.40
+---- TDA's test accuracy: 36.82. ----
+
+---- TDA's test accuracy: 37.12. ----
+
+[segment 23/45] snow@5 round 1: accuracy 49.15
+---- TDA's test accuracy: 37.36. ----
+
+---- TDA's test accuracy: 37.66. ----
+
+[segment 24/45] frost@5 round 1: accuracy 51.75
+---- TDA's test accuracy: 37.96. ----
+
+---- TDA's test accuracy: 38.04. ----
+
+[segment 25/45] fog@5 round 1: accuracy 42.15
+---- TDA's test accuracy: 38.13. ----
+
+---- TDA's test accuracy: 38.50. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 60.25
+---- TDA's test accuracy: 38.97. ----
+
+---- TDA's test accuracy: 38.94. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 36.50
+---- TDA's test accuracy: 38.88. ----
+
+---- TDA's test accuracy: 38.70. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 29.75
+---- TDA's test accuracy: 38.56. ----
+
+---- TDA's test accuracy: 38.34. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 27.20
+---- TDA's test accuracy: 38.16. ----
+
+---- TDA's test accuracy: 38.12. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 35.70
+---- TDA's test accuracy: 38.08. ----
+
+---- TDA's test accuracy: 37.79. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 22.00
+---- TDA's test accuracy: 37.56. ----
+
+---- TDA's test accuracy: 37.33. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 24.70
+---- TDA's test accuracy: 37.16. ----
+
+---- TDA's test accuracy: 37.07. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 32.55
+---- TDA's test accuracy: 37.02. ----
+
+---- TDA's test accuracy: 37.11. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 44.35
+---- TDA's test accuracy: 37.24. ----
+
+---- TDA's test accuracy: 37.00. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 21.35
+---- TDA's test accuracy: 36.79. ----
+
+---- TDA's test accuracy: 36.88. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 43.40
+---- TDA's test accuracy: 36.97. ----
+
+---- TDA's test accuracy: 37.14. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 50.20
+---- TDA's test accuracy: 37.33. ----
+
+---- TDA's test accuracy: 37.46. ----
+
+[segment 38/45] snow@5 round 2: accuracy 49.15
+---- TDA's test accuracy: 37.64. ----
+
+---- TDA's test accuracy: 37.84. ----
+
+[segment 39/45] frost@5 round 2: accuracy 51.35
+---- TDA's test accuracy: 37.99. ----
+
+---- TDA's test accuracy: 38.04. ----
+
+[segment 40/45] fog@5 round 2: accuracy 41.45
+---- TDA's test accuracy: 38.08. ----
+
+---- TDA's test accuracy: 38.30. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 57.35
+---- TDA's test accuracy: 38.54. ----
+
+---- TDA's test accuracy: 38.52. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 35.10
+---- TDA's test accuracy: 38.46. ----
+
+---- TDA's test accuracy: 38.36. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 30.55
+---- TDA's test accuracy: 38.28. ----
+
+---- TDA's test accuracy: 38.15. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 25.90
+---- TDA's test accuracy: 38.00. ----
+
+---- TDA's test accuracy: 37.94. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 33.10
+---- TDA's test accuracy: 37.89. ----
+
+cifar100c results (decay): {'accuracy': 37.888888888888886, 'recovery': 37.784090909090914}
+cifar100c diagnostics (decay): {'per_round': [37.73666666666667, 38.43, 37.5], 'per_segment': [21.55, 24.0, 30.349999999999998, 45.45, 21.65, 44.4, 49.65, 49.65, 52.0, 44.6, 57.9, 36.85, 29.95, 25.25, 32.800000000000004, 23.849999999999998, 26.8, 31.55, 44.5, 20.4, 46.5, 50.4, 49.15, 51.74999999999999, 42.15, 60.25, 36.5, 29.75, 27.200000000000003, 35.699999999999996, 22.0, 24.7, 32.550000000000004, 44.35, 21.349999999999998, 43.4, 50.2, 49.15, 51.349999999999994, 41.449999999999996, 57.35, 35.099999999999994, 30.55, 25.900000000000002, 33.1], 'stale_cache': 0.29201338670489996}
+---- decay accuracy on cifar100c recurring stream: 37.89 | recovery@200: 37.78 | per round: [37.74, 38.43, 37.5] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing cifar100c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 18.68. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 21.35
+---- TDA's test accuracy: 21.34. ----
+
+---- TDA's test accuracy: 22.53. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 24.80
+---- TDA's test accuracy: 23.07. ----
+
+---- TDA's test accuracy: 24.58. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 30.60
+---- TDA's test accuracy: 25.60. ----
+
+---- TDA's test accuracy: 28.42. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 45.15
+---- TDA's test accuracy: 30.48. ----
+
+---- TDA's test accuracy: 29.22. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 20.10
+---- TDA's test accuracy: 28.41. ----
+
+---- TDA's test accuracy: 29.91. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 45.35
+---- TDA's test accuracy: 31.23. ----
+
+---- TDA's test accuracy: 32.64. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 50.55
+---- TDA's test accuracy: 33.98. ----
+
+---- TDA's test accuracy: 34.93. ----
+
+[segment 8/45] snow@5 round 0: accuracy 48.50
+---- TDA's test accuracy: 35.80. ----
+
+---- TDA's test accuracy: 36.66. ----
+
+[segment 9/45] frost@5 round 0: accuracy 51.25
+---- TDA's test accuracy: 37.51. ----
+
+---- TDA's test accuracy: 37.85. ----
+
+[segment 10/45] fog@5 round 0: accuracy 43.95
+---- TDA's test accuracy: 38.16. ----
+
+---- TDA's test accuracy: 39.12. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 57.95
+---- TDA's test accuracy: 39.96. ----
+
+---- TDA's test accuracy: 39.69. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 34.75
+---- TDA's test accuracy: 39.52. ----
+
+---- TDA's test accuracy: 39.10. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 29.20
+---- TDA's test accuracy: 38.73. ----
+
+---- TDA's test accuracy: 38.21. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 24.55
+---- TDA's test accuracy: 37.72. ----
+
+---- TDA's test accuracy: 37.44. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 32.20
+---- TDA's test accuracy: 37.35. ----
+
+---- TDA's test accuracy: 36.83. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 21.70
+---- TDA's test accuracy: 36.37. ----
+
+---- TDA's test accuracy: 36.05. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 26.00
+---- TDA's test accuracy: 35.76. ----
+
+---- TDA's test accuracy: 35.58. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 30.65
+---- TDA's test accuracy: 35.48. ----
+
+---- TDA's test accuracy: 35.69. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 43.45
+---- TDA's test accuracy: 35.90. ----
+
+---- TDA's test accuracy: 35.44. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 18.10
+---- TDA's test accuracy: 35.01. ----
+
+---- TDA's test accuracy: 35.32. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 45.90
+---- TDA's test accuracy: 35.53. ----
+
+---- TDA's test accuracy: 35.92. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 50.75
+---- TDA's test accuracy: 36.22. ----
+
+---- TDA's test accuracy: 36.54. ----
+
+[segment 23/45] snow@5 round 1: accuracy 49.00
+---- TDA's test accuracy: 36.78. ----
+
+---- TDA's test accuracy: 37.09. ----
+
+[segment 24/45] frost@5 round 1: accuracy 52.00
+---- TDA's test accuracy: 37.41. ----
+
+---- TDA's test accuracy: 37.50. ----
+
+[segment 25/45] fog@5 round 1: accuracy 42.25
+---- TDA's test accuracy: 37.60. ----
+
+---- TDA's test accuracy: 37.99. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 60.10
+---- TDA's test accuracy: 38.47. ----
+
+---- TDA's test accuracy: 38.42. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 35.25
+---- TDA's test accuracy: 38.35. ----
+
+---- TDA's test accuracy: 38.17. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 28.85
+---- TDA's test accuracy: 38.01. ----
+
+---- TDA's test accuracy: 37.80. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 25.95
+---- TDA's test accuracy: 37.59. ----
+
+---- TDA's test accuracy: 37.53. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 34.25
+---- TDA's test accuracy: 37.48. ----
+
+---- TDA's test accuracy: 37.17. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 20.30
+---- TDA's test accuracy: 36.93. ----
+
+---- TDA's test accuracy: 36.69. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 23.80
+---- TDA's test accuracy: 36.52. ----
+
+---- TDA's test accuracy: 36.42. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 30.85
+---- TDA's test accuracy: 36.35. ----
+
+---- TDA's test accuracy: 36.45. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 43.90
+---- TDA's test accuracy: 36.57. ----
+
+---- TDA's test accuracy: 36.34. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 20.25
+---- TDA's test accuracy: 36.10. ----
+
+---- TDA's test accuracy: 36.22. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 43.25
+---- TDA's test accuracy: 36.30. ----
+
+---- TDA's test accuracy: 36.49. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 49.95
+---- TDA's test accuracy: 36.67. ----
+
+---- TDA's test accuracy: 36.82. ----
+
+[segment 38/45] snow@5 round 2: accuracy 49.60
+---- TDA's test accuracy: 37.01. ----
+
+---- TDA's test accuracy: 37.22. ----
+
+[segment 39/45] frost@5 round 2: accuracy 51.30
+---- TDA's test accuracy: 37.38. ----
+
+---- TDA's test accuracy: 37.44. ----
+
+[segment 40/45] fog@5 round 2: accuracy 41.55
+---- TDA's test accuracy: 37.48. ----
+
+---- TDA's test accuracy: 37.70. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 57.10
+---- TDA's test accuracy: 37.96. ----
+
+---- TDA's test accuracy: 37.93. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 33.80
+---- TDA's test accuracy: 37.86. ----
+
+---- TDA's test accuracy: 37.74. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 29.10
+---- TDA's test accuracy: 37.66. ----
+
+---- TDA's test accuracy: 37.52. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 25.30
+---- TDA's test accuracy: 37.38. ----
+
+---- TDA's test accuracy: 37.32. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 32.65
+---- TDA's test accuracy: 37.27. ----
+
+cifar100c results (adaptive): {'accuracy': 37.269999999999996, 'recovery': 37.49999999999999}
+cifar100c diagnostics (adaptive): {'per_round': [37.35, 37.61333333333333, 36.846666666666664], 'per_segment': [21.349999999999998, 24.8, 30.599999999999998, 45.15, 20.1, 45.35, 50.55, 48.5, 51.24999999999999, 43.95, 57.95, 34.75, 29.2, 24.55, 32.2, 21.7, 26.0, 30.65, 43.45, 18.099999999999998, 45.9, 50.74999999999999, 49.0, 52.0, 42.25, 60.099999999999994, 35.25, 28.849999999999998, 25.95, 34.25, 20.3, 23.799999999999997, 30.85, 43.9, 20.25, 43.25, 49.95, 49.6, 51.300000000000004, 41.55, 57.099999999999994, 33.800000000000004, 29.099999999999998, 25.3, 32.65], 'stale_cache': 0.5056224160214798}
+---- adaptive accuracy on cifar100c recurring stream: 37.27 | recovery@200: 37.50 | per round: [37.35, 37.61, 36.85] ----
+
+==== method: oracle (drift_tda_methods.main) ====
+Processing cifar100c dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'oracle'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 18.88. ----
+
+[segment 1/45] gaussian_noise@5 round 0: accuracy 21.30
+---- TDA's test accuracy: 21.29. ----
+
+---- TDA's test accuracy: 21.06. ----
+
+[segment 2/45] shot_noise@5 round 0: accuracy 22.35
+---- TDA's test accuracy: 21.82. ----
+
+---- TDA's test accuracy: 22.70. ----
+
+[segment 3/45] impulse_noise@5 round 0: accuracy 27.80
+---- TDA's test accuracy: 23.83. ----
+
+---- TDA's test accuracy: 26.94. ----
+
+[segment 4/45] defocus_blur@5 round 0: accuracy 45.30
+---- TDA's test accuracy: 29.20. ----
+
+---- TDA's test accuracy: 28.05. ----
+
+[segment 5/45] glass_blur@5 round 0: accuracy 20.75
+---- TDA's test accuracy: 27.51. ----
+
+---- TDA's test accuracy: 29.07. ----
+
+[segment 6/45] motion_blur@5 round 0: accuracy 44.85
+---- TDA's test accuracy: 30.40. ----
+
+---- TDA's test accuracy: 31.69. ----
+
+[segment 7/45] zoom_blur@5 round 0: accuracy 48.85
+---- TDA's test accuracy: 33.03. ----
+
+---- TDA's test accuracy: 34.11. ----
+
+[segment 8/45] snow@5 round 0: accuracy 49.70
+---- TDA's test accuracy: 35.11. ----
+
+---- TDA's test accuracy: 35.92. ----
+
+[segment 9/45] frost@5 round 0: accuracy 50.10
+---- TDA's test accuracy: 36.78. ----
+
+---- TDA's test accuracy: 37.11. ----
+
+[segment 10/45] fog@5 round 0: accuracy 43.50
+---- TDA's test accuracy: 37.45. ----
+
+---- TDA's test accuracy: 38.34. ----
+
+[segment 11/45] brightness@5 round 0: accuracy 57.05
+---- TDA's test accuracy: 39.23. ----
+
+---- TDA's test accuracy: 39.04. ----
+
+[segment 12/45] contrast@5 round 0: accuracy 35.60
+---- TDA's test accuracy: 38.93. ----
+
+---- TDA's test accuracy: 38.57. ----
+
+[segment 13/45] elastic_transform@5 round 0: accuracy 30.15
+---- TDA's test accuracy: 38.25. ----
+
+---- TDA's test accuracy: 37.71. ----
+
+[segment 14/45] pixelate@5 round 0: accuracy 24.45
+---- TDA's test accuracy: 37.27. ----
+
+---- TDA's test accuracy: 36.98. ----
+
+[segment 15/45] jpeg_compression@5 round 0: accuracy 32.50
+---- TDA's test accuracy: 36.95. ----
+
+---- TDA's test accuracy: 36.49. ----
+
+[segment 16/45] gaussian_noise@5 round 1: accuracy 22.85
+---- TDA's test accuracy: 36.07. ----
+
+---- TDA's test accuracy: 35.67. ----
+
+[segment 17/45] shot_noise@5 round 1: accuracy 24.80
+---- TDA's test accuracy: 35.40. ----
+
+---- TDA's test accuracy: 35.18. ----
+
+[segment 18/45] impulse_noise@5 round 1: accuracy 30.40
+---- TDA's test accuracy: 35.13. ----
+
+---- TDA's test accuracy: 35.39. ----
+
+[segment 19/45] defocus_blur@5 round 1: accuracy 44.45
+---- TDA's test accuracy: 35.62. ----
+
+---- TDA's test accuracy: 35.28. ----
+
+[segment 20/45] glass_blur@5 round 1: accuracy 21.65
+---- TDA's test accuracy: 34.92. ----
+
+---- TDA's test accuracy: 35.20. ----
+
+[segment 21/45] motion_blur@5 round 1: accuracy 45.75
+---- TDA's test accuracy: 35.43. ----
+
+---- TDA's test accuracy: 35.79. ----
+
+[segment 22/45] zoom_blur@5 round 1: accuracy 49.40
+---- TDA's test accuracy: 36.07. ----
+
+---- TDA's test accuracy: 36.36. ----
+
+[segment 23/45] snow@5 round 1: accuracy 48.65
+---- TDA's test accuracy: 36.62. ----
+
+---- TDA's test accuracy: 36.92. ----
+
+[segment 24/45] frost@5 round 1: accuracy 51.85
+---- TDA's test accuracy: 37.25. ----
+
+---- TDA's test accuracy: 37.31. ----
+
+[segment 25/45] fog@5 round 1: accuracy 40.95
+---- TDA's test accuracy: 37.40. ----
+
+---- TDA's test accuracy: 37.77. ----
+
+[segment 26/45] brightness@5 round 1: accuracy 59.85
+---- TDA's test accuracy: 38.26. ----
+
+---- TDA's test accuracy: 38.24. ----
+
+[segment 27/45] contrast@5 round 1: accuracy 36.45
+---- TDA's test accuracy: 38.20. ----
+
+---- TDA's test accuracy: 38.01. ----
+
+[segment 28/45] elastic_transform@5 round 1: accuracy 28.85
+---- TDA's test accuracy: 37.86. ----
+
+---- TDA's test accuracy: 37.64. ----
+
+[segment 29/45] pixelate@5 round 1: accuracy 26.25
+---- TDA's test accuracy: 37.46. ----
+
+---- TDA's test accuracy: 37.41. ----
+
+[segment 30/45] jpeg_compression@5 round 1: accuracy 35.25
+---- TDA's test accuracy: 37.39. ----
+
+---- TDA's test accuracy: 37.10. ----
+
+[segment 31/45] gaussian_noise@5 round 2: accuracy 21.25
+---- TDA's test accuracy: 36.87. ----
+
+---- TDA's test accuracy: 36.60. ----
+
+[segment 32/45] shot_noise@5 round 2: accuracy 22.35
+---- TDA's test accuracy: 36.41. ----
+
+---- TDA's test accuracy: 36.27. ----
+
+[segment 33/45] impulse_noise@5 round 2: accuracy 29.80
+---- TDA's test accuracy: 36.21. ----
+
+---- TDA's test accuracy: 36.28. ----
+
+[segment 34/45] defocus_blur@5 round 2: accuracy 43.20
+---- TDA's test accuracy: 36.42. ----
+
+---- TDA's test accuracy: 36.18. ----
+
+[segment 35/45] glass_blur@5 round 2: accuracy 21.30
+---- TDA's test accuracy: 35.99. ----
+
+---- TDA's test accuracy: 36.07. ----
+
+[segment 36/45] motion_blur@5 round 2: accuracy 42.25
+---- TDA's test accuracy: 36.16. ----
+
+---- TDA's test accuracy: 36.33. ----
+
+[segment 37/45] zoom_blur@5 round 2: accuracy 49.50
+---- TDA's test accuracy: 36.52. ----
+
+---- TDA's test accuracy: 36.66. ----
+
+[segment 38/45] snow@5 round 2: accuracy 49.20
+---- TDA's test accuracy: 36.86. ----
+
+---- TDA's test accuracy: 37.06. ----
+
+[segment 39/45] frost@5 round 2: accuracy 51.15
+---- TDA's test accuracy: 37.22. ----
+
+---- TDA's test accuracy: 37.28. ----
+
+[segment 40/45] fog@5 round 2: accuracy 41.85
+---- TDA's test accuracy: 37.34. ----
+
+---- TDA's test accuracy: 37.56. ----
+
+[segment 41/45] brightness@5 round 2: accuracy 57.35
+---- TDA's test accuracy: 37.83. ----
+
+---- TDA's test accuracy: 37.79. ----
+
+[segment 42/45] contrast@5 round 2: accuracy 34.45
+---- TDA's test accuracy: 37.74. ----
+
+---- TDA's test accuracy: 37.63. ----
+
+[segment 43/45] elastic_transform@5 round 2: accuracy 29.55
+---- TDA's test accuracy: 37.55. ----
+
+---- TDA's test accuracy: 37.40. ----
+
+[segment 44/45] pixelate@5 round 2: accuracy 25.05
+---- TDA's test accuracy: 37.27. ----
+
+---- TDA's test accuracy: 37.21. ----
+
+[segment 45/45] jpeg_compression@5 round 2: accuracy 33.35
+---- TDA's test accuracy: 37.18. ----
+
+cifar100c results (oracle): {'accuracy': 37.18333333333334, 'recovery': 34.93181818181819}
+cifar100c diagnostics (oracle): {'per_round': [36.95, 37.82666666666666, 36.77333333333333], 'per_segment': [21.3, 22.35, 27.800000000000004, 45.300000000000004, 20.75, 44.85, 48.85, 49.7, 50.1, 43.5, 57.05, 35.6, 30.15, 24.45, 32.5, 22.85, 24.8, 30.4, 44.45, 21.65, 45.75, 49.4, 48.65, 51.849999999999994, 40.949999999999996, 59.85, 36.449999999999996, 28.849999999999998, 26.25, 35.25, 21.25, 22.35, 29.799999999999997, 43.2, 21.3, 42.25, 49.5, 49.2, 51.15, 41.85, 57.35, 34.449999999999996, 29.549999999999997, 25.05, 33.35], 'stale_cache': 0.0}
+---- oracle accuracy on cifar100c recurring stream: 37.18 | recovery@200: 34.93 | per round: [36.95, 37.83, 36.77] ----
+
+==== method: dota (dota.main) ====
+2026-11-13 15:37:57,705 Processing cifar100c dataset.
+2026-11-13 15:37:57,718 
+Running dataset configurations:
+2026-11-13 15:37:57,721 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.2, 'rho': 0.005}
+2026-11-13 15:38:09,660 Last 1000 samples' accuracies - Fusion: 19.90% | Overall accuracies - Fusion: 19.90% 
+[segment 1/45] gaussian_noise@5 round 0: accuracy 20.60
+2026-11-13 15:38:20,406 Last 1000 samples' accuracies - Fusion: 21.30% | Overall accuracies - Fusion: 20.60% 
+2026-11-13 15:38:31,100 Last 1000 samples' accuracies - Fusion: 22.90% | Overall accuracies - Fusion: 21.37% 
+[segment 2/45] shot_noise@5 round 0: accuracy 23.30
+2026-11-13 15:38:41,811 Last 1000 samples' accuracies - Fusion: 23.70% | Overall accuracies - Fusion: 21.95% 
+2026-11-13 15:38:52,545 Last 1000 samples' accuracies - Fusion: 29.40% | Overall accuracies - Fusion: 23.44% 
+[segment 3/45] impulse_noise@5 round 0: accuracy 29.00
+2026-11-13 15:39:03,308 Last 1000 samples' accuracies - Fusion: 28.60% | Overall accuracies - Fusion: 24.30% 
+2026-11-13 15:39:14,033 Last 1000 samples' accuracies - Fusion: 45.50% | Overall accuracies - Fusion: 27.33% 
+[segment 4/45] defocus_blur@5 round 0: accuracy 45.15
+2026-11-13 15:39:24,746 Last 1000 samples' accuracies - Fusion: 44.80% | Overall accuracies - Fusion: 29.51% 
+2026-11-13 15:39:35,479 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 28.76% 
+[segment 5/45] glass_blur@5 round 0: accuracy 23.20
+2026-11-13 15:39:46,219 Last 1000 samples' accuracies - Fusion: 23.70% | Overall accuracies - Fusion: 28.25% 
+2026-11-13 15:39:56,947 Last 1000 samples' accuracies - Fusion: 45.90% | Overall accuracies - Fusion: 29.85% 
+[segment 6/45] motion_blur@5 round 0: accuracy 45.55
+2026-11-13 15:40:07,671 Last 1000 samples' accuracies - Fusion: 45.20% | Overall accuracies - Fusion: 31.13% 
+2026-11-13 15:40:18,399 Last 1000 samples' accuracies - Fusion: 50.80% | Overall accuracies - Fusion: 32.65% 
+[segment 7/45] zoom_blur@5 round 0: accuracy 50.70
+2026-11-13 15:40:29,136 Last 1000 samples' accuracies - Fusion: 50.60% | Overall accuracies - Fusion: 33.93% 
+2026-11-13 15:40:39,842 Last 1000 samples' accuracies - Fusion: 51.00% | Overall accuracies - Fusion: 35.07% 
+[segment 8/45] snow@5 round 0: accuracy 50.90
+2026-11-13 15:40:50,560 Last 1000 samples' accuracies - Fusion: 50.80% | Overall accuracies - Fusion: 36.05% 
+2026-11-13 15:41:01,308 Last 1000 samples' accuracies - Fusion: 51.80% | Overall accuracies - Fusion: 36.98% 
+[segment 9/45] frost@5 round 0: accuracy 52.90
+2026-11-13 15:41:12,068 Last 1000 samples' accuracies - Fusion: 54.00% | Overall accuracies - Fusion: 37.92% 
+2026-11-13 15:41:22,777 Last 1000 samples' accuracies - Fusion: 44.90% | Overall accuracies - Fusion: 38.29% 
+[segment 10/45] fog@5 round 0: accuracy 45.00
+2026-11-13 15:41:33,486 Last 1000 samples' accuracies - Fusion: 45.10% | Overall accuracies - Fusion: 38.63% 
+2026-11-13 15:41:44,226 Last 1000 samples' accuracies - Fusion: 60.20% | Overall accuracies - Fusion: 39.66% 
+[segment 11/45] brightness@5 round 0: accuracy 59.40
+2026-11-13 15:41:54,989 Last 1000 samples' accuracies - Fusion: 58.60% | Overall accuracies - Fusion: 40.52% 
+2026-11-13 15:42:05,725 Last 1000 samples' accuracies - Fusion: 38.10% | Overall accuracies - Fusion: 40.41% 
+[segment 12/45] contrast@5 round 0: accuracy 39.05
+2026-11-13 15:42:16,419 Last 1000 samples' accuracies - Fusion: 40.00% | Overall accuracies - Fusion: 40.40% 
+2026-11-13 15:42:27,149 Last 1000 samples' accuracies - Fusion: 32.50% | Overall accuracies - Fusion: 40.08% 
+[segment 13/45] elastic_transform@5 round 0: accuracy 32.55
+2026-11-13 15:42:37,909 Last 1000 samples' accuracies - Fusion: 32.60% | Overall accuracies - Fusion: 39.79% 
+2026-11-13 15:42:48,642 Last 1000 samples' accuracies - Fusion: 25.40% | Overall accuracies - Fusion: 39.26% 
+[segment 14/45] pixelate@5 round 0: accuracy 24.50
+2026-11-13 15:42:59,366 Last 1000 samples' accuracies - Fusion: 23.60% | Overall accuracies - Fusion: 38.70% 
+2026-11-13 15:43:10,107 Last 1000 samples' accuracies - Fusion: 32.10% | Overall accuracies - Fusion: 38.47% 
+[segment 15/45] jpeg_compression@5 round 0: accuracy 34.65
+2026-11-13 15:43:20,844 Last 1000 samples' accuracies - Fusion: 37.20% | Overall accuracies - Fusion: 38.43% 
+2026-11-13 15:43:31,561 Last 1000 samples' accuracies - Fusion: 25.30% | Overall accuracies - Fusion: 38.01% 
+[segment 16/45] gaussian_noise@5 round 1: accuracy 23.65
+2026-11-13 15:43:42,295 Last 1000 samples' accuracies - Fusion: 22.00% | Overall accuracies - Fusion: 37.51% 
+2026-11-13 15:43:53,046 Last 1000 samples' accuracies - Fusion: 24.70% | Overall accuracies - Fusion: 37.12% 
+[segment 17/45] shot_noise@5 round 1: accuracy 25.85
+2026-11-13 15:44:03,780 Last 1000 samples' accuracies - Fusion: 27.00% | Overall accuracies - Fusion: 36.82% 
+2026-11-13 15:44:14,514 Last 1000 samples' accuracies - Fusion: 29.90% | Overall accuracies - Fusion: 36.62% 
+[segment 18/45] impulse_noise@5 round 1: accuracy 30.10
+2026-11-13 15:44:25,224 Last 1000 samples' accuracies - Fusion: 30.30% | Overall accuracies - Fusion: 36.45% 
+2026-11-13 15:44:35,976 Last 1000 samples' accuracies - Fusion: 47.00% | Overall accuracies - Fusion: 36.73% 
+[segment 19/45] defocus_blur@5 round 1: accuracy 46.50
+2026-11-13 15:44:46,714 Last 1000 samples' accuracies - Fusion: 46.00% | Overall accuracies - Fusion: 36.98% 
+2026-11-13 15:44:57,449 Last 1000 samples' accuracies - Fusion: 22.00% | Overall accuracies - Fusion: 36.59% 
+[segment 20/45] glass_blur@5 round 1: accuracy 22.10
+2026-11-13 15:45:08,156 Last 1000 samples' accuracies - Fusion: 22.20% | Overall accuracies - Fusion: 36.23% 
+2026-11-13 15:45:18,885 Last 1000 samples' accuracies - Fusion: 48.00% | Overall accuracies - Fusion: 36.52% 
+[segment 21/45] motion_blur@5 round 1: accuracy 46.50
+2026-11-13 15:45:29,611 Last 1000 samples' accuracies - Fusion: 45.00% | Overall accuracies - Fusion: 36.72% 
+2026-11-13 15:45:40,333 Last 1000 samples' accuracies - Fusion: 50.60% | Overall accuracies - Fusion: 37.04% 
+[segment 22/45] zoom_blur@5 round 1: accuracy 49.95
+2026-11-13 15:45:51,080 Last 1000 samples' accuracies - Fusion: 49.30% | Overall accuracies - Fusion: 37.32% 
+2026-11-13 15:46:01,812 Last 1000 samples' accuracies - Fusion: 52.40% | Overall accuracies - Fusion: 37.66% 
+[segment 23/45] snow@5 round 1: accuracy 51.10
+2026-11-13 15:46:12,534 Last 1000 samples' accuracies - Fusion: 49.80% | Overall accuracies - Fusion: 37.92% 
+2026-11-13 15:46:23,248 Last 1000 samples' accuracies - Fusion: 52.10% | Overall accuracies - Fusion: 38.22% 
+[segment 24/45] frost@5 round 1: accuracy 52.95
+2026-11-13 15:46:33,930 Last 1000 samples' accuracies - Fusion: 53.80% | Overall accuracies - Fusion: 38.55% 
+2026-11-13 15:46:44,648 Last 1000 samples' accuracies - Fusion: 44.20% | Overall accuracies - Fusion: 38.66% 
+[segment 25/45] fog@5 round 1: accuracy 43.70
+2026-11-13 15:46:55,384 Last 1000 samples' accuracies - Fusion: 43.20% | Overall accuracies - Fusion: 38.75% 
+2026-11-13 15:47:06,092 Last 1000 samples' accuracies - Fusion: 57.30% | Overall accuracies - Fusion: 39.12% 
+[segment 26/45] brightness@5 round 1: accuracy 59.80
+2026-11-13 15:47:16,817 Last 1000 samples' accuracies - Fusion: 62.30% | Overall accuracies - Fusion: 39.56% 
+2026-11-13 15:47:27,517 Last 1000 samples' accuracies - Fusion: 39.60% | Overall accuracies - Fusion: 39.56% 
+[segment 27/45] contrast@5 round 1: accuracy 39.10
+2026-11-13 15:47:38,186 Last 1000 samples' accuracies - Fusion: 38.60% | Overall accuracies - Fusion: 39.55% 
+2026-11-13 15:47:48,806 Last 1000 samples' accuracies - Fusion: 30.90% | Overall accuracies - Fusion: 39.39% 
+[segment 28/45] elastic_transform@5 round 1: accuracy 31.15
+2026-11-13 15:47:59,470 Last 1000 samples' accuracies - Fusion: 31.40% | Overall accuracies - Fusion: 39.25% 
+2026-11-13 15:48:10,169 Last 1000 samples' accuracies - Fusion: 27.20% | Overall accuracies - Fusion: 39.04% 
+[segment 29/45] pixelate@5 round 1: accuracy 26.50
+2026-11-13 15:48:20,899 Last 1000 samples' accuracies - Fusion: 25.80% | Overall accuracies - Fusion: 38.81% 
+2026-11-13 15:48:31,594 Last 1000 samples' accuracies - Fusion: 35.40% | Overall accuracies - Fusion: 38.75% 
+[segment 30/45] jpeg_compression@5 round 1: accuracy 36.45
+2026-11-13 15:48:42,292 Last 1000 samples' accuracies - Fusion: 37.50% | Overall accuracies - Fusion: 38.73% 
+2026-11-13 15:48:53,021 Last 1000 samples' accuracies - Fusion: 21.10% | Overall accuracies - Fusion: 38.44% 
+[segment 31/45] gaussian_noise@5 round 2: accuracy 21.95
+2026-11-13 15:49:03,739 Last 1000 samples' accuracies - Fusion: 22.80% | Overall accuracies - Fusion: 38.19% 
+2026-11-13 15:49:14,452 Last 1000 samples' accuracies - Fusion: 22.30% | Overall accuracies - Fusion: 37.93% 
+[segment 32/45] shot_noise@5 round 2: accuracy 22.75
+2026-11-13 15:49:25,164 Last 1000 samples' accuracies - Fusion: 23.20% | Overall accuracies - Fusion: 37.70% 
+2026-11-13 15:49:35,878 Last 1000 samples' accuracies - Fusion: 28.80% | Overall accuracies - Fusion: 37.57% 
+[segment 33/45] impulse_noise@5 round 2: accuracy 29.00
+2026-11-13 15:49:46,586 Last 1000 samples' accuracies - Fusion: 29.20% | Overall accuracies - Fusion: 37.44% 
+2026-11-13 15:49:57,272 Last 1000 samples' accuracies - Fusion: 44.80% | Overall accuracies - Fusion: 37.55% 
+[segment 34/45] defocus_blur@5 round 2: accuracy 45.15
+2026-11-13 15:50:08,031 Last 1000 samples' accuracies - Fusion: 45.50% | Overall accuracies - Fusion: 37.67% 
+2026-11-13 15:50:18,770 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 37.45% 
+[segment 35/45] glass_blur@5 round 2: accuracy 22.75
+2026-11-13 15:50:29,476 Last 1000 samples' accuracies - Fusion: 22.80% | Overall accuracies - Fusion: 37.24% 
+2026-11-13 15:50:40,170 Last 1000 samples' accuracies - Fusion: 44.60% | Overall accuracies - Fusion: 37.35% 
+[segment 36/45] motion_blur@5 round 2: accuracy 44.40
+2026-11-13 15:50:50,855 Last 1000 samples' accuracies - Fusion: 44.20% | Overall accuracies - Fusion: 37.44% 
+2026-11-13 15:51:01,577 Last 1000 samples' accuracies - Fusion: 50.30% | Overall accuracies - Fusion: 37.62% 
+[segment 37/45] zoom_blur@5 round 2: accuracy 50.85
+2026-11-13 15:51:12,313 Last 1000 samples' accuracies - Fusion: 51.40% | Overall accuracies - Fusion: 37.80% 
+2026-11-13 15:51:23,026 Last 1000 samples' accuracies - Fusion: 49.50% | Overall accuracies - Fusion: 37.96% 
+[segment 38/45] snow@5 round 2: accuracy 50.85
+2026-11-13 15:51:33,712 Last 1000 samples' accuracies - Fusion: 52.20% | Overall accuracies - Fusion: 38.15% 
+2026-11-13 15:51:44,415 Last 1000 samples' accuracies - Fusion: 54.40% | Overall accuracies - Fusion: 38.36% 
+[segment 39/45] frost@5 round 2: accuracy 52.85
+2026-11-13 15:51:55,123 Last 1000 samples' accuracies - Fusion: 51.30% | Overall accuracies - Fusion: 38.52% 
+2026-11-13 15:52:05,786 Last 1000 samples' accuracies - Fusion: 44.30% | Overall accuracies - Fusion: 38.60% 
+[segment 40/45] fog@5 round 2: accuracy 43.55
+2026-11-13 15:52:16,482 Last 1000 samples' accuracies - Fusion: 42.80% | Overall accuracies - Fusion: 38.65% 
+2026-11-13 15:52:27,190 Last 1000 samples' accuracies - Fusion: 57.90% | Overall accuracies - Fusion: 38.89% 
+[segment 41/45] brightness@5 round 2: accuracy 59.40
+2026-11-13 15:52:37,878 Last 1000 samples' accuracies - Fusion: 60.90% | Overall accuracies - Fusion: 39.15% 
+2026-11-13 15:52:48,569 Last 1000 samples' accuracies - Fusion: 38.50% | Overall accuracies - Fusion: 39.15% 
+[segment 42/45] contrast@5 round 2: accuracy 36.85
+2026-11-13 15:52:59,285 Last 1000 samples' accuracies - Fusion: 35.20% | Overall accuracies - Fusion: 39.10% 
+2026-11-13 15:53:09,964 Last 1000 samples' accuracies - Fusion: 30.50% | Overall accuracies - Fusion: 39.00% 
+[segment 43/45] elastic_transform@5 round 2: accuracy 31.90
+2026-11-13 15:53:20,638 Last 1000 samples' accuracies - Fusion: 33.30% | Overall accuracies - Fusion: 38.93% 
+2026-11-13 15:53:31,334 Last 1000 samples' accuracies - Fusion: 27.80% | Overall accuracies - Fusion: 38.80% 
+[segment 44/45] pixelate@5 round 2: accuracy 26.05
+2026-11-13 15:53:42,057 Last 1000 samples' accuracies - Fusion: 24.30% | Overall accuracies - Fusion: 38.64% 
+2026-11-13 15:53:52,863 Last 1000 samples' accuracies - Fusion: 34.60% | Overall accuracies - Fusion: 38.59% 
+[segment 45/45] jpeg_compression@5 round 2: accuracy 34.25
+2026-11-13 15:54:03,578 Last 1000 samples' accuracies - Fusion: 33.90% | Overall accuracies - Fusion: 38.54% 
+2026-11-13 15:54:03,701 {'overall_fusion_accuracy': 38.54222222222222, 'recent_fusion_accuracy': 33.9}
+cifar100c results (dota): {'accuracy': 38.54222222222222, 'recovery': 39.20454545454545}
+cifar100c diagnostics (dota): {'per_round': [38.43, 39.026666666666664, 38.17], 'per_segment': [20.599999999999998, 23.3, 28.999999999999996, 45.15, 23.200000000000003, 45.550000000000004, 50.7, 50.9, 52.900000000000006, 45.0, 59.4, 39.050000000000004, 32.550000000000004, 24.5, 34.65, 23.65, 25.85, 30.099999999999998, 46.5, 22.1, 46.5, 49.95, 51.1, 52.949999999999996, 43.7, 59.8, 39.1, 31.15, 26.5, 36.449999999999996, 21.95, 22.75, 28.999999999999996, 45.15, 22.75, 44.4, 50.849999999999994, 50.849999999999994, 52.849999999999994, 43.55, 59.4, 36.85, 31.900000000000002, 26.05, 34.25], 'stale_cache': None, 'trust_weight': 0.2}
+---- dota accuracy on cifar100c recurring stream: 38.54 | recovery@200: 39.20 | per round: [38.43, 39.03, 38.17] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-13 15:54:05,776 Processing cifar100c dataset.
+2026-11-13 15:54:05,788 
+Running dataset configurations:
+2026-11-13 15:54:05,791 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.2, 'rho': 0.005, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-13 15:54:17,533 Last 1000 samples' accuracies - Fusion: 20.00% | Overall accuracies - Fusion: 20.00% 
+[segment 1/45] gaussian_noise@5 round 0: accuracy 20.65
+2026-11-13 15:54:28,338 Last 1000 samples' accuracies - Fusion: 21.30% | Overall accuracies - Fusion: 20.65% 
+2026-11-13 15:54:39,122 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 21.33% 
+[segment 2/45] shot_noise@5 round 0: accuracy 23.15
+2026-11-13 15:54:49,914 Last 1000 samples' accuracies - Fusion: 23.60% | Overall accuracies - Fusion: 21.90% 
+2026-11-13 15:55:00,756 Last 1000 samples' accuracies - Fusion: 29.80% | Overall accuracies - Fusion: 23.48% 
+[segment 3/45] impulse_noise@5 round 0: accuracy 29.40
+2026-11-13 15:55:11,594 Last 1000 samples' accuracies - Fusion: 29.00% | Overall accuracies - Fusion: 24.40% 
+2026-11-13 15:55:22,439 Last 1000 samples' accuracies - Fusion: 46.00% | Overall accuracies - Fusion: 27.49% 
+[segment 4/45] defocus_blur@5 round 0: accuracy 45.40
+2026-11-13 15:55:33,301 Last 1000 samples' accuracies - Fusion: 44.80% | Overall accuracies - Fusion: 29.65% 
+2026-11-13 15:55:44,138 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 28.88% 
+[segment 5/45] glass_blur@5 round 0: accuracy 23.35
+2026-11-13 15:55:54,952 Last 1000 samples' accuracies - Fusion: 24.00% | Overall accuracies - Fusion: 28.39% 
+2026-11-13 15:56:05,786 Last 1000 samples' accuracies - Fusion: 46.20% | Overall accuracies - Fusion: 30.01% 
+[segment 6/45] motion_blur@5 round 0: accuracy 46.35
+2026-11-13 15:56:16,622 Last 1000 samples' accuracies - Fusion: 46.50% | Overall accuracies - Fusion: 31.38% 
+2026-11-13 15:56:27,464 Last 1000 samples' accuracies - Fusion: 51.90% | Overall accuracies - Fusion: 32.96% 
+[segment 7/45] zoom_blur@5 round 0: accuracy 51.35
+2026-11-13 15:56:38,293 Last 1000 samples' accuracies - Fusion: 50.80% | Overall accuracies - Fusion: 34.24% 
+2026-11-13 15:56:49,117 Last 1000 samples' accuracies - Fusion: 51.40% | Overall accuracies - Fusion: 35.38% 
+[segment 8/45] snow@5 round 0: accuracy 51.50
+2026-11-13 15:56:59,965 Last 1000 samples' accuracies - Fusion: 51.60% | Overall accuracies - Fusion: 36.39% 
+2026-11-13 15:57:10,782 Last 1000 samples' accuracies - Fusion: 52.50% | Overall accuracies - Fusion: 37.34% 
+[segment 9/45] frost@5 round 0: accuracy 53.60
+2026-11-13 15:57:21,627 Last 1000 samples' accuracies - Fusion: 54.70% | Overall accuracies - Fusion: 38.31% 
+2026-11-13 15:57:32,460 Last 1000 samples' accuracies - Fusion: 46.20% | Overall accuracies - Fusion: 38.72% 
+[segment 10/45] fog@5 round 0: accuracy 46.25
+2026-11-13 15:57:43,285 Last 1000 samples' accuracies - Fusion: 46.30% | Overall accuracies - Fusion: 39.10% 
+2026-11-13 15:57:54,100 Last 1000 samples' accuracies - Fusion: 59.50% | Overall accuracies - Fusion: 40.07% 
+[segment 11/45] brightness@5 round 0: accuracy 60.10
+2026-11-13 15:58:04,941 Last 1000 samples' accuracies - Fusion: 60.70% | Overall accuracies - Fusion: 41.01% 
+2026-11-13 15:58:15,781 Last 1000 samples' accuracies - Fusion: 38.10% | Overall accuracies - Fusion: 40.88% 
+[segment 12/45] contrast@5 round 0: accuracy 38.95
+2026-11-13 15:58:26,603 Last 1000 samples' accuracies - Fusion: 39.80% | Overall accuracies - Fusion: 40.84% 
+2026-11-13 15:58:37,456 Last 1000 samples' accuracies - Fusion: 32.30% | Overall accuracies - Fusion: 40.50% 
+[segment 13/45] elastic_transform@5 round 0: accuracy 32.35
+2026-11-13 15:58:48,286 Last 1000 samples' accuracies - Fusion: 32.40% | Overall accuracies - Fusion: 40.18% 
+2026-11-13 15:58:59,112 Last 1000 samples' accuracies - Fusion: 25.50% | Overall accuracies - Fusion: 39.64% 
+[segment 14/45] pixelate@5 round 0: accuracy 24.50
+2026-11-13 15:59:09,926 Last 1000 samples' accuracies - Fusion: 23.50% | Overall accuracies - Fusion: 39.06% 
+2026-11-13 15:59:20,788 Last 1000 samples' accuracies - Fusion: 30.70% | Overall accuracies - Fusion: 38.78% 
+[segment 15/45] jpeg_compression@5 round 0: accuracy 33.85
+2026-11-13 15:59:31,649 Last 1000 samples' accuracies - Fusion: 37.00% | Overall accuracies - Fusion: 38.72% 
+2026-11-13 15:59:42,485 Last 1000 samples' accuracies - Fusion: 25.30% | Overall accuracies - Fusion: 38.28% 
+[segment 16/45] gaussian_noise@5 round 1: accuracy 23.85
+2026-11-13 15:59:53,301 Last 1000 samples' accuracies - Fusion: 22.40% | Overall accuracies - Fusion: 37.79% 
+2026-11-13 16:00:04,127 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 37.39% 
+[segment 17/45] shot_noise@5 round 1: accuracy 25.55
+2026-11-13 16:00:14,995 Last 1000 samples' accuracies - Fusion: 26.30% | Overall accuracies - Fusion: 37.07% 
+2026-11-13 16:00:25,847 Last 1000 samples' accuracies - Fusion: 30.60% | Overall accuracies - Fusion: 36.88% 
+[segment 18/45] impulse_noise@5 round 1: accuracy 31.10
+2026-11-13 16:00:36,674 Last 1000 samples' accuracies - Fusion: 31.60% | Overall accuracies - Fusion: 36.74% 
+2026-11-13 16:00:47,499 Last 1000 samples' accuracies - Fusion: 45.90% | Overall accuracies - Fusion: 36.98% 
+[segment 19/45] defocus_blur@5 round 1: accuracy 45.65
+2026-11-13 16:00:58,342 Last 1000 samples' accuracies - Fusion: 45.40% | Overall accuracies - Fusion: 37.21% 
+2026-11-13 16:01:09,220 Last 1000 samples' accuracies - Fusion: 22.20% | Overall accuracies - Fusion: 36.82% 
+[segment 20/45] glass_blur@5 round 1: accuracy 22.15
+2026-11-13 16:01:20,056 Last 1000 samples' accuracies - Fusion: 22.10% | Overall accuracies - Fusion: 36.45% 
+2026-11-13 16:01:30,878 Last 1000 samples' accuracies - Fusion: 48.00% | Overall accuracies - Fusion: 36.73% 
+[segment 21/45] motion_blur@5 round 1: accuracy 47.00
+2026-11-13 16:01:41,720 Last 1000 samples' accuracies - Fusion: 46.00% | Overall accuracies - Fusion: 36.95% 
+2026-11-13 16:01:52,478 Last 1000 samples' accuracies - Fusion: 52.40% | Overall accuracies - Fusion: 37.31% 
+[segment 22/45] zoom_blur@5 round 1: accuracy 50.75
+2026-11-13 16:02:03,179 Last 1000 samples' accuracies - Fusion: 49.10% | Overall accuracies - Fusion: 37.58% 
+2026-11-13 16:02:13,850 Last 1000 samples' accuracies - Fusion: 52.60% | Overall accuracies - Fusion: 37.92% 
+[segment 23/45] snow@5 round 1: accuracy 51.60
+2026-11-13 16:02:24,646 Last 1000 samples' accuracies - Fusion: 50.60% | Overall accuracies - Fusion: 38.19% 
+2026-11-13 16:02:35,310 Last 1000 samples' accuracies - Fusion: 54.00% | Overall accuracies - Fusion: 38.53% 
+[segment 24/45] frost@5 round 1: accuracy 54.10
+2026-11-13 16:02:45,991 Last 1000 samples' accuracies - Fusion: 54.20% | Overall accuracies - Fusion: 38.85% 
+2026-11-13 16:02:57,014 Last 1000 samples' accuracies - Fusion: 44.40% | Overall accuracies - Fusion: 38.97% 
+[segment 25/45] fog@5 round 1: accuracy 44.10
+2026-11-13 16:03:07,688 Last 1000 samples' accuracies - Fusion: 43.80% | Overall accuracies - Fusion: 39.06% 
+2026-11-13 16:03:18,335 Last 1000 samples' accuracies - Fusion: 59.10% | Overall accuracies - Fusion: 39.46% 
+[segment 26/45] brightness@5 round 1: accuracy 61.25
+2026-11-13 16:03:28,990 Last 1000 samples' accuracies - Fusion: 63.40% | Overall accuracies - Fusion: 39.92% 
+2026-11-13 16:03:39,729 Last 1000 samples' accuracies - Fusion: 40.00% | Overall accuracies - Fusion: 39.92% 
+[segment 27/45] contrast@5 round 1: accuracy 39.30
+2026-11-13 16:03:50,464 Last 1000 samples' accuracies - Fusion: 38.60% | Overall accuracies - Fusion: 39.89% 
+2026-11-13 16:04:01,183 Last 1000 samples' accuracies - Fusion: 31.30% | Overall accuracies - Fusion: 39.74% 
+[segment 28/45] elastic_transform@5 round 1: accuracy 31.20
+2026-11-13 16:04:11,920 Last 1000 samples' accuracies - Fusion: 31.10% | Overall accuracies - Fusion: 39.58% 
+2026-11-13 16:04:22,617 Last 1000 samples' accuracies - Fusion: 27.00% | Overall accuracies - Fusion: 39.36% 
+[segment 29/45] pixelate@5 round 1: accuracy 26.25
+2026-11-13 16:04:33,341 Last 1000 samples' accuracies - Fusion: 25.50% | Overall accuracies - Fusion: 39.12% 
+2026-11-13 16:04:44,097 Last 1000 samples' accuracies - Fusion: 35.80% | Overall accuracies - Fusion: 39.07% 
+[segment 30/45] jpeg_compression@5 round 1: accuracy 36.90
+2026-11-13 16:04:54,848 Last 1000 samples' accuracies - Fusion: 38.00% | Overall accuracies - Fusion: 39.05% 
+2026-11-13 16:05:05,576 Last 1000 samples' accuracies - Fusion: 21.60% | Overall accuracies - Fusion: 38.76% 
+[segment 31/45] gaussian_noise@5 round 2: accuracy 22.25
+2026-11-13 16:05:16,306 Last 1000 samples' accuracies - Fusion: 22.90% | Overall accuracies - Fusion: 38.51% 
+2026-11-13 16:05:27,045 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 38.26% 
+[segment 32/45] shot_noise@5 round 2: accuracy 23.65
+2026-11-13 16:05:37,782 Last 1000 samples' accuracies - Fusion: 24.20% | Overall accuracies - Fusion: 38.04% 
+2026-11-13 16:05:48,525 Last 1000 samples' accuracies - Fusion: 30.40% | Overall accuracies - Fusion: 37.93% 
+[segment 33/45] impulse_noise@5 round 2: accuracy 30.40
+2026-11-13 16:05:59,278 Last 1000 samples' accuracies - Fusion: 30.40% | Overall accuracies - Fusion: 37.81% 
+2026-11-13 16:06:10,016 Last 1000 samples' accuracies - Fusion: 44.20% | Overall accuracies - Fusion: 37.91% 
+[segment 34/45] defocus_blur@5 round 2: accuracy 44.80
+2026-11-13 16:06:20,734 Last 1000 samples' accuracies - Fusion: 45.40% | Overall accuracies - Fusion: 38.02% 
+2026-11-13 16:06:31,443 Last 1000 samples' accuracies - Fusion: 22.20% | Overall accuracies - Fusion: 37.79% 
+[segment 35/45] glass_blur@5 round 2: accuracy 22.65
+2026-11-13 16:06:42,129 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 37.58% 
+2026-11-13 16:06:52,844 Last 1000 samples' accuracies - Fusion: 45.70% | Overall accuracies - Fusion: 37.69% 
+[segment 36/45] motion_blur@5 round 2: accuracy 44.80
+2026-11-13 16:07:03,546 Last 1000 samples' accuracies - Fusion: 43.90% | Overall accuracies - Fusion: 37.78% 
+2026-11-13 16:07:14,274 Last 1000 samples' accuracies - Fusion: 51.30% | Overall accuracies - Fusion: 37.96% 
+[segment 37/45] zoom_blur@5 round 2: accuracy 51.60
+2026-11-13 16:07:25,015 Last 1000 samples' accuracies - Fusion: 51.90% | Overall accuracies - Fusion: 38.15% 
+2026-11-13 16:07:35,744 Last 1000 samples' accuracies - Fusion: 49.90% | Overall accuracies - Fusion: 38.31% 
+[segment 38/45] snow@5 round 2: accuracy 51.25
+2026-11-13 16:07:46,485 Last 1000 samples' accuracies - Fusion: 52.60% | Overall accuracies - Fusion: 38.50% 
+2026-11-13 16:07:57,206 Last 1000 samples' accuracies - Fusion: 55.30% | Overall accuracies - Fusion: 38.72% 
+[segment 39/45] frost@5 round 2: accuracy 53.45
+2026-11-13 16:08:07,930 Last 1000 samples' accuracies - Fusion: 51.60% | Overall accuracies - Fusion: 38.88% 
+2026-11-13 16:08:18,680 Last 1000 samples' accuracies - Fusion: 43.80% | Overall accuracies - Fusion: 38.94% 
+[segment 40/45] fog@5 round 2: accuracy 43.35
+2026-11-13 16:08:29,445 Last 1000 samples' accuracies - Fusion: 42.90% | Overall accuracies - Fusion: 38.99% 
+2026-11-13 16:08:40,189 Last 1000 samples' accuracies - Fusion: 58.60% | Overall accuracies - Fusion: 39.23% 
+[segment 41/45] brightness@5 round 2: accuracy 60.50
+2026-11-13 16:08:50,918 Last 1000 samples' accuracies - Fusion: 62.40% | Overall accuracies - Fusion: 39.52% 
+2026-11-13 16:09:01,636 Last 1000 samples' accuracies - Fusion: 39.00% | Overall accuracies - Fusion: 39.51% 
+[segment 42/45] contrast@5 round 2: accuracy 37.25
+2026-11-13 16:09:12,377 Last 1000 samples' accuracies - Fusion: 35.50% | Overall accuracies - Fusion: 39.46% 
+2026-11-13 16:09:23,123 Last 1000 samples' accuracies - Fusion: 30.90% | Overall accuracies - Fusion: 39.36% 
+[segment 43/45] elastic_transform@5 round 2: accuracy 32.20
+2026-11-13 16:09:33,847 Last 1000 samples' accuracies - Fusion: 33.50% | Overall accuracies - Fusion: 39.29% 
+2026-11-13 16:09:44,526 Last 1000 samples' accuracies - Fusion: 28.00% | Overall accuracies - Fusion: 39.16% 
+[segment 44/45] pixelate@5 round 2: accuracy 26.45
+2026-11-13 16:09:55,218 Last 1000 samples' accuracies - Fusion: 24.90% | Overall accuracies - Fusion: 39.00% 
+2026-11-13 16:10:05,980 Last 1000 samples' accuracies - Fusion: 35.10% | Overall accuracies - Fusion: 38.96% 
+[segment 45/45] jpeg_compression@5 round 2: accuracy 34.70
+2026-11-13 16:10:16,733 Last 1000 samples' accuracies - Fusion: 34.30% | Overall accuracies - Fusion: 38.91% 
+2026-11-13 16:10:16,871 {'overall_fusion_accuracy': 38.906666666666666, 'recent_fusion_accuracy': 34.3}
+cifar100c results (dota-decay): {'accuracy': 38.906666666666666, 'recovery': 39.31818181818182}
+cifar100c diagnostics (dota-decay): {'per_round': [38.71666666666667, 39.38333333333333, 38.62], 'per_segment': [20.65, 23.150000000000002, 29.4, 45.4, 23.35, 46.35, 51.349999999999994, 51.5, 53.6, 46.25, 60.099999999999994, 38.95, 32.35, 24.5, 33.85, 23.849999999999998, 25.55, 31.1, 45.65, 22.15, 47.0, 50.74999999999999, 51.6, 54.1, 44.1, 61.25000000000001, 39.300000000000004, 31.2, 26.25, 36.9, 22.25, 23.65, 30.4, 44.800000000000004, 22.650000000000002, 44.800000000000004, 51.6, 51.24999999999999, 53.449999999999996, 43.35, 60.5, 37.25, 32.2, 26.450000000000003, 34.699999999999996], 'stale_cache': None, 'trust_weight': 0.2, 'c_fit_mean': 50.006561279296875}
+---- dota-decay accuracy on cifar100c recurring stream: 38.91 | recovery@200: 39.32 | per round: [38.72, 39.38, 38.62] ----
+
+==== method: dota-oracle (dota.main) ====
+2026-11-13 16:10:18,944 Processing cifar100c dataset.
+2026-11-13 16:10:18,957 
+Running dataset configurations:
+2026-11-13 16:10:18,959 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.2, 'rho': 0.005, 'policy': 'dota-oracle'}
+2026-11-13 16:10:30,529 Last 1000 samples' accuracies - Fusion: 19.90% | Overall accuracies - Fusion: 19.90% 
+[segment 1/45] gaussian_noise@5 round 0: accuracy 20.60
+2026-11-13 16:10:41,244 Last 1000 samples' accuracies - Fusion: 21.30% | Overall accuracies - Fusion: 20.60% 
+2026-11-13 16:10:51,941 Last 1000 samples' accuracies - Fusion: 21.30% | Overall accuracies - Fusion: 20.83% 
+[segment 2/45] shot_noise@5 round 0: accuracy 21.60
+2026-11-13 16:11:02,652 Last 1000 samples' accuracies - Fusion: 21.90% | Overall accuracies - Fusion: 21.10% 
+2026-11-13 16:11:13,371 Last 1000 samples' accuracies - Fusion: 24.40% | Overall accuracies - Fusion: 21.76% 
+[segment 3/45] impulse_noise@5 round 0: accuracy 25.35
+2026-11-13 16:11:24,074 Last 1000 samples' accuracies - Fusion: 26.30% | Overall accuracies - Fusion: 22.52% 
+2026-11-13 16:11:34,743 Last 1000 samples' accuracies - Fusion: 44.40% | Overall accuracies - Fusion: 25.64% 
+[segment 4/45] defocus_blur@5 round 0: accuracy 44.30
+2026-11-13 16:11:45,471 Last 1000 samples' accuracies - Fusion: 44.20% | Overall accuracies - Fusion: 27.96% 
+2026-11-13 16:11:56,195 Last 1000 samples' accuracies - Fusion: 21.20% | Overall accuracies - Fusion: 27.21% 
+[segment 5/45] glass_blur@5 round 0: accuracy 21.85
+2026-11-13 16:12:06,931 Last 1000 samples' accuracies - Fusion: 22.50% | Overall accuracies - Fusion: 26.74% 
+2026-11-13 16:12:17,653 Last 1000 samples' accuracies - Fusion: 44.50% | Overall accuracies - Fusion: 28.35% 
+[segment 6/45] motion_blur@5 round 0: accuracy 44.25
+2026-11-13 16:12:28,353 Last 1000 samples' accuracies - Fusion: 44.00% | Overall accuracies - Fusion: 29.66% 
+2026-11-13 16:12:39,090 Last 1000 samples' accuracies - Fusion: 48.20% | Overall accuracies - Fusion: 31.08% 
+[segment 7/45] zoom_blur@5 round 0: accuracy 48.95
+2026-11-13 16:12:49,822 Last 1000 samples' accuracies - Fusion: 49.70% | Overall accuracies - Fusion: 32.41% 
+2026-11-13 16:13:00,580 Last 1000 samples' accuracies - Fusion: 50.00% | Overall accuracies - Fusion: 33.59% 
+[segment 8/45] snow@5 round 0: accuracy 49.55
+2026-11-13 16:13:11,309 Last 1000 samples' accuracies - Fusion: 49.10% | Overall accuracies - Fusion: 34.56% 
+2026-11-13 16:13:22,002 Last 1000 samples' accuracies - Fusion: 49.40% | Overall accuracies - Fusion: 35.43% 
+[segment 9/45] frost@5 round 0: accuracy 51.10
+2026-11-13 16:13:32,721 Last 1000 samples' accuracies - Fusion: 52.80% | Overall accuracies - Fusion: 36.39% 
+2026-11-13 16:13:43,435 Last 1000 samples' accuracies - Fusion: 44.10% | Overall accuracies - Fusion: 36.80% 
+[segment 10/45] fog@5 round 0: accuracy 43.65
+2026-11-13 16:13:54,166 Last 1000 samples' accuracies - Fusion: 43.20% | Overall accuracies - Fusion: 37.12% 
+2026-11-13 16:14:04,867 Last 1000 samples' accuracies - Fusion: 57.00% | Overall accuracies - Fusion: 38.07% 
+[segment 11/45] brightness@5 round 0: accuracy 57.60
+2026-11-13 16:14:15,560 Last 1000 samples' accuracies - Fusion: 58.20% | Overall accuracies - Fusion: 38.98% 
+2026-11-13 16:14:26,233 Last 1000 samples' accuracies - Fusion: 35.90% | Overall accuracies - Fusion: 38.85% 
+[segment 12/45] contrast@5 round 0: accuracy 36.65
+2026-11-13 16:14:36,938 Last 1000 samples' accuracies - Fusion: 37.40% | Overall accuracies - Fusion: 38.79% 
+2026-11-13 16:14:47,648 Last 1000 samples' accuracies - Fusion: 29.40% | Overall accuracies - Fusion: 38.41% 
+[segment 13/45] elastic_transform@5 round 0: accuracy 30.00
+2026-11-13 16:14:58,346 Last 1000 samples' accuracies - Fusion: 30.60% | Overall accuracies - Fusion: 38.11% 
+2026-11-13 16:15:09,046 Last 1000 samples' accuracies - Fusion: 24.50% | Overall accuracies - Fusion: 37.61% 
+[segment 14/45] pixelate@5 round 0: accuracy 23.80
+2026-11-13 16:15:19,751 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 37.09% 
+2026-11-13 16:15:30,477 Last 1000 samples' accuracies - Fusion: 30.30% | Overall accuracies - Fusion: 36.86% 
+[segment 15/45] jpeg_compression@5 round 0: accuracy 32.55
+2026-11-13 16:15:41,202 Last 1000 samples' accuracies - Fusion: 34.80% | Overall accuracies - Fusion: 36.79% 
+2026-11-13 16:15:51,901 Last 1000 samples' accuracies - Fusion: 23.00% | Overall accuracies - Fusion: 36.34% 
+[segment 16/45] gaussian_noise@5 round 1: accuracy 22.15
+2026-11-13 16:16:02,575 Last 1000 samples' accuracies - Fusion: 21.30% | Overall accuracies - Fusion: 35.87% 
+2026-11-13 16:16:13,275 Last 1000 samples' accuracies - Fusion: 22.30% | Overall accuracies - Fusion: 35.46% 
+[segment 17/45] shot_noise@5 round 1: accuracy 23.65
+2026-11-13 16:16:23,964 Last 1000 samples' accuracies - Fusion: 25.00% | Overall accuracies - Fusion: 35.15% 
+2026-11-13 16:16:34,661 Last 1000 samples' accuracies - Fusion: 27.10% | Overall accuracies - Fusion: 34.92% 
+[segment 18/45] impulse_noise@5 round 1: accuracy 27.80
+2026-11-13 16:16:45,355 Last 1000 samples' accuracies - Fusion: 28.50% | Overall accuracies - Fusion: 34.74% 
+2026-11-13 16:16:56,066 Last 1000 samples' accuracies - Fusion: 46.50% | Overall accuracies - Fusion: 35.06% 
+[segment 19/45] defocus_blur@5 round 1: accuracy 45.25
+2026-11-13 16:17:06,762 Last 1000 samples' accuracies - Fusion: 44.00% | Overall accuracies - Fusion: 35.30% 
+2026-11-13 16:17:17,473 Last 1000 samples' accuracies - Fusion: 21.00% | Overall accuracies - Fusion: 34.93% 
+[segment 20/45] glass_blur@5 round 1: accuracy 20.80
+2026-11-13 16:17:28,184 Last 1000 samples' accuracies - Fusion: 20.60% | Overall accuracies - Fusion: 34.57% 
+2026-11-13 16:17:38,924 Last 1000 samples' accuracies - Fusion: 47.20% | Overall accuracies - Fusion: 34.88% 
+[segment 21/45] motion_blur@5 round 1: accuracy 45.60
+2026-11-13 16:17:49,614 Last 1000 samples' accuracies - Fusion: 44.00% | Overall accuracies - Fusion: 35.10% 
+2026-11-13 16:18:00,329 Last 1000 samples' accuracies - Fusion: 50.70% | Overall accuracies - Fusion: 35.46% 
+[segment 22/45] zoom_blur@5 round 1: accuracy 50.15
+2026-11-13 16:18:11,024 Last 1000 samples' accuracies - Fusion: 49.60% | Overall accuracies - Fusion: 35.78% 
+2026-11-13 16:18:21,737 Last 1000 samples' accuracies - Fusion: 50.80% | Overall accuracies - Fusion: 36.12% 
+[segment 23/45] snow@5 round 1: accuracy 49.15
+2026-11-13 16:18:32,456 Last 1000 samples' accuracies - Fusion: 47.50% | Overall accuracies - Fusion: 36.36% 
+2026-11-13 16:18:43,132 Last 1000 samples' accuracies - Fusion: 51.30% | Overall accuracies - Fusion: 36.68% 
+[segment 24/45] frost@5 round 1: accuracy 51.95
+2026-11-13 16:18:53,827 Last 1000 samples' accuracies - Fusion: 52.60% | Overall accuracies - Fusion: 37.01% 
+2026-11-13 16:19:04,501 Last 1000 samples' accuracies - Fusion: 41.40% | Overall accuracies - Fusion: 37.10% 
+[segment 25/45] fog@5 round 1: accuracy 41.75
+2026-11-13 16:19:15,167 Last 1000 samples' accuracies - Fusion: 42.10% | Overall accuracies - Fusion: 37.20% 
+2026-11-13 16:19:25,836 Last 1000 samples' accuracies - Fusion: 56.70% | Overall accuracies - Fusion: 37.58% 
+[segment 26/45] brightness@5 round 1: accuracy 59.65
+2026-11-13 16:19:36,532 Last 1000 samples' accuracies - Fusion: 62.60% | Overall accuracies - Fusion: 38.07% 
+2026-11-13 16:19:47,206 Last 1000 samples' accuracies - Fusion: 37.10% | Overall accuracies - Fusion: 38.05% 
+[segment 27/45] contrast@5 round 1: accuracy 36.90
+2026-11-13 16:19:57,904 Last 1000 samples' accuracies - Fusion: 36.70% | Overall accuracies - Fusion: 38.02% 
+2026-11-13 16:20:08,564 Last 1000 samples' accuracies - Fusion: 28.70% | Overall accuracies - Fusion: 37.85% 
+[segment 28/45] elastic_transform@5 round 1: accuracy 29.45
+2026-11-13 16:20:19,272 Last 1000 samples' accuracies - Fusion: 30.20% | Overall accuracies - Fusion: 37.72% 
+2026-11-13 16:20:29,944 Last 1000 samples' accuracies - Fusion: 25.60% | Overall accuracies - Fusion: 37.50% 
+[segment 29/45] pixelate@5 round 1: accuracy 25.55
+2026-11-13 16:20:40,606 Last 1000 samples' accuracies - Fusion: 25.50% | Overall accuracies - Fusion: 37.30% 
+2026-11-13 16:20:51,274 Last 1000 samples' accuracies - Fusion: 35.20% | Overall accuracies - Fusion: 37.26% 
+[segment 30/45] jpeg_compression@5 round 1: accuracy 35.10
+2026-11-13 16:21:01,978 Last 1000 samples' accuracies - Fusion: 35.00% | Overall accuracies - Fusion: 37.22% 
+2026-11-13 16:21:12,680 Last 1000 samples' accuracies - Fusion: 19.80% | Overall accuracies - Fusion: 36.94% 
+[segment 31/45] gaussian_noise@5 round 2: accuracy 20.50
+2026-11-13 16:21:23,430 Last 1000 samples' accuracies - Fusion: 21.20% | Overall accuracies - Fusion: 36.68% 
+2026-11-13 16:21:34,154 Last 1000 samples' accuracies - Fusion: 20.30% | Overall accuracies - Fusion: 36.42% 
+[segment 32/45] shot_noise@5 round 2: accuracy 21.50
+2026-11-13 16:21:44,863 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 36.21% 
+2026-11-13 16:21:55,576 Last 1000 samples' accuracies - Fusion: 26.20% | Overall accuracies - Fusion: 36.06% 
+[segment 33/45] impulse_noise@5 round 2: accuracy 27.05
+2026-11-13 16:22:06,277 Last 1000 samples' accuracies - Fusion: 27.90% | Overall accuracies - Fusion: 35.93% 
+2026-11-13 16:22:16,986 Last 1000 samples' accuracies - Fusion: 41.60% | Overall accuracies - Fusion: 36.02% 
+[segment 34/45] defocus_blur@5 round 2: accuracy 43.10
+2026-11-13 16:22:27,691 Last 1000 samples' accuracies - Fusion: 44.60% | Overall accuracies - Fusion: 36.14% 
+2026-11-13 16:22:38,409 Last 1000 samples' accuracies - Fusion: 20.90% | Overall accuracies - Fusion: 35.92% 
+[segment 35/45] glass_blur@5 round 2: accuracy 21.45
+2026-11-13 16:22:49,116 Last 1000 samples' accuracies - Fusion: 22.00% | Overall accuracies - Fusion: 35.72% 
+2026-11-13 16:22:59,822 Last 1000 samples' accuracies - Fusion: 44.40% | Overall accuracies - Fusion: 35.85% 
+[segment 36/45] motion_blur@5 round 2: accuracy 44.05
+2026-11-13 16:23:10,537 Last 1000 samples' accuracies - Fusion: 43.70% | Overall accuracies - Fusion: 35.95% 
+2026-11-13 16:23:21,247 Last 1000 samples' accuracies - Fusion: 48.30% | Overall accuracies - Fusion: 36.12% 
+[segment 37/45] zoom_blur@5 round 2: accuracy 49.20
+2026-11-13 16:23:31,942 Last 1000 samples' accuracies - Fusion: 50.10% | Overall accuracies - Fusion: 36.31% 
+2026-11-13 16:23:42,652 Last 1000 samples' accuracies - Fusion: 48.10% | Overall accuracies - Fusion: 36.47% 
+[segment 38/45] snow@5 round 2: accuracy 49.90
+2026-11-13 16:23:53,367 Last 1000 samples' accuracies - Fusion: 51.70% | Overall accuracies - Fusion: 36.67% 
+2026-11-13 16:24:04,057 Last 1000 samples' accuracies - Fusion: 52.60% | Overall accuracies - Fusion: 36.88% 
+[segment 39/45] frost@5 round 2: accuracy 51.15
+2026-11-13 16:24:14,766 Last 1000 samples' accuracies - Fusion: 49.70% | Overall accuracies - Fusion: 37.04% 
+2026-11-13 16:24:25,486 Last 1000 samples' accuracies - Fusion: 42.10% | Overall accuracies - Fusion: 37.11% 
+[segment 40/45] fog@5 round 2: accuracy 42.05
+2026-11-13 16:24:36,189 Last 1000 samples' accuracies - Fusion: 42.00% | Overall accuracies - Fusion: 37.17% 
+2026-11-13 16:24:46,913 Last 1000 samples' accuracies - Fusion: 55.80% | Overall accuracies - Fusion: 37.40% 
+[segment 41/45] brightness@5 round 2: accuracy 58.30
+2026-11-13 16:24:57,660 Last 1000 samples' accuracies - Fusion: 60.80% | Overall accuracies - Fusion: 37.68% 
+2026-11-13 16:25:08,443 Last 1000 samples' accuracies - Fusion: 35.20% | Overall accuracies - Fusion: 37.65% 
+[segment 42/45] contrast@5 round 2: accuracy 34.20
+2026-11-13 16:25:19,187 Last 1000 samples' accuracies - Fusion: 33.20% | Overall accuracies - Fusion: 37.60% 
+2026-11-13 16:25:30,229 Last 1000 samples' accuracies - Fusion: 28.10% | Overall accuracies - Fusion: 37.49% 
+[segment 43/45] elastic_transform@5 round 2: accuracy 30.20
+2026-11-13 16:25:41,180 Last 1000 samples' accuracies - Fusion: 32.30% | Overall accuracies - Fusion: 37.43% 
+2026-11-13 16:25:52,173 Last 1000 samples' accuracies - Fusion: 26.00% | Overall accuracies - Fusion: 37.30% 
+[segment 44/45] pixelate@5 round 2: accuracy 24.65
+2026-11-13 16:26:03,135 Last 1000 samples' accuracies - Fusion: 23.30% | Overall accuracies - Fusion: 37.14% 
+2026-11-13 16:26:14,076 Last 1000 samples' accuracies - Fusion: 32.60% | Overall accuracies - Fusion: 37.09% 
+[segment 45/45] jpeg_compression@5 round 2: accuracy 32.90
+2026-11-13 16:26:25,497 Last 1000 samples' accuracies - Fusion: 33.20% | Overall accuracies - Fusion: 37.04% 
+2026-11-13 16:26:25,620 {'overall_fusion_accuracy': 37.04222222222222, 'recent_fusion_accuracy': 33.2}
+cifar100c results (dota-oracle): {'accuracy': 37.04222222222222, 'recovery': 37.2159090909091}
+cifar100c diagnostics (dota-oracle): {'per_round': [36.78666666666667, 37.66, 36.68], 'per_segment': [20.599999999999998, 21.6, 25.35, 44.3, 21.85, 44.25, 48.949999999999996, 49.55, 51.1, 43.65, 57.599999999999994, 36.65, 30.0, 23.799999999999997, 32.550000000000004, 22.15, 23.65, 27.800000000000004, 45.25, 20.8, 45.6, 50.14999999999999, 49.15, 51.949999999999996, 41.75, 59.650000000000006, 36.9, 29.45, 25.55, 35.099999999999994, 20.5, 21.5, 27.05, 43.1, 21.45, 44.05, 49.2, 49.9, 51.15, 42.05, 58.3, 34.2, 30.2, 24.65, 32.9], 'stale_cache': None, 'trust_weight': 0.10499996185302735}
+---- dota-oracle accuracy on cifar100c recurring stream: 37.04 | recovery@200: 37.22 | per round: [36.79, 37.66, 36.68] ----
