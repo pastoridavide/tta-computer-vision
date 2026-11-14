@@ -1,0 +1,778 @@
+date:     Fri Nov 13 09:56:39 PM CET 2026
+node:     gnode01
+commit:   e1fffbc
+datasets: cifar10c/cifar100c/imagenetc
+args:     --datasets caltech101/dtd/eurosat/oxford_flowers/ucf101/oxford_pets/fgvc/food101/A/R --methods clip,dota,dota-decay
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+
+datasets: ['caltech101', 'dtd', 'eurosat', 'oxford_flowers', 'ucf101', 'oxford_pets', 'fgvc', 'food101', 'A', 'R'] | methods: ['clip', 'dota', 'dota-decay']
+
+######## dataset: caltech101 ########
+protocol: single (TDA order, seed 1)
+
+==== method: clip (tda_runner.main) ====
+Processing caltech101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 5.0, 'beta': 5.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/caltech-101/split_zhou_Caltech101.json
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 93.61. ----
+
+---- TDA's test accuracy: 94.05. ----
+
+[segment 1/1] caltech101@0 round 0: accuracy 94.16
+---- TDA's test accuracy: 94.16. ----
+
+stream: 1 segments, 1 distinct domains, 2465 images; order: caltech101@0
+caltech101 results (clip): {'accuracy': 94.15821501014199, 'recovery': None}
+caltech101 diagnostics (clip): {'per_round': [94.15821501014199], 'per_segment': [94.15821501014199], 'stale_cache': None}
+---- clip accuracy on caltech101 continual stream: 94.16 | recovery@200: - | per round: [94.16] ----
+
+==== method: dota (dota.main) ====
+2026-11-13 21:57:18,518 Processing caltech101 dataset.
+2026-11-13 21:57:18,548 
+Running dataset configurations:
+2026-11-13 21:57:18,550 {'epsilon': 0.002, 'sigma': 0.002, 'eta': 0.3, 'rho': 0.02}
+2026-11-13 21:57:31,396 Last 1000 samples' accuracies - Fusion: 93.60% | Overall accuracies - Fusion: 93.60% 
+2026-11-13 21:57:41,655 Last 1000 samples' accuracies - Fusion: 94.20% | Overall accuracies - Fusion: 93.90% 
+[segment 1/1] caltech101@0 round 0: accuracy 94.16
+2026-11-13 21:57:46,497 {'overall_fusion_accuracy': 94.15821501014199, 'recent_fusion_accuracy': 94.8}
+caltech101 results (dota): {'accuracy': 94.15821501014199, 'recovery': None}
+caltech101 diagnostics (dota): {'per_round': [94.15821501014199], 'per_segment': [94.15821501014199], 'stale_cache': None, 'trust_weight': 0.3}
+---- dota accuracy on caltech101 continual stream: 94.16 | recovery@200: - | per round: [94.16] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-13 21:57:48,589 Processing caltech101 dataset.
+2026-11-13 21:57:48,618 
+Running dataset configurations:
+2026-11-13 21:57:48,621 {'epsilon': 0.002, 'sigma': 0.002, 'eta': 0.3, 'rho': 0.02, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-13 21:58:00,151 Last 1000 samples' accuracies - Fusion: 93.60% | Overall accuracies - Fusion: 93.60% 
+2026-11-13 21:58:10,496 Last 1000 samples' accuracies - Fusion: 94.20% | Overall accuracies - Fusion: 93.90% 
+[segment 1/1] caltech101@0 round 0: accuracy 94.16
+2026-11-13 21:58:15,309 {'overall_fusion_accuracy': 94.15821501014199, 'recent_fusion_accuracy': 94.7}
+caltech101 results (dota-decay): {'accuracy': 94.15821501014199, 'recovery': None}
+caltech101 diagnostics (dota-decay): {'per_round': [94.15821501014199], 'per_segment': [94.15821501014199], 'stale_cache': None, 'trust_weight': 0.3, 'c_fit_mean': 20.07333755493164}
+---- dota-decay accuracy on caltech101 continual stream: 94.16 | recovery@200: - | per round: [94.16] ----
+
+######## dataset: dtd ########
+protocol: single (TDA order, seed 1)
+
+==== method: clip (tda_runner.main) ====
+Processing dtd dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 3.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/dtd/split_zhou_DescribableTextures.json
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 43.36. ----
+
+[segment 1/1] dtd@0 round 0: accuracy 44.44
+---- TDA's test accuracy: 44.44. ----
+
+stream: 1 segments, 1 distinct domains, 1692 images; order: dtd@0
+dtd results (clip): {'accuracy': 44.44444444444444, 'recovery': None}
+dtd diagnostics (clip): {'per_round': [44.44444444444444], 'per_segment': [44.44444444444444], 'stale_cache': None}
+---- clip accuracy on dtd continual stream: 44.44 | recovery@200: - | per round: [44.44] ----
+
+==== method: dota (dota.main) ====
+2026-11-13 21:58:30,201 Processing dtd dataset.
+2026-11-13 21:58:30,232 
+Running dataset configurations:
+2026-11-13 21:58:30,235 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.3, 'rho': 0.02}
+2026-11-13 21:58:40,675 Last 1000 samples' accuracies - Fusion: 46.10% | Overall accuracies - Fusion: 46.10% 
+[segment 1/1] dtd@0 round 0: accuracy 47.75
+2026-11-13 21:58:47,286 {'overall_fusion_accuracy': 47.75413711583924, 'recent_fusion_accuracy': 49.2}
+dtd results (dota): {'accuracy': 47.75413711583924, 'recovery': None}
+dtd diagnostics (dota): {'per_round': [47.75413711583924], 'per_segment': [47.75413711583924], 'stale_cache': None, 'trust_weight': 0.3}
+---- dota accuracy on dtd continual stream: 47.75 | recovery@200: - | per round: [47.75] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-13 21:58:49,368 Processing dtd dataset.
+2026-11-13 21:58:49,398 
+Running dataset configurations:
+2026-11-13 21:58:49,401 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.3, 'rho': 0.02, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-13 21:58:59,897 Last 1000 samples' accuracies - Fusion: 45.90% | Overall accuracies - Fusion: 45.90% 
+[segment 1/1] dtd@0 round 0: accuracy 47.70
+2026-11-13 21:59:06,507 {'overall_fusion_accuracy': 47.695035460992905, 'recent_fusion_accuracy': 49.3}
+dtd results (dota-decay): {'accuracy': 47.695035460992905, 'recovery': None}
+dtd diagnostics (dota-decay): {'per_round': [47.695035460992905], 'per_segment': [47.695035460992905], 'stale_cache': None, 'trust_weight': 0.3, 'c_fit_mean': 31.25762939453125}
+---- dota-decay accuracy on dtd continual stream: 47.70 | recovery@200: - | per round: [47.7] ----
+
+######## dataset: eurosat ########
+protocol: single (TDA order, seed 1)
+
+==== method: clip (tda_runner.main) ====
+Processing eurosat dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/eurosat/split_zhou_EuroSAT.json
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 46.25. ----
+
+---- TDA's test accuracy: 47.58. ----
+
+---- TDA's test accuracy: 47.22. ----
+
+---- TDA's test accuracy: 47.51. ----
+
+---- TDA's test accuracy: 47.61. ----
+
+---- TDA's test accuracy: 47.74. ----
+
+---- TDA's test accuracy: 47.38. ----
+
+---- TDA's test accuracy: 47.49. ----
+
+[segment 1/1] eurosat@0 round 0: accuracy 47.57
+---- TDA's test accuracy: 47.57. ----
+
+stream: 1 segments, 1 distinct domains, 8100 images; order: eurosat@0
+eurosat results (clip): {'accuracy': 47.5679012345679, 'recovery': None}
+eurosat diagnostics (clip): {'per_round': [47.5679012345679], 'per_segment': [47.5679012345679], 'stale_cache': None}
+---- clip accuracy on eurosat continual stream: 47.57 | recovery@200: - | per round: [47.57] ----
+
+==== method: dota (dota.main) ====
+2026-11-13 21:59:56,865 Processing eurosat dataset.
+2026-11-13 21:59:56,894 
+Running dataset configurations:
+2026-11-13 21:59:56,896 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 3, 'rho': 0.05}
+2026-11-13 22:00:06,777 Last 1000 samples' accuracies - Fusion: 59.50% | Overall accuracies - Fusion: 59.50% 
+2026-11-13 22:00:15,820 Last 1000 samples' accuracies - Fusion: 64.60% | Overall accuracies - Fusion: 62.05% 
+2026-11-13 22:00:24,840 Last 1000 samples' accuracies - Fusion: 63.80% | Overall accuracies - Fusion: 62.63% 
+2026-11-13 22:00:33,901 Last 1000 samples' accuracies - Fusion: 63.30% | Overall accuracies - Fusion: 62.80% 
+2026-11-13 22:00:42,917 Last 1000 samples' accuracies - Fusion: 65.10% | Overall accuracies - Fusion: 63.26% 
+2026-11-13 22:00:51,923 Last 1000 samples' accuracies - Fusion: 63.60% | Overall accuracies - Fusion: 63.32% 
+2026-11-13 22:01:00,951 Last 1000 samples' accuracies - Fusion: 60.70% | Overall accuracies - Fusion: 62.94% 
+2026-11-13 22:01:09,993 Last 1000 samples' accuracies - Fusion: 63.10% | Overall accuracies - Fusion: 62.96% 
+[segment 1/1] eurosat@0 round 0: accuracy 62.98
+2026-11-13 22:01:10,977 {'overall_fusion_accuracy': 62.97530864197531, 'recent_fusion_accuracy': 63.6}
+eurosat results (dota): {'accuracy': 62.97530864197532, 'recovery': None}
+eurosat diagnostics (dota): {'per_round': [62.97530864197532], 'per_segment': [62.97530864197532], 'stale_cache': None, 'trust_weight': 3}
+---- dota accuracy on eurosat continual stream: 62.98 | recovery@200: - | per round: [62.98] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-13 22:01:13,064 Processing eurosat dataset.
+2026-11-13 22:01:13,095 
+Running dataset configurations:
+2026-11-13 22:01:13,097 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 3, 'rho': 0.05, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-13 22:01:23,019 Last 1000 samples' accuracies - Fusion: 59.70% | Overall accuracies - Fusion: 59.70% 
+2026-11-13 22:01:32,118 Last 1000 samples' accuracies - Fusion: 65.00% | Overall accuracies - Fusion: 62.35% 
+2026-11-13 22:01:41,197 Last 1000 samples' accuracies - Fusion: 64.20% | Overall accuracies - Fusion: 62.97% 
+2026-11-13 22:01:50,276 Last 1000 samples' accuracies - Fusion: 62.60% | Overall accuracies - Fusion: 62.88% 
+2026-11-13 22:01:59,332 Last 1000 samples' accuracies - Fusion: 65.00% | Overall accuracies - Fusion: 63.30% 
+2026-11-13 22:02:08,390 Last 1000 samples' accuracies - Fusion: 64.00% | Overall accuracies - Fusion: 63.42% 
+2026-11-13 22:02:17,475 Last 1000 samples' accuracies - Fusion: 59.60% | Overall accuracies - Fusion: 62.87% 
+2026-11-13 22:02:26,551 Last 1000 samples' accuracies - Fusion: 61.90% | Overall accuracies - Fusion: 62.75% 
+[segment 1/1] eurosat@0 round 0: accuracy 62.73
+2026-11-13 22:02:27,547 {'overall_fusion_accuracy': 62.72839506172839, 'recent_fusion_accuracy': 62.1}
+eurosat results (dota-decay): {'accuracy': 62.72839506172839, 'recovery': None}
+eurosat diagnostics (dota-decay): {'per_round': [62.72839506172839], 'per_segment': [62.72839506172839], 'stale_cache': None, 'trust_weight': 3, 'c_fit_mean': 401.2964782714844}
+---- dota-decay accuracy on eurosat continual stream: 62.73 | recovery@200: - | per round: [62.73] ----
+
+######## dataset: oxford_flowers ########
+protocol: single (TDA order, seed 1)
+
+==== method: clip (tda_runner.main) ====
+Processing oxford_flowers dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 5.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/oxford_flowers/split_zhou_OxfordFlowers.json
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 71.13. ----
+
+---- TDA's test accuracy: 71.11. ----
+
+[segment 1/1] oxford_flowers@0 round 0: accuracy 71.30
+---- TDA's test accuracy: 71.30. ----
+
+stream: 1 segments, 1 distinct domains, 2463 images; order: oxford_flowers@0
+oxford_flowers results (clip): {'accuracy': 71.29516849370687, 'recovery': None}
+oxford_flowers diagnostics (clip): {'per_round': [71.29516849370687], 'per_segment': [71.29516849370687], 'stale_cache': None}
+---- clip accuracy on oxford_flowers continual stream: 71.30 | recovery@200: - | per round: [71.3] ----
+
+==== method: dota (dota.main) ====
+2026-11-13 22:02:46,878 Processing oxford_flowers dataset.
+2026-11-13 22:02:46,900 
+Running dataset configurations:
+2026-11-13 22:02:46,902 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.2, 'rho': 0.02}
+2026-11-13 22:02:58,294 Last 1000 samples' accuracies - Fusion: 73.60% | Overall accuracies - Fusion: 73.60% 
+2026-11-13 22:03:08,327 Last 1000 samples' accuracies - Fusion: 75.20% | Overall accuracies - Fusion: 74.40% 
+[segment 1/1] oxford_flowers@0 round 0: accuracy 75.15
+2026-11-13 22:03:13,066 {'overall_fusion_accuracy': 75.15225334957368, 'recent_fusion_accuracy': 77.2}
+oxford_flowers results (dota): {'accuracy': 75.1522533495737, 'recovery': None}
+oxford_flowers diagnostics (dota): {'per_round': [75.1522533495737], 'per_segment': [75.1522533495737], 'stale_cache': None, 'trust_weight': 0.2}
+---- dota accuracy on oxford_flowers continual stream: 75.15 | recovery@200: - | per round: [75.15] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-13 22:03:15,135 Processing oxford_flowers dataset.
+2026-11-13 22:03:15,164 
+Running dataset configurations:
+2026-11-13 22:03:15,166 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.2, 'rho': 0.02, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-13 22:03:26,514 Last 1000 samples' accuracies - Fusion: 74.00% | Overall accuracies - Fusion: 74.00% 
+2026-11-13 22:03:36,992 Last 1000 samples' accuracies - Fusion: 75.40% | Overall accuracies - Fusion: 74.70% 
+[segment 1/1] oxford_flowers@0 round 0: accuracy 75.36
+2026-11-13 22:03:41,755 {'overall_fusion_accuracy': 75.35525781567195, 'recent_fusion_accuracy': 77.1}
+oxford_flowers results (dota-decay): {'accuracy': 75.35525781567195, 'recovery': None}
+oxford_flowers diagnostics (dota-decay): {'per_round': [75.35525781567195], 'per_segment': [75.35525781567195], 'stale_cache': None, 'trust_weight': 0.2, 'c_fit_mean': 19.6799259185791}
+---- dota-decay accuracy on oxford_flowers continual stream: 75.36 | recovery@200: - | per round: [75.36] ----
+
+######## dataset: ucf101 ########
+protocol: single (TDA order, seed 1)
+
+==== method: clip (tda_runner.main) ====
+Processing ucf101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 3.0, 'beta': 8.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/ucf101/split_zhou_UCF101.json
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 65.23. ----
+
+---- TDA's test accuracy: 65.87. ----
+
+---- TDA's test accuracy: 66.81. ----
+
+[segment 1/1] ucf101@0 round 0: accuracy 66.77
+---- TDA's test accuracy: 66.77. ----
+
+stream: 1 segments, 1 distinct domains, 3783 images; order: ucf101@0
+ucf101 results (clip): {'accuracy': 66.77240285487707, 'recovery': None}
+ucf101 diagnostics (clip): {'per_round': [66.77240285487707], 'per_segment': [66.77240285487707], 'stale_cache': None}
+---- clip accuracy on ucf101 continual stream: 66.77 | recovery@200: - | per round: [66.77] ----
+
+==== method: dota (dota.main) ====
+2026-11-13 22:04:08,073 Processing ucf101 dataset.
+2026-11-13 22:04:08,101 
+Running dataset configurations:
+2026-11-13 22:04:08,103 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.4, 'rho': 0.02}
+2026-11-13 22:04:19,629 Last 1000 samples' accuracies - Fusion: 68.40% | Overall accuracies - Fusion: 68.40% 
+2026-11-13 22:04:29,916 Last 1000 samples' accuracies - Fusion: 74.70% | Overall accuracies - Fusion: 71.55% 
+2026-11-13 22:04:40,183 Last 1000 samples' accuracies - Fusion: 73.80% | Overall accuracies - Fusion: 72.30% 
+[segment 1/1] ucf101@0 round 0: accuracy 72.61
+2026-11-13 22:04:48,311 {'overall_fusion_accuracy': 72.61432725350251, 'recent_fusion_accuracy': 73.6}
+ucf101 results (dota): {'accuracy': 72.61432725350251, 'recovery': None}
+ucf101 diagnostics (dota): {'per_round': [72.61432725350251], 'per_segment': [72.61432725350251], 'stale_cache': None, 'trust_weight': 0.4}
+---- dota accuracy on ucf101 continual stream: 72.61 | recovery@200: - | per round: [72.61] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-13 22:04:50,396 Processing ucf101 dataset.
+2026-11-13 22:04:50,428 
+Running dataset configurations:
+2026-11-13 22:04:50,431 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.4, 'rho': 0.02, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-13 22:05:01,919 Last 1000 samples' accuracies - Fusion: 68.30% | Overall accuracies - Fusion: 68.30% 
+2026-11-13 22:05:12,195 Last 1000 samples' accuracies - Fusion: 74.50% | Overall accuracies - Fusion: 71.40% 
+2026-11-13 22:05:22,494 Last 1000 samples' accuracies - Fusion: 73.80% | Overall accuracies - Fusion: 72.20% 
+[segment 1/1] ucf101@0 round 0: accuracy 72.59
+2026-11-13 22:05:30,598 {'overall_fusion_accuracy': 72.5878932064499, 'recent_fusion_accuracy': 73.8}
+ucf101 results (dota-decay): {'accuracy': 72.5878932064499, 'recovery': None}
+ucf101 diagnostics (dota-decay): {'per_round': [72.5878932064499], 'per_segment': [72.5878932064499], 'stale_cache': None, 'trust_weight': 0.4, 'c_fit_mean': 26.746417999267578}
+---- dota-decay accuracy on ucf101 continual stream: 72.59 | recovery@200: - | per round: [72.59] ----
+
+######## dataset: oxford_pets ########
+protocol: single (TDA order, seed 1)
+
+==== method: clip (tda_runner.main) ====
+Processing oxford_pets dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 7.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/oxford_pets/split_zhou_OxfordPets.json
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 88.01. ----
+
+---- TDA's test accuracy: 87.56. ----
+
+---- TDA's test accuracy: 89.04. ----
+
+[segment 1/1] oxford_pets@0 round 0: accuracy 89.10
+---- TDA's test accuracy: 89.10. ----
+
+stream: 1 segments, 1 distinct domains, 3669 images; order: oxford_pets@0
+oxford_pets results (clip): {'accuracy': 89.09784682474789, 'recovery': None}
+oxford_pets diagnostics (clip): {'per_round': [89.09784682474789], 'per_segment': [89.09784682474789], 'stale_cache': None}
+---- clip accuracy on oxford_pets continual stream: 89.10 | recovery@200: - | per round: [89.1] ----
+
+==== method: dota (dota.main) ====
+2026-11-13 22:05:56,596 Processing oxford_pets dataset.
+2026-11-13 22:05:56,625 
+Running dataset configurations:
+2026-11-13 22:05:56,628 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.3, 'rho': 0.02}
+2026-11-13 22:06:06,793 Last 1000 samples' accuracies - Fusion: 90.30% | Overall accuracies - Fusion: 90.30% 
+2026-11-13 22:06:16,031 Last 1000 samples' accuracies - Fusion: 90.80% | Overall accuracies - Fusion: 90.55% 
+2026-11-13 22:06:25,287 Last 1000 samples' accuracies - Fusion: 94.60% | Overall accuracies - Fusion: 91.90% 
+[segment 1/1] oxford_pets@0 round 0: accuracy 92.01
+2026-11-13 22:06:31,562 {'overall_fusion_accuracy': 92.01417279912783, 'recent_fusion_accuracy': 94.1}
+oxford_pets results (dota): {'accuracy': 92.01417279912782, 'recovery': None}
+oxford_pets diagnostics (dota): {'per_round': [92.01417279912782], 'per_segment': [92.01417279912782], 'stale_cache': None, 'trust_weight': 0.3}
+---- dota accuracy on oxford_pets continual stream: 92.01 | recovery@200: - | per round: [92.01] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-13 22:06:33,656 Processing oxford_pets dataset.
+2026-11-13 22:06:33,687 
+Running dataset configurations:
+2026-11-13 22:06:33,690 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.3, 'rho': 0.02, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-13 22:06:43,979 Last 1000 samples' accuracies - Fusion: 90.20% | Overall accuracies - Fusion: 90.20% 
+2026-11-13 22:06:53,273 Last 1000 samples' accuracies - Fusion: 90.80% | Overall accuracies - Fusion: 90.50% 
+2026-11-13 22:07:02,579 Last 1000 samples' accuracies - Fusion: 94.70% | Overall accuracies - Fusion: 91.90% 
+[segment 1/1] oxford_pets@0 round 0: accuracy 91.96
+2026-11-13 22:07:08,868 {'overall_fusion_accuracy': 91.95966203325156, 'recent_fusion_accuracy': 94.0}
+oxford_pets results (dota-decay): {'accuracy': 91.95966203325156, 'recovery': None}
+oxford_pets diagnostics (dota-decay): {'per_round': [91.95966203325156], 'per_segment': [91.95966203325156], 'stale_cache': None, 'trust_weight': 0.3, 'c_fit_mean': 70.74679565429688}
+---- dota-decay accuracy on oxford_pets continual stream: 91.96 | recovery@200: - | per round: [91.96] ----
+
+######## dataset: fgvc ########
+protocol: single (TDA order, seed 1)
+
+==== method: clip (tda_runner.main) ====
+Processing fgvc dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 2.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 24.38. ----
+
+---- TDA's test accuracy: 24.14. ----
+
+---- TDA's test accuracy: 24.83. ----
+
+[segment 1/1] fgvc@0 round 0: accuracy 24.84
+---- TDA's test accuracy: 24.84. ----
+
+stream: 1 segments, 1 distinct domains, 3333 images; order: fgvc@0
+fgvc results (clip): {'accuracy': 24.842484248424842, 'recovery': None}
+fgvc diagnostics (clip): {'per_round': [24.842484248424842], 'per_segment': [24.842484248424842], 'stale_cache': None}
+---- clip accuracy on fgvc continual stream: 24.84 | recovery@200: - | per round: [24.84] ----
+
+==== method: dota (dota.main) ====
+2026-11-13 22:07:36,137 Processing fgvc dataset.
+2026-11-13 22:07:36,166 
+Running dataset configurations:
+2026-11-13 22:07:36,168 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.2, 'rho': 0.01}
+2026-11-13 22:07:47,910 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 24.80% 
+2026-11-13 22:07:58,428 Last 1000 samples' accuracies - Fusion: 24.70% | Overall accuracies - Fusion: 24.75% 
+2026-11-13 22:08:08,940 Last 1000 samples' accuracies - Fusion: 28.10% | Overall accuracies - Fusion: 25.87% 
+[segment 1/1] fgvc@0 round 0: accuracy 26.01
+2026-11-13 22:08:12,519 {'overall_fusion_accuracy': 26.01260126012601, 'recent_fusion_accuracy': 27.0}
+fgvc results (dota): {'accuracy': 26.01260126012601, 'recovery': None}
+fgvc diagnostics (dota): {'per_round': [26.01260126012601], 'per_segment': [26.01260126012601], 'stale_cache': None, 'trust_weight': 0.2}
+---- dota accuracy on fgvc continual stream: 26.01 | recovery@200: - | per round: [26.01] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-13 22:08:14,604 Processing fgvc dataset.
+2026-11-13 22:08:14,632 
+Running dataset configurations:
+2026-11-13 22:08:14,634 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.2, 'rho': 0.01, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-13 22:08:26,479 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 24.80% 
+2026-11-13 22:08:37,033 Last 1000 samples' accuracies - Fusion: 24.40% | Overall accuracies - Fusion: 24.60% 
+2026-11-13 22:08:47,570 Last 1000 samples' accuracies - Fusion: 28.10% | Overall accuracies - Fusion: 25.77% 
+[segment 1/1] fgvc@0 round 0: accuracy 25.86
+2026-11-13 22:08:51,164 {'overall_fusion_accuracy': 25.862586258625864, 'recent_fusion_accuracy': 26.7}
+fgvc results (dota-decay): {'accuracy': 25.862586258625864, 'recovery': None}
+fgvc diagnostics (dota-decay): {'per_round': [25.862586258625864], 'per_segment': [25.862586258625864], 'stale_cache': None, 'trust_weight': 0.2, 'c_fit_mean': 24.84354019165039}
+---- dota-decay accuracy on fgvc continual stream: 25.86 | recovery@200: - | per round: [25.86] ----
+
+######## dataset: food101 ########
+protocol: single (TDA order, seed 1)
+
+==== method: clip (tda_runner.main) ====
+Processing food101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 1.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/food-101/split_zhou_Food101.json
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 85.41. ----
+
+---- TDA's test accuracy: 85.76. ----
+
+---- TDA's test accuracy: 85.40. ----
+
+---- TDA's test accuracy: 85.75. ----
+
+---- TDA's test accuracy: 85.62. ----
+
+---- TDA's test accuracy: 85.45. ----
+
+---- TDA's test accuracy: 85.44. ----
+
+---- TDA's test accuracy: 85.58. ----
+
+---- TDA's test accuracy: 85.65. ----
+
+---- TDA's test accuracy: 85.68. ----
+
+---- TDA's test accuracy: 85.83. ----
+
+---- TDA's test accuracy: 85.96. ----
+
+---- TDA's test accuracy: 86.02. ----
+
+---- TDA's test accuracy: 86.02. ----
+
+---- TDA's test accuracy: 85.99. ----
+
+---- TDA's test accuracy: 86.01. ----
+
+---- TDA's test accuracy: 85.95. ----
+
+---- TDA's test accuracy: 86.02. ----
+
+---- TDA's test accuracy: 86.03. ----
+
+---- TDA's test accuracy: 86.06. ----
+
+---- TDA's test accuracy: 86.02. ----
+
+---- TDA's test accuracy: 86.03. ----
+
+---- TDA's test accuracy: 85.97. ----
+
+---- TDA's test accuracy: 85.92. ----
+
+---- TDA's test accuracy: 85.94. ----
+
+---- TDA's test accuracy: 85.95. ----
+
+---- TDA's test accuracy: 85.97. ----
+
+---- TDA's test accuracy: 86.01. ----
+
+---- TDA's test accuracy: 86.01. ----
+
+---- TDA's test accuracy: 86.08. ----
+
+[segment 1/1] food101@0 round 0: accuracy 86.10
+---- TDA's test accuracy: 86.10. ----
+
+stream: 1 segments, 1 distinct domains, 30300 images; order: food101@0
+food101 results (clip): {'accuracy': 86.0957095709571, 'recovery': None}
+food101 diagnostics (clip): {'per_round': [86.0957095709571], 'per_segment': [86.0957095709571], 'stale_cache': None}
+---- clip accuracy on food101 continual stream: 86.10 | recovery@200: - | per round: [86.1] ----
+
+==== method: dota (dota.main) ====
+2026-11-13 22:11:52,041 Processing food101 dataset.
+2026-11-13 22:11:52,072 
+Running dataset configurations:
+2026-11-13 22:11:52,075 {'epsilon': 4e-05, 'sigma': 0.002, 'eta': 0.1, 'rho': 0.01}
+2026-11-13 22:12:03,792 Last 1000 samples' accuracies - Fusion: 85.50% | Overall accuracies - Fusion: 85.50% 
+2026-11-13 22:12:14,313 Last 1000 samples' accuracies - Fusion: 86.60% | Overall accuracies - Fusion: 86.05% 
+2026-11-13 22:12:24,795 Last 1000 samples' accuracies - Fusion: 86.40% | Overall accuracies - Fusion: 86.17% 
+2026-11-13 22:12:35,303 Last 1000 samples' accuracies - Fusion: 87.80% | Overall accuracies - Fusion: 86.58% 
+2026-11-13 22:12:45,775 Last 1000 samples' accuracies - Fusion: 86.50% | Overall accuracies - Fusion: 86.56% 
+2026-11-13 22:12:56,249 Last 1000 samples' accuracies - Fusion: 86.30% | Overall accuracies - Fusion: 86.52% 
+2026-11-13 22:13:06,775 Last 1000 samples' accuracies - Fusion: 86.50% | Overall accuracies - Fusion: 86.51% 
+2026-11-13 22:13:17,296 Last 1000 samples' accuracies - Fusion: 87.50% | Overall accuracies - Fusion: 86.64% 
+2026-11-13 22:13:27,785 Last 1000 samples' accuracies - Fusion: 87.70% | Overall accuracies - Fusion: 86.76% 
+2026-11-13 22:13:38,219 Last 1000 samples' accuracies - Fusion: 86.50% | Overall accuracies - Fusion: 86.73% 
+2026-11-13 22:13:48,424 Last 1000 samples' accuracies - Fusion: 88.20% | Overall accuracies - Fusion: 86.86% 
+2026-11-13 22:13:58,558 Last 1000 samples' accuracies - Fusion: 88.20% | Overall accuracies - Fusion: 86.97% 
+2026-11-13 22:14:08,692 Last 1000 samples' accuracies - Fusion: 87.50% | Overall accuracies - Fusion: 87.02% 
+2026-11-13 22:14:18,831 Last 1000 samples' accuracies - Fusion: 86.50% | Overall accuracies - Fusion: 86.98% 
+2026-11-13 22:14:28,977 Last 1000 samples' accuracies - Fusion: 87.50% | Overall accuracies - Fusion: 87.01% 
+2026-11-13 22:14:39,089 Last 1000 samples' accuracies - Fusion: 86.90% | Overall accuracies - Fusion: 87.01% 
+2026-11-13 22:14:49,363 Last 1000 samples' accuracies - Fusion: 86.30% | Overall accuracies - Fusion: 86.96% 
+2026-11-13 22:14:59,795 Last 1000 samples' accuracies - Fusion: 89.10% | Overall accuracies - Fusion: 87.08% 
+2026-11-13 22:15:10,265 Last 1000 samples' accuracies - Fusion: 86.10% | Overall accuracies - Fusion: 87.03% 
+2026-11-13 22:15:20,711 Last 1000 samples' accuracies - Fusion: 86.80% | Overall accuracies - Fusion: 87.02% 
+2026-11-13 22:15:31,173 Last 1000 samples' accuracies - Fusion: 86.40% | Overall accuracies - Fusion: 86.99% 
+2026-11-13 22:15:41,560 Last 1000 samples' accuracies - Fusion: 87.00% | Overall accuracies - Fusion: 86.99% 
+2026-11-13 22:15:51,949 Last 1000 samples' accuracies - Fusion: 87.20% | Overall accuracies - Fusion: 87.00% 
+2026-11-13 22:16:02,421 Last 1000 samples' accuracies - Fusion: 86.30% | Overall accuracies - Fusion: 86.97% 
+2026-11-13 22:16:12,891 Last 1000 samples' accuracies - Fusion: 86.90% | Overall accuracies - Fusion: 86.97% 
+2026-11-13 22:16:23,361 Last 1000 samples' accuracies - Fusion: 87.40% | Overall accuracies - Fusion: 86.98% 
+2026-11-13 22:16:33,860 Last 1000 samples' accuracies - Fusion: 87.90% | Overall accuracies - Fusion: 87.02% 
+2026-11-13 22:16:44,248 Last 1000 samples' accuracies - Fusion: 87.70% | Overall accuracies - Fusion: 87.04% 
+2026-11-13 22:16:54,621 Last 1000 samples' accuracies - Fusion: 86.60% | Overall accuracies - Fusion: 87.03% 
+2026-11-13 22:17:04,995 Last 1000 samples' accuracies - Fusion: 88.50% | Overall accuracies - Fusion: 87.08% 
+[segment 1/1] food101@0 round 0: accuracy 87.08
+2026-11-13 22:17:08,154 {'overall_fusion_accuracy': 87.08250825082509, 'recent_fusion_accuracy': 87.2}
+food101 results (dota): {'accuracy': 87.08250825082509, 'recovery': None}
+food101 diagnostics (dota): {'per_round': [87.08250825082509], 'per_segment': [87.08250825082509], 'stale_cache': None, 'trust_weight': 0.1}
+---- dota accuracy on food101 continual stream: 87.08 | recovery@200: - | per round: [87.08] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-13 22:17:10,246 Processing food101 dataset.
+2026-11-13 22:17:10,277 
+Running dataset configurations:
+2026-11-13 22:17:10,279 {'epsilon': 4e-05, 'sigma': 0.002, 'eta': 0.1, 'rho': 0.01, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-13 22:17:21,723 Last 1000 samples' accuracies - Fusion: 85.60% | Overall accuracies - Fusion: 85.60% 
+2026-11-13 22:17:31,931 Last 1000 samples' accuracies - Fusion: 86.70% | Overall accuracies - Fusion: 86.15% 
+2026-11-13 22:17:42,144 Last 1000 samples' accuracies - Fusion: 86.20% | Overall accuracies - Fusion: 86.17% 
+2026-11-13 22:17:52,380 Last 1000 samples' accuracies - Fusion: 87.60% | Overall accuracies - Fusion: 86.53% 
+2026-11-13 22:18:02,627 Last 1000 samples' accuracies - Fusion: 86.50% | Overall accuracies - Fusion: 86.52% 
+2026-11-13 22:18:12,881 Last 1000 samples' accuracies - Fusion: 86.00% | Overall accuracies - Fusion: 86.43% 
+2026-11-13 22:18:23,078 Last 1000 samples' accuracies - Fusion: 86.80% | Overall accuracies - Fusion: 86.49% 
+2026-11-13 22:18:33,275 Last 1000 samples' accuracies - Fusion: 87.40% | Overall accuracies - Fusion: 86.60% 
+2026-11-13 22:18:43,516 Last 1000 samples' accuracies - Fusion: 87.20% | Overall accuracies - Fusion: 86.67% 
+2026-11-13 22:18:53,801 Last 1000 samples' accuracies - Fusion: 86.20% | Overall accuracies - Fusion: 86.62% 
+2026-11-13 22:19:04,044 Last 1000 samples' accuracies - Fusion: 87.90% | Overall accuracies - Fusion: 86.74% 
+2026-11-13 22:19:14,256 Last 1000 samples' accuracies - Fusion: 88.10% | Overall accuracies - Fusion: 86.85% 
+2026-11-13 22:19:24,509 Last 1000 samples' accuracies - Fusion: 86.90% | Overall accuracies - Fusion: 86.85% 
+2026-11-13 22:19:34,785 Last 1000 samples' accuracies - Fusion: 86.50% | Overall accuracies - Fusion: 86.83% 
+2026-11-13 22:19:45,063 Last 1000 samples' accuracies - Fusion: 87.50% | Overall accuracies - Fusion: 86.87% 
+2026-11-13 22:19:55,347 Last 1000 samples' accuracies - Fusion: 86.90% | Overall accuracies - Fusion: 86.88% 
+2026-11-13 22:20:05,577 Last 1000 samples' accuracies - Fusion: 86.20% | Overall accuracies - Fusion: 86.84% 
+2026-11-13 22:20:15,816 Last 1000 samples' accuracies - Fusion: 89.10% | Overall accuracies - Fusion: 86.96% 
+2026-11-13 22:20:26,071 Last 1000 samples' accuracies - Fusion: 86.30% | Overall accuracies - Fusion: 86.93% 
+2026-11-13 22:20:36,296 Last 1000 samples' accuracies - Fusion: 86.80% | Overall accuracies - Fusion: 86.92% 
+2026-11-13 22:20:46,561 Last 1000 samples' accuracies - Fusion: 86.40% | Overall accuracies - Fusion: 86.90% 
+2026-11-13 22:20:56,776 Last 1000 samples' accuracies - Fusion: 86.90% | Overall accuracies - Fusion: 86.90% 
+2026-11-13 22:21:06,990 Last 1000 samples' accuracies - Fusion: 87.50% | Overall accuracies - Fusion: 86.92% 
+2026-11-13 22:21:17,234 Last 1000 samples' accuracies - Fusion: 86.40% | Overall accuracies - Fusion: 86.90% 
+2026-11-13 22:21:27,467 Last 1000 samples' accuracies - Fusion: 86.60% | Overall accuracies - Fusion: 86.89% 
+2026-11-13 22:21:37,679 Last 1000 samples' accuracies - Fusion: 87.40% | Overall accuracies - Fusion: 86.91% 
+2026-11-13 22:21:47,886 Last 1000 samples' accuracies - Fusion: 87.70% | Overall accuracies - Fusion: 86.94% 
+2026-11-13 22:21:58,101 Last 1000 samples' accuracies - Fusion: 88.20% | Overall accuracies - Fusion: 86.98% 
+2026-11-13 22:22:08,334 Last 1000 samples' accuracies - Fusion: 86.80% | Overall accuracies - Fusion: 86.98% 
+2026-11-13 22:22:18,582 Last 1000 samples' accuracies - Fusion: 88.30% | Overall accuracies - Fusion: 87.02% 
+[segment 1/1] food101@0 round 0: accuracy 87.04
+2026-11-13 22:22:21,764 {'overall_fusion_accuracy': 87.03630363036304, 'recent_fusion_accuracy': 87.4}
+food101 results (dota-decay): {'accuracy': 87.03630363036304, 'recovery': None}
+food101 diagnostics (dota-decay): {'per_round': [87.03630363036304], 'per_segment': [87.03630363036304], 'stale_cache': None, 'trust_weight': 0.1, 'c_fit_mean': 49.39772033691406}
+---- dota-decay accuracy on food101 continual stream: 87.04 | recovery@200: - | per round: [87.04] ----
+
+######## dataset: A ########
+protocol: single (TDA order, seed 1)
+
+==== method: clip (tda_runner.main) ====
+Processing A dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 60.54. ----
+
+---- TDA's test accuracy: 60.62. ----
+
+---- TDA's test accuracy: 60.08. ----
+
+---- TDA's test accuracy: 60.06. ----
+
+---- TDA's test accuracy: 60.03. ----
+
+---- TDA's test accuracy: 59.71. ----
+
+[segment 1/1] A@0 round 0: accuracy 59.82
+---- TDA's test accuracy: 59.82. ----
+
+stream: 1 segments, 1 distinct domains, 6862 images; order: A@0
+A results (clip): {'accuracy': 59.822209268434854, 'recovery': None}
+A diagnostics (clip): {'per_round': [59.822209268434854], 'per_segment': [59.822209268434854], 'stale_cache': None}
+---- clip accuracy on A continual stream: 59.82 | recovery@200: - | per round: [59.82] ----
+
+==== method: dota (dota.main) ====
+2026-11-13 22:41:22,771 Processing A dataset.
+2026-11-13 22:41:22,803 
+Running dataset configurations:
+2026-11-13 22:41:22,805 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.5, 'rho': 0.02}
+2026-11-13 22:44:11,342 Last 1000 samples' accuracies - Fusion: 61.30% | Overall accuracies - Fusion: 61.30% 
+2026-11-13 22:46:55,978 Last 1000 samples' accuracies - Fusion: 62.00% | Overall accuracies - Fusion: 61.65% 
+2026-11-13 22:49:39,853 Last 1000 samples' accuracies - Fusion: 60.30% | Overall accuracies - Fusion: 61.20% 
+2026-11-13 22:52:25,601 Last 1000 samples' accuracies - Fusion: 62.10% | Overall accuracies - Fusion: 61.42% 
+2026-11-13 22:55:10,257 Last 1000 samples' accuracies - Fusion: 61.20% | Overall accuracies - Fusion: 61.38% 
+2026-11-13 22:57:55,790 Last 1000 samples' accuracies - Fusion: 61.70% | Overall accuracies - Fusion: 61.43% 
+[segment 1/1] A@0 round 0: accuracy 61.56
+2026-11-13 23:00:18,311 {'overall_fusion_accuracy': 61.556397551734186, 'recent_fusion_accuracy': 63.5}
+A results (dota): {'accuracy': 61.556397551734186, 'recovery': None}
+A diagnostics (dota): {'per_round': [61.556397551734186], 'per_segment': [61.556397551734186], 'stale_cache': None, 'trust_weight': 0.5}
+---- dota accuracy on A continual stream: 61.56 | recovery@200: - | per round: [61.56] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-13 23:00:20,418 Processing A dataset.
+2026-11-13 23:00:20,448 
+Running dataset configurations:
+2026-11-13 23:00:20,451 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.5, 'rho': 0.02, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-13 23:03:06,977 Last 1000 samples' accuracies - Fusion: 61.30% | Overall accuracies - Fusion: 61.30% 
+2026-11-13 23:05:53,518 Last 1000 samples' accuracies - Fusion: 62.10% | Overall accuracies - Fusion: 61.70% 
+2026-11-13 23:08:37,326 Last 1000 samples' accuracies - Fusion: 60.20% | Overall accuracies - Fusion: 61.20% 
+2026-11-13 23:11:20,237 Last 1000 samples' accuracies - Fusion: 62.10% | Overall accuracies - Fusion: 61.42% 
+2026-11-13 23:14:05,533 Last 1000 samples' accuracies - Fusion: 61.70% | Overall accuracies - Fusion: 61.48% 
+2026-11-13 23:16:49,045 Last 1000 samples' accuracies - Fusion: 61.50% | Overall accuracies - Fusion: 61.48% 
+[segment 1/1] A@0 round 0: accuracy 61.64
+2026-11-13 23:19:12,057 {'overall_fusion_accuracy': 61.64383561643836, 'recent_fusion_accuracy': 63.7}
+A results (dota-decay): {'accuracy': 61.64383561643836, 'recovery': None}
+A diagnostics (dota-decay): {'per_round': [61.64383561643836], 'per_segment': [61.64383561643836], 'stale_cache': None, 'trust_weight': 0.5, 'c_fit_mean': 112.24197387695312}
+---- dota-decay accuracy on A continual stream: 61.64 | recovery@200: - | per round: [61.64] ----
+
+######## dataset: R ########
+protocol: single (TDA order, seed 1)
+
+==== method: clip (tda_runner.main) ====
+Processing R dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 8.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 78.72. ----
+
+---- TDA's test accuracy: 78.41. ----
+
+---- TDA's test accuracy: 78.91. ----
+
+---- TDA's test accuracy: 79.03. ----
+
+---- TDA's test accuracy: 78.98. ----
+
+---- TDA's test accuracy: 79.35. ----
+
+---- TDA's test accuracy: 79.47. ----
+
+---- TDA's test accuracy: 79.79. ----
+
+---- TDA's test accuracy: 79.97. ----
+
+---- TDA's test accuracy: 80.17. ----
+
+---- TDA's test accuracy: 80.09. ----
+
+---- TDA's test accuracy: 80.13. ----
+
+---- TDA's test accuracy: 80.22. ----
+
+---- TDA's test accuracy: 80.39. ----
+
+---- TDA's test accuracy: 80.52. ----
+
+---- TDA's test accuracy: 80.64. ----
+
+---- TDA's test accuracy: 80.64. ----
+
+---- TDA's test accuracy: 80.60. ----
+
+---- TDA's test accuracy: 80.60. ----
+
+---- TDA's test accuracy: 80.53. ----
+
+---- TDA's test accuracy: 80.53. ----
+
+---- TDA's test accuracy: 80.56. ----
+
+---- TDA's test accuracy: 80.61. ----
+
+---- TDA's test accuracy: 80.68. ----
+
+---- TDA's test accuracy: 80.63. ----
+
+---- TDA's test accuracy: 80.63. ----
+
+---- TDA's test accuracy: 80.64. ----
+
+---- TDA's test accuracy: 80.62. ----
+
+---- TDA's test accuracy: 80.55. ----
+
+[segment 1/1] R@0 round 0: accuracy 80.48
+---- TDA's test accuracy: 80.48. ----
+
+stream: 1 segments, 1 distinct domains, 30000 images; order: R@0
+R results (clip): {'accuracy': 80.47999999999999, 'recovery': None}
+R diagnostics (clip): {'per_round': [80.47999999999999], 'per_segment': [80.47999999999999], 'stale_cache': None}
+---- clip accuracy on R continual stream: 80.48 | recovery@200: - | per round: [80.48] ----
+
+==== method: dota (dota.main) ====
+2026-11-14 00:42:30,276 Processing R dataset.
+2026-11-14 00:42:30,305 
+Running dataset configurations:
+2026-11-14 00:42:30,308 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.3, 'rho': 0.0025}
+2026-11-14 00:45:23,538 Last 1000 samples' accuracies - Fusion: 78.80% | Overall accuracies - Fusion: 78.80% 
+2026-11-14 00:48:09,224 Last 1000 samples' accuracies - Fusion: 78.50% | Overall accuracies - Fusion: 78.65% 
+2026-11-14 00:50:55,954 Last 1000 samples' accuracies - Fusion: 80.60% | Overall accuracies - Fusion: 79.30% 
+2026-11-14 00:53:42,411 Last 1000 samples' accuracies - Fusion: 79.60% | Overall accuracies - Fusion: 79.38% 
+2026-11-14 00:56:30,048 Last 1000 samples' accuracies - Fusion: 79.30% | Overall accuracies - Fusion: 79.36% 
+2026-11-14 00:59:17,146 Last 1000 samples' accuracies - Fusion: 81.70% | Overall accuracies - Fusion: 79.75% 
+2026-11-14 01:02:03,160 Last 1000 samples' accuracies - Fusion: 81.40% | Overall accuracies - Fusion: 79.99% 
+2026-11-14 01:04:44,560 Last 1000 samples' accuracies - Fusion: 82.50% | Overall accuracies - Fusion: 80.30% 
+2026-11-14 01:07:31,206 Last 1000 samples' accuracies - Fusion: 82.50% | Overall accuracies - Fusion: 80.54% 
+2026-11-14 01:10:17,985 Last 1000 samples' accuracies - Fusion: 82.70% | Overall accuracies - Fusion: 80.76% 
+2026-11-14 01:13:05,149 Last 1000 samples' accuracies - Fusion: 80.30% | Overall accuracies - Fusion: 80.72% 
+2026-11-14 01:15:49,871 Last 1000 samples' accuracies - Fusion: 80.60% | Overall accuracies - Fusion: 80.71% 
+2026-11-14 01:18:36,861 Last 1000 samples' accuracies - Fusion: 82.00% | Overall accuracies - Fusion: 80.81% 
+2026-11-14 01:21:23,531 Last 1000 samples' accuracies - Fusion: 83.80% | Overall accuracies - Fusion: 81.02% 
+2026-11-14 01:24:12,903 Last 1000 samples' accuracies - Fusion: 82.70% | Overall accuracies - Fusion: 81.13% 
+2026-11-14 01:27:00,230 Last 1000 samples' accuracies - Fusion: 83.60% | Overall accuracies - Fusion: 81.29% 
+2026-11-14 01:29:47,375 Last 1000 samples' accuracies - Fusion: 82.50% | Overall accuracies - Fusion: 81.36% 
+2026-11-14 01:32:35,350 Last 1000 samples' accuracies - Fusion: 81.00% | Overall accuracies - Fusion: 81.34% 
+2026-11-14 01:35:20,157 Last 1000 samples' accuracies - Fusion: 82.10% | Overall accuracies - Fusion: 81.38% 
+2026-11-14 01:38:07,641 Last 1000 samples' accuracies - Fusion: 80.40% | Overall accuracies - Fusion: 81.33% 
+2026-11-14 01:40:53,853 Last 1000 samples' accuracies - Fusion: 81.20% | Overall accuracies - Fusion: 81.32% 
+2026-11-14 01:43:42,930 Last 1000 samples' accuracies - Fusion: 81.00% | Overall accuracies - Fusion: 81.31% 
+2026-11-14 01:46:26,660 Last 1000 samples' accuracies - Fusion: 82.40% | Overall accuracies - Fusion: 81.36% 
+2026-11-14 01:49:12,847 Last 1000 samples' accuracies - Fusion: 82.40% | Overall accuracies - Fusion: 81.40% 
+2026-11-14 01:52:00,417 Last 1000 samples' accuracies - Fusion: 80.40% | Overall accuracies - Fusion: 81.36% 
+2026-11-14 01:54:46,342 Last 1000 samples' accuracies - Fusion: 81.70% | Overall accuracies - Fusion: 81.37% 
+2026-11-14 01:57:33,097 Last 1000 samples' accuracies - Fusion: 81.30% | Overall accuracies - Fusion: 81.37% 
+2026-11-14 02:00:20,577 Last 1000 samples' accuracies - Fusion: 81.50% | Overall accuracies - Fusion: 81.38% 
+2026-11-14 02:03:08,783 Last 1000 samples' accuracies - Fusion: 78.60% | Overall accuracies - Fusion: 81.28% 
+[segment 1/1] R@0 round 0: accuracy 81.27
+2026-11-14 02:05:59,827 Last 1000 samples' accuracies - Fusion: 81.10% | Overall accuracies - Fusion: 81.27% 
+2026-11-14 02:05:59,959 {'overall_fusion_accuracy': 81.27333333333333, 'recent_fusion_accuracy': 81.1}
+R results (dota): {'accuracy': 81.27333333333333, 'recovery': None}
+R diagnostics (dota): {'per_round': [81.27333333333333], 'per_segment': [81.27333333333333], 'stale_cache': None, 'trust_weight': 0.3}
+---- dota accuracy on R continual stream: 81.27 | recovery@200: - | per round: [81.27] ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-14 02:06:02,066 Processing R dataset.
+2026-11-14 02:06:02,100 
+Running dataset configurations:
+2026-11-14 02:06:02,102 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 0.3, 'rho': 0.0025, 'policy': 'dota-decay', 'memory': 5000}
+2026-11-14 02:08:57,371 Last 1000 samples' accuracies - Fusion: 78.80% | Overall accuracies - Fusion: 78.80% 
+2026-11-14 02:11:48,172 Last 1000 samples' accuracies - Fusion: 78.40% | Overall accuracies - Fusion: 78.60% 
+2026-11-14 02:14:35,118 Last 1000 samples' accuracies - Fusion: 80.70% | Overall accuracies - Fusion: 79.30% 
+2026-11-14 02:17:25,274 Last 1000 samples' accuracies - Fusion: 79.60% | Overall accuracies - Fusion: 79.38% 
+2026-11-14 02:20:11,899 Last 1000 samples' accuracies - Fusion: 79.50% | Overall accuracies - Fusion: 79.40% 
+2026-11-14 02:23:01,935 Last 1000 samples' accuracies - Fusion: 81.60% | Overall accuracies - Fusion: 79.77% 
+2026-11-14 02:25:50,249 Last 1000 samples' accuracies - Fusion: 81.00% | Overall accuracies - Fusion: 79.94% 
+2026-11-14 02:28:32,429 Last 1000 samples' accuracies - Fusion: 82.30% | Overall accuracies - Fusion: 80.24% 
+2026-11-14 02:31:21,975 Last 1000 samples' accuracies - Fusion: 82.40% | Overall accuracies - Fusion: 80.48% 
+2026-11-14 02:34:12,761 Last 1000 samples' accuracies - Fusion: 82.50% | Overall accuracies - Fusion: 80.68% 
+2026-11-14 02:37:01,596 Last 1000 samples' accuracies - Fusion: 80.10% | Overall accuracies - Fusion: 80.63% 
+2026-11-14 02:39:50,292 Last 1000 samples' accuracies - Fusion: 80.70% | Overall accuracies - Fusion: 80.63% 
+2026-11-14 02:42:38,258 Last 1000 samples' accuracies - Fusion: 81.30% | Overall accuracies - Fusion: 80.68% 
+2026-11-14 02:45:24,725 Last 1000 samples' accuracies - Fusion: 83.40% | Overall accuracies - Fusion: 80.88% 
+2026-11-14 02:48:14,285 Last 1000 samples' accuracies - Fusion: 82.40% | Overall accuracies - Fusion: 80.98% 
+2026-11-14 02:51:01,547 Last 1000 samples' accuracies - Fusion: 83.00% | Overall accuracies - Fusion: 81.11% 
+2026-11-14 02:53:47,091 Last 1000 samples' accuracies - Fusion: 81.80% | Overall accuracies - Fusion: 81.15% 
+2026-11-14 02:56:33,096 Last 1000 samples' accuracies - Fusion: 81.00% | Overall accuracies - Fusion: 81.14% 
+2026-11-14 02:59:19,866 Last 1000 samples' accuracies - Fusion: 82.00% | Overall accuracies - Fusion: 81.18% 
+2026-11-14 03:02:09,070 Last 1000 samples' accuracies - Fusion: 80.10% | Overall accuracies - Fusion: 81.13% 
+2026-11-14 03:04:58,126 Last 1000 samples' accuracies - Fusion: 80.70% | Overall accuracies - Fusion: 81.11% 
+2026-11-14 03:07:45,941 Last 1000 samples' accuracies - Fusion: 80.70% | Overall accuracies - Fusion: 81.09% 
+2026-11-14 03:10:36,347 Last 1000 samples' accuracies - Fusion: 82.40% | Overall accuracies - Fusion: 81.15% 
+2026-11-14 03:13:24,401 Last 1000 samples' accuracies - Fusion: 81.90% | Overall accuracies - Fusion: 81.18% 
+2026-11-14 03:16:14,762 Last 1000 samples' accuracies - Fusion: 80.50% | Overall accuracies - Fusion: 81.15% 
+2026-11-14 03:19:03,932 Last 1000 samples' accuracies - Fusion: 81.50% | Overall accuracies - Fusion: 81.17% 
+2026-11-14 03:21:47,817 Last 1000 samples' accuracies - Fusion: 81.20% | Overall accuracies - Fusion: 81.17% 
+2026-11-14 03:24:32,992 Last 1000 samples' accuracies - Fusion: 81.50% | Overall accuracies - Fusion: 81.18% 
+2026-11-14 03:27:20,988 Last 1000 samples' accuracies - Fusion: 78.50% | Overall accuracies - Fusion: 81.09% 
+[segment 1/1] R@0 round 0: accuracy 81.07
+2026-11-14 03:30:07,766 Last 1000 samples' accuracies - Fusion: 80.70% | Overall accuracies - Fusion: 81.07% 
+2026-11-14 03:30:07,905 {'overall_fusion_accuracy': 81.07333333333334, 'recent_fusion_accuracy': 80.7}
+R results (dota-decay): {'accuracy': 81.07333333333332, 'recovery': None}
+R diagnostics (dota-decay): {'per_round': [81.07333333333332], 'per_segment': [81.07333333333332], 'stale_cache': None, 'trust_weight': 0.3, 'c_fit_mean': 149.64857482910156}
+---- dota-decay accuracy on R continual stream: 81.07 | recovery@200: - | per round: [81.07] ----

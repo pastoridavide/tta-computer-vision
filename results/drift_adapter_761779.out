@@ -1,0 +1,1354 @@
+date:     Fri Nov 13 09:56:33 PM CET 2026
+node:     gnode01
+commit:   e1fffbc
+datasets: cifar10c/cifar100c/imagenetc
+args:     --datasets caltech101/dtd/eurosat/oxford_flowers/ucf101/oxford_pets/fgvc/food101/A/R --methods tda,fifo,decay,adaptive
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+
+datasets: ['caltech101', 'dtd', 'eurosat', 'oxford_flowers', 'ucf101', 'oxford_pets', 'fgvc', 'food101', 'A', 'R'] | methods: ['tda', 'fifo', 'decay', 'adaptive']
+
+######## dataset: caltech101 ########
+protocol: single (TDA order, seed 1)
+
+==== method: tda (tda_runner.main) ====
+Processing caltech101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 5.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/caltech-101/split_zhou_Caltech101.json
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 93.61. ----
+
+---- TDA's test accuracy: 93.85. ----
+
+[segment 1/1] caltech101@0 round 0: accuracy 94.16
+---- TDA's test accuracy: 94.16. ----
+
+stream: 1 segments, 1 distinct domains, 2465 images; order: caltech101@0
+caltech101 results (tda): {'accuracy': 94.15821501014199, 'recovery': None}
+caltech101 diagnostics (tda): {'per_round': [94.15821501014199], 'per_segment': [94.15821501014199], 'stale_cache': 0.0}
+---- tda accuracy on caltech101 continual stream: 94.16 | recovery@200: - | per round: [94.16] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing caltech101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 5.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 93.61. ----
+
+---- TDA's test accuracy: 94.05. ----
+
+[segment 1/1] caltech101@0 round 0: accuracy 94.16
+---- TDA's test accuracy: 94.16. ----
+
+caltech101 results (fifo): {'accuracy': 94.15821501014199, 'recovery': None}
+caltech101 diagnostics (fifo): {'per_round': [94.15821501014199], 'per_segment': [94.15821501014199], 'stale_cache': 0.0}
+---- fifo accuracy on caltech101 continual stream: 94.16 | recovery@200: - | per round: [94.16] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing caltech101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 5.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 93.71. ----
+
+---- TDA's test accuracy: 94.15. ----
+
+[segment 1/1] caltech101@0 round 0: accuracy 94.28
+---- TDA's test accuracy: 94.28. ----
+
+caltech101 results (decay): {'accuracy': 94.27991886409737, 'recovery': None}
+caltech101 diagnostics (decay): {'per_round': [94.27991886409737], 'per_segment': [94.27991886409737], 'stale_cache': 0.0}
+---- decay accuracy on caltech101 continual stream: 94.28 | recovery@200: - | per round: [94.28] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing caltech101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 5.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 93.71. ----
+
+---- TDA's test accuracy: 94.10. ----
+
+[segment 1/1] caltech101@0 round 0: accuracy 94.24
+---- TDA's test accuracy: 94.24. ----
+
+caltech101 results (adaptive): {'accuracy': 94.2393509127789, 'recovery': None}
+caltech101 diagnostics (adaptive): {'per_round': [94.2393509127789], 'per_segment': [94.2393509127789], 'stale_cache': 0.0}
+---- adaptive accuracy on caltech101 continual stream: 94.24 | recovery@200: - | per round: [94.24] ----
+
+######## dataset: dtd ########
+protocol: single (TDA order, seed 1)
+
+==== method: tda (tda_runner.main) ====
+Processing dtd dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 3.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/dtd/split_zhou_DescribableTextures.json
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 43.96. ----
+
+[segment 1/1] dtd@0 round 0: accuracy 45.09
+---- TDA's test accuracy: 45.09. ----
+
+stream: 1 segments, 1 distinct domains, 1692 images; order: dtd@0
+dtd results (tda): {'accuracy': 45.09456264775414, 'recovery': None}
+dtd diagnostics (tda): {'per_round': [45.09456264775414], 'per_segment': [45.09456264775414], 'stale_cache': 0.0}
+---- tda accuracy on dtd continual stream: 45.09 | recovery@200: - | per round: [45.09] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing dtd dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 3.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 43.26. ----
+
+[segment 1/1] dtd@0 round 0: accuracy 44.44
+---- TDA's test accuracy: 44.44. ----
+
+dtd results (fifo): {'accuracy': 44.44444444444444, 'recovery': None}
+dtd diagnostics (fifo): {'per_round': [44.44444444444444], 'per_segment': [44.44444444444444], 'stale_cache': 0.0}
+---- fifo accuracy on dtd continual stream: 44.44 | recovery@200: - | per round: [44.44] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing dtd dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 3.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 44.16. ----
+
+[segment 1/1] dtd@0 round 0: accuracy 45.33
+---- TDA's test accuracy: 45.33. ----
+
+dtd results (decay): {'accuracy': 45.33096926713948, 'recovery': None}
+dtd diagnostics (decay): {'per_round': [45.33096926713948], 'per_segment': [45.33096926713948], 'stale_cache': 0.0}
+---- decay accuracy on dtd continual stream: 45.33 | recovery@200: - | per round: [45.33] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing dtd dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 3.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 44.36. ----
+
+[segment 1/1] dtd@0 round 0: accuracy 45.51
+---- TDA's test accuracy: 45.51. ----
+
+dtd results (adaptive): {'accuracy': 45.508274231678485, 'recovery': None}
+dtd diagnostics (adaptive): {'per_round': [45.508274231678485], 'per_segment': [45.508274231678485], 'stale_cache': 0.0}
+---- adaptive accuracy on dtd continual stream: 45.51 | recovery@200: - | per round: [45.51] ----
+
+######## dataset: eurosat ########
+protocol: single (TDA order, seed 1)
+
+==== method: tda (tda_runner.main) ====
+Processing eurosat dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/eurosat/split_zhou_EuroSAT.json
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 60.34. ----
+
+---- TDA's test accuracy: 60.22. ----
+
+---- TDA's test accuracy: 59.61. ----
+
+---- TDA's test accuracy: 60.01. ----
+
+---- TDA's test accuracy: 61.37. ----
+
+---- TDA's test accuracy: 61.91. ----
+
+---- TDA's test accuracy: 62.16. ----
+
+---- TDA's test accuracy: 62.04. ----
+
+[segment 1/1] eurosat@0 round 0: accuracy 62.10
+---- TDA's test accuracy: 62.10. ----
+
+stream: 1 segments, 1 distinct domains, 8100 images; order: eurosat@0
+eurosat results (tda): {'accuracy': 62.098765432098766, 'recovery': None}
+eurosat diagnostics (tda): {'per_round': [62.098765432098766], 'per_segment': [62.098765432098766], 'stale_cache': 0.0}
+---- tda accuracy on eurosat continual stream: 62.10 | recovery@200: - | per round: [62.1] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing eurosat dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 47.35. ----
+
+---- TDA's test accuracy: 49.03. ----
+
+---- TDA's test accuracy: 48.52. ----
+
+---- TDA's test accuracy: 48.74. ----
+
+---- TDA's test accuracy: 48.77. ----
+
+---- TDA's test accuracy: 48.88. ----
+
+---- TDA's test accuracy: 48.48. ----
+
+---- TDA's test accuracy: 48.63. ----
+
+[segment 1/1] eurosat@0 round 0: accuracy 48.70
+---- TDA's test accuracy: 48.70. ----
+
+eurosat results (fifo): {'accuracy': 48.7037037037037, 'recovery': None}
+eurosat diagnostics (fifo): {'per_round': [48.7037037037037], 'per_segment': [48.7037037037037], 'stale_cache': 0.0}
+---- fifo accuracy on eurosat continual stream: 48.70 | recovery@200: - | per round: [48.7] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing eurosat dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 58.94. ----
+
+---- TDA's test accuracy: 61.07. ----
+
+---- TDA's test accuracy: 60.35. ----
+
+---- TDA's test accuracy: 60.81. ----
+
+---- TDA's test accuracy: 61.71. ----
+
+---- TDA's test accuracy: 61.87. ----
+
+---- TDA's test accuracy: 61.63. ----
+
+---- TDA's test accuracy: 61.59. ----
+
+[segment 1/1] eurosat@0 round 0: accuracy 61.59
+---- TDA's test accuracy: 61.59. ----
+
+eurosat results (decay): {'accuracy': 61.59259259259259, 'recovery': None}
+eurosat diagnostics (decay): {'per_round': [61.59259259259259], 'per_segment': [61.59259259259259], 'stale_cache': 0.0}
+---- decay accuracy on eurosat continual stream: 61.59 | recovery@200: - | per round: [61.59] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing eurosat dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 59.34. ----
+
+---- TDA's test accuracy: 59.42. ----
+
+---- TDA's test accuracy: 58.81. ----
+
+---- TDA's test accuracy: 59.26. ----
+
+---- TDA's test accuracy: 60.73. ----
+
+---- TDA's test accuracy: 61.11. ----
+
+---- TDA's test accuracy: 61.32. ----
+
+---- TDA's test accuracy: 61.25. ----
+
+[segment 1/1] eurosat@0 round 0: accuracy 61.27
+---- TDA's test accuracy: 61.27. ----
+
+eurosat results (adaptive): {'accuracy': 61.27160493827161, 'recovery': None}
+eurosat diagnostics (adaptive): {'per_round': [61.27160493827161], 'per_segment': [61.27160493827161], 'stale_cache': 0.0}
+---- adaptive accuracy on eurosat continual stream: 61.27 | recovery@200: - | per round: [61.27] ----
+
+######## dataset: oxford_flowers ########
+protocol: single (TDA order, seed 1)
+
+==== method: tda (tda_runner.main) ====
+Processing oxford_flowers dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/oxford_flowers/split_zhou_OxfordFlowers.json
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 71.53. ----
+
+---- TDA's test accuracy: 71.51. ----
+
+[segment 1/1] oxford_flowers@0 round 0: accuracy 71.50
+---- TDA's test accuracy: 71.50. ----
+
+stream: 1 segments, 1 distinct domains, 2463 images; order: oxford_flowers@0
+oxford_flowers results (tda): {'accuracy': 71.49817295980512, 'recovery': None}
+oxford_flowers diagnostics (tda): {'per_round': [71.49817295980512], 'per_segment': [71.49817295980512], 'stale_cache': 0.0}
+---- tda accuracy on oxford_flowers continual stream: 71.50 | recovery@200: - | per round: [71.5] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing oxford_flowers dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 71.33. ----
+
+---- TDA's test accuracy: 71.46. ----
+
+[segment 1/1] oxford_flowers@0 round 0: accuracy 71.42
+---- TDA's test accuracy: 71.42. ----
+
+oxford_flowers results (fifo): {'accuracy': 71.41697117336582, 'recovery': None}
+oxford_flowers diagnostics (fifo): {'per_round': [71.41697117336582], 'per_segment': [71.41697117336582], 'stale_cache': 0.0}
+---- fifo accuracy on oxford_flowers continual stream: 71.42 | recovery@200: - | per round: [71.42] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing oxford_flowers dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 71.73. ----
+
+---- TDA's test accuracy: 71.56. ----
+
+[segment 1/1] oxford_flowers@0 round 0: accuracy 71.74
+---- TDA's test accuracy: 71.74. ----
+
+oxford_flowers results (decay): {'accuracy': 71.74177831912301, 'recovery': None}
+oxford_flowers diagnostics (decay): {'per_round': [71.74177831912301], 'per_segment': [71.74177831912301], 'stale_cache': 0.0}
+---- decay accuracy on oxford_flowers continual stream: 71.74 | recovery@200: - | per round: [71.74] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing oxford_flowers dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 71.73. ----
+
+---- TDA's test accuracy: 71.66. ----
+
+[segment 1/1] oxford_flowers@0 round 0: accuracy 71.82
+---- TDA's test accuracy: 71.82. ----
+
+oxford_flowers results (adaptive): {'accuracy': 71.82298010556232, 'recovery': None}
+oxford_flowers diagnostics (adaptive): {'per_round': [71.82298010556232], 'per_segment': [71.82298010556232], 'stale_cache': 0.0}
+---- adaptive accuracy on oxford_flowers continual stream: 71.82 | recovery@200: - | per round: [71.82] ----
+
+######## dataset: ucf101 ########
+protocol: single (TDA order, seed 1)
+
+==== method: tda (tda_runner.main) ====
+Processing ucf101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 3.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/ucf101/split_zhou_UCF101.json
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 66.83. ----
+
+---- TDA's test accuracy: 68.62. ----
+
+---- TDA's test accuracy: 69.98. ----
+
+[segment 1/1] ucf101@0 round 0: accuracy 70.47
+---- TDA's test accuracy: 70.47. ----
+
+stream: 1 segments, 1 distinct domains, 3783 images; order: ucf101@0
+ucf101 results (tda): {'accuracy': 70.47316944224161, 'recovery': None}
+ucf101 diagnostics (tda): {'per_round': [70.47316944224161], 'per_segment': [70.47316944224161], 'stale_cache': 0.0}
+---- tda accuracy on ucf101 continual stream: 70.47 | recovery@200: - | per round: [70.47] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing ucf101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 3.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 65.33. ----
+
+---- TDA's test accuracy: 66.17. ----
+
+---- TDA's test accuracy: 67.11. ----
+
+[segment 1/1] ucf101@0 round 0: accuracy 67.14
+---- TDA's test accuracy: 67.14. ----
+
+ucf101 results (fifo): {'accuracy': 67.14247951361352, 'recovery': None}
+ucf101 diagnostics (fifo): {'per_round': [67.14247951361352], 'per_segment': [67.14247951361352], 'stale_cache': 0.0}
+---- fifo accuracy on ucf101 continual stream: 67.14 | recovery@200: - | per round: [67.14] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing ucf101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 3.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 66.13. ----
+
+---- TDA's test accuracy: 66.57. ----
+
+---- TDA's test accuracy: 67.58. ----
+
+[segment 1/1] ucf101@0 round 0: accuracy 67.72
+---- TDA's test accuracy: 67.72. ----
+
+ucf101 results (decay): {'accuracy': 67.72402854877082, 'recovery': None}
+ucf101 diagnostics (decay): {'per_round': [67.72402854877082], 'per_segment': [67.72402854877082], 'stale_cache': 0.0}
+---- decay accuracy on ucf101 continual stream: 67.72 | recovery@200: - | per round: [67.72] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing ucf101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 3.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 66.13. ----
+
+---- TDA's test accuracy: 66.97. ----
+
+---- TDA's test accuracy: 68.31. ----
+
+[segment 1/1] ucf101@0 round 0: accuracy 68.70
+---- TDA's test accuracy: 68.70. ----
+
+ucf101 results (adaptive): {'accuracy': 68.70208828971715, 'recovery': None}
+ucf101 diagnostics (adaptive): {'per_round': [68.70208828971715], 'per_segment': [68.70208828971715], 'stale_cache': 0.0}
+---- adaptive accuracy on ucf101 continual stream: 68.70 | recovery@200: - | per round: [68.7] ----
+
+######## dataset: oxford_pets ########
+protocol: single (TDA order, seed 1)
+
+==== method: tda (tda_runner.main) ====
+Processing oxford_pets dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 7.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/oxford_pets/split_zhou_OxfordPets.json
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 88.81. ----
+
+---- TDA's test accuracy: 88.06. ----
+
+---- TDA's test accuracy: 89.27. ----
+
+[segment 1/1] oxford_pets@0 round 0: accuracy 89.56
+---- TDA's test accuracy: 89.56. ----
+
+stream: 1 segments, 1 distinct domains, 3669 images; order: oxford_pets@0
+oxford_pets results (tda): {'accuracy': 89.56118833469611, 'recovery': None}
+oxford_pets diagnostics (tda): {'per_round': [89.56118833469611], 'per_segment': [89.56118833469611], 'stale_cache': 0.0}
+---- tda accuracy on oxford_pets continual stream: 89.56 | recovery@200: - | per round: [89.56] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing oxford_pets dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 7.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 87.91. ----
+
+---- TDA's test accuracy: 87.56. ----
+
+---- TDA's test accuracy: 89.10. ----
+
+[segment 1/1] oxford_pets@0 round 0: accuracy 89.21
+---- TDA's test accuracy: 89.21. ----
+
+oxford_pets results (fifo): {'accuracy': 89.20686835650041, 'recovery': None}
+oxford_pets diagnostics (fifo): {'per_round': [89.20686835650041], 'per_segment': [89.20686835650041], 'stale_cache': 0.0}
+---- fifo accuracy on oxford_pets continual stream: 89.21 | recovery@200: - | per round: [89.21] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing oxford_pets dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 7.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 87.61. ----
+
+---- TDA's test accuracy: 87.81. ----
+
+---- TDA's test accuracy: 89.40. ----
+
+[segment 1/1] oxford_pets@0 round 0: accuracy 89.42
+---- TDA's test accuracy: 89.42. ----
+
+oxford_pets results (decay): {'accuracy': 89.42491142000544, 'recovery': None}
+oxford_pets diagnostics (decay): {'per_round': [89.42491142000544], 'per_segment': [89.42491142000544], 'stale_cache': 0.0}
+---- decay accuracy on oxford_pets continual stream: 89.42 | recovery@200: - | per round: [89.42] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing oxford_pets dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 7.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 88.11. ----
+
+---- TDA's test accuracy: 88.06. ----
+
+---- TDA's test accuracy: 89.30. ----
+
+[segment 1/1] oxford_pets@0 round 0: accuracy 89.42
+---- TDA's test accuracy: 89.42. ----
+
+oxford_pets results (adaptive): {'accuracy': 89.42491142000544, 'recovery': None}
+oxford_pets diagnostics (adaptive): {'per_round': [89.42491142000544], 'per_segment': [89.42491142000544], 'stale_cache': 0.0}
+---- adaptive accuracy on oxford_pets continual stream: 89.42 | recovery@200: - | per round: [89.42] ----
+
+######## dataset: fgvc ########
+protocol: single (TDA order, seed 1)
+
+==== method: tda (tda_runner.main) ====
+Processing fgvc dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 2.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 24.68. ----
+
+---- TDA's test accuracy: 24.74. ----
+
+---- TDA's test accuracy: 25.36. ----
+
+[segment 1/1] fgvc@0 round 0: accuracy 25.35
+---- TDA's test accuracy: 25.35. ----
+
+stream: 1 segments, 1 distinct domains, 3333 images; order: fgvc@0
+fgvc results (tda): {'accuracy': 25.352535253525353, 'recovery': None}
+fgvc diagnostics (tda): {'per_round': [25.352535253525353], 'per_segment': [25.352535253525353], 'stale_cache': 0.0}
+---- tda accuracy on fgvc continual stream: 25.35 | recovery@200: - | per round: [25.35] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing fgvc dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 2.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 24.08. ----
+
+---- TDA's test accuracy: 24.59. ----
+
+---- TDA's test accuracy: 25.29. ----
+
+[segment 1/1] fgvc@0 round 0: accuracy 25.47
+---- TDA's test accuracy: 25.47. ----
+
+fgvc results (fifo): {'accuracy': 25.472547254725477, 'recovery': None}
+fgvc diagnostics (fifo): {'per_round': [25.472547254725477], 'per_segment': [25.472547254725477], 'stale_cache': 0.0}
+---- fifo accuracy on fgvc continual stream: 25.47 | recovery@200: - | per round: [25.47] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing fgvc dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 2.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 24.38. ----
+
+---- TDA's test accuracy: 24.99. ----
+
+---- TDA's test accuracy: 25.62. ----
+
+[segment 1/1] fgvc@0 round 0: accuracy 25.68
+---- TDA's test accuracy: 25.68. ----
+
+fgvc results (decay): {'accuracy': 25.682568256825682, 'recovery': None}
+fgvc diagnostics (decay): {'per_round': [25.682568256825682], 'per_segment': [25.682568256825682], 'stale_cache': 0.0}
+---- decay accuracy on fgvc continual stream: 25.68 | recovery@200: - | per round: [25.68] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing fgvc dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 2.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 24.48. ----
+
+---- TDA's test accuracy: 24.74. ----
+
+---- TDA's test accuracy: 25.39. ----
+
+[segment 1/1] fgvc@0 round 0: accuracy 25.32
+---- TDA's test accuracy: 25.32. ----
+
+fgvc results (adaptive): {'accuracy': 25.322532253225322, 'recovery': None}
+fgvc diagnostics (adaptive): {'per_round': [25.322532253225322], 'per_segment': [25.322532253225322], 'stale_cache': 0.0}
+---- adaptive accuracy on fgvc continual stream: 25.32 | recovery@200: - | per round: [25.32] ----
+
+######## dataset: food101 ########
+protocol: single (TDA order, seed 1)
+
+==== method: tda (tda_runner.main) ====
+Processing food101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 1.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+Reading split from ../dataset/food-101/split_zhou_Food101.json
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 84.72. ----
+
+---- TDA's test accuracy: 85.21. ----
+
+---- TDA's test accuracy: 85.27. ----
+
+---- TDA's test accuracy: 85.68. ----
+
+---- TDA's test accuracy: 85.54. ----
+
+---- TDA's test accuracy: 85.45. ----
+
+---- TDA's test accuracy: 85.56. ----
+
+---- TDA's test accuracy: 85.63. ----
+
+---- TDA's test accuracy: 85.73. ----
+
+---- TDA's test accuracy: 85.74. ----
+
+---- TDA's test accuracy: 85.85. ----
+
+---- TDA's test accuracy: 86.00. ----
+
+---- TDA's test accuracy: 86.06. ----
+
+---- TDA's test accuracy: 86.08. ----
+
+---- TDA's test accuracy: 86.04. ----
+
+---- TDA's test accuracy: 86.09. ----
+
+---- TDA's test accuracy: 86.00. ----
+
+---- TDA's test accuracy: 86.10. ----
+
+---- TDA's test accuracy: 86.10. ----
+
+---- TDA's test accuracy: 86.10. ----
+
+---- TDA's test accuracy: 86.10. ----
+
+---- TDA's test accuracy: 86.09. ----
+
+---- TDA's test accuracy: 86.04. ----
+
+---- TDA's test accuracy: 86.00. ----
+
+---- TDA's test accuracy: 86.02. ----
+
+---- TDA's test accuracy: 86.02. ----
+
+---- TDA's test accuracy: 86.03. ----
+
+---- TDA's test accuracy: 86.08. ----
+
+---- TDA's test accuracy: 86.06. ----
+
+---- TDA's test accuracy: 86.14. ----
+
+[segment 1/1] food101@0 round 0: accuracy 86.15
+---- TDA's test accuracy: 86.15. ----
+
+stream: 1 segments, 1 distinct domains, 30300 images; order: food101@0
+food101 results (tda): {'accuracy': 86.15181518151816, 'recovery': None}
+food101 diagnostics (tda): {'per_round': [86.15181518151816], 'per_segment': [86.15181518151816], 'stale_cache': 0.0}
+---- tda accuracy on food101 continual stream: 86.15 | recovery@200: - | per round: [86.15] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing food101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 1.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 84.82. ----
+
+---- TDA's test accuracy: 85.41. ----
+
+---- TDA's test accuracy: 85.30. ----
+
+---- TDA's test accuracy: 85.60. ----
+
+---- TDA's test accuracy: 85.58. ----
+
+---- TDA's test accuracy: 85.40. ----
+
+---- TDA's test accuracy: 85.46. ----
+
+---- TDA's test accuracy: 85.54. ----
+
+---- TDA's test accuracy: 85.65. ----
+
+---- TDA's test accuracy: 85.66. ----
+
+---- TDA's test accuracy: 85.75. ----
+
+---- TDA's test accuracy: 85.85. ----
+
+---- TDA's test accuracy: 85.91. ----
+
+---- TDA's test accuracy: 85.92. ----
+
+---- TDA's test accuracy: 85.90. ----
+
+---- TDA's test accuracy: 85.94. ----
+
+---- TDA's test accuracy: 85.88. ----
+
+---- TDA's test accuracy: 85.98. ----
+
+---- TDA's test accuracy: 85.97. ----
+
+---- TDA's test accuracy: 86.01. ----
+
+---- TDA's test accuracy: 85.98. ----
+
+---- TDA's test accuracy: 85.97. ----
+
+---- TDA's test accuracy: 85.93. ----
+
+---- TDA's test accuracy: 85.87. ----
+
+---- TDA's test accuracy: 85.90. ----
+
+---- TDA's test accuracy: 85.94. ----
+
+---- TDA's test accuracy: 85.96. ----
+
+---- TDA's test accuracy: 85.99. ----
+
+---- TDA's test accuracy: 85.99. ----
+
+---- TDA's test accuracy: 86.06. ----
+
+[segment 1/1] food101@0 round 0: accuracy 86.07
+---- TDA's test accuracy: 86.07. ----
+
+food101 results (fifo): {'accuracy': 86.07260726072607, 'recovery': None}
+food101 diagnostics (fifo): {'per_round': [86.07260726072607], 'per_segment': [86.07260726072607], 'stale_cache': 0.0}
+---- fifo accuracy on food101 continual stream: 86.07 | recovery@200: - | per round: [86.07] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing food101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 1.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 84.72. ----
+
+---- TDA's test accuracy: 85.26. ----
+
+---- TDA's test accuracy: 85.14. ----
+
+---- TDA's test accuracy: 85.48. ----
+
+---- TDA's test accuracy: 85.46. ----
+
+---- TDA's test accuracy: 85.34. ----
+
+---- TDA's test accuracy: 85.37. ----
+
+---- TDA's test accuracy: 85.46. ----
+
+---- TDA's test accuracy: 85.59. ----
+
+---- TDA's test accuracy: 85.60. ----
+
+---- TDA's test accuracy: 85.69. ----
+
+---- TDA's test accuracy: 85.79. ----
+
+---- TDA's test accuracy: 85.87. ----
+
+---- TDA's test accuracy: 85.88. ----
+
+---- TDA's test accuracy: 85.87. ----
+
+---- TDA's test accuracy: 85.92. ----
+
+---- TDA's test accuracy: 85.87. ----
+
+---- TDA's test accuracy: 85.96. ----
+
+---- TDA's test accuracy: 85.96. ----
+
+---- TDA's test accuracy: 85.99. ----
+
+---- TDA's test accuracy: 85.98. ----
+
+---- TDA's test accuracy: 85.96. ----
+
+---- TDA's test accuracy: 85.92. ----
+
+---- TDA's test accuracy: 85.85. ----
+
+---- TDA's test accuracy: 85.88. ----
+
+---- TDA's test accuracy: 85.92. ----
+
+---- TDA's test accuracy: 85.93. ----
+
+---- TDA's test accuracy: 85.96. ----
+
+---- TDA's test accuracy: 85.95. ----
+
+---- TDA's test accuracy: 86.03. ----
+
+[segment 1/1] food101@0 round 0: accuracy 86.04
+---- TDA's test accuracy: 86.04. ----
+
+food101 results (decay): {'accuracy': 86.03630363036304, 'recovery': None}
+food101 diagnostics (decay): {'per_round': [86.03630363036304], 'per_segment': [86.03630363036304], 'stale_cache': 0.0}
+---- decay accuracy on food101 continual stream: 86.04 | recovery@200: - | per round: [86.04] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing food101 dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 1.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 84.82. ----
+
+---- TDA's test accuracy: 85.11. ----
+
+---- TDA's test accuracy: 85.27. ----
+
+---- TDA's test accuracy: 85.50. ----
+
+---- TDA's test accuracy: 85.58. ----
+
+---- TDA's test accuracy: 85.45. ----
+
+---- TDA's test accuracy: 85.47. ----
+
+---- TDA's test accuracy: 85.59. ----
+
+---- TDA's test accuracy: 85.63. ----
+
+---- TDA's test accuracy: 85.64. ----
+
+---- TDA's test accuracy: 85.75. ----
+
+---- TDA's test accuracy: 85.90. ----
+
+---- TDA's test accuracy: 85.95. ----
+
+---- TDA's test accuracy: 85.97. ----
+
+---- TDA's test accuracy: 85.95. ----
+
+---- TDA's test accuracy: 85.98. ----
+
+---- TDA's test accuracy: 85.92. ----
+
+---- TDA's test accuracy: 86.01. ----
+
+---- TDA's test accuracy: 86.01. ----
+
+---- TDA's test accuracy: 86.02. ----
+
+---- TDA's test accuracy: 86.00. ----
+
+---- TDA's test accuracy: 85.97. ----
+
+---- TDA's test accuracy: 85.96. ----
+
+---- TDA's test accuracy: 85.89. ----
+
+---- TDA's test accuracy: 85.92. ----
+
+---- TDA's test accuracy: 85.96. ----
+
+---- TDA's test accuracy: 85.96. ----
+
+---- TDA's test accuracy: 85.99. ----
+
+---- TDA's test accuracy: 85.98. ----
+
+---- TDA's test accuracy: 86.06. ----
+
+[segment 1/1] food101@0 round 0: accuracy 86.06
+---- TDA's test accuracy: 86.06. ----
+
+food101 results (adaptive): {'accuracy': 86.05940594059406, 'recovery': None}
+food101 diagnostics (adaptive): {'per_round': [86.05940594059406], 'per_segment': [86.05940594059406], 'stale_cache': 0.0}
+---- adaptive accuracy on food101 continual stream: 86.06 | recovery@200: - | per round: [86.06] ----
+
+######## dataset: A ########
+protocol: single (TDA order, seed 1)
+
+==== method: tda (tda_runner.main) ====
+Processing A dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 60.54. ----
+
+---- TDA's test accuracy: 60.97. ----
+
+---- TDA's test accuracy: 60.45. ----
+
+---- TDA's test accuracy: 60.53. ----
+
+---- TDA's test accuracy: 60.61. ----
+
+---- TDA's test accuracy: 60.51. ----
+
+[segment 1/1] A@0 round 0: accuracy 60.65
+---- TDA's test accuracy: 60.65. ----
+
+stream: 1 segments, 1 distinct domains, 6862 images; order: A@0
+A results (tda): {'accuracy': 60.65287088312446, 'recovery': None}
+A diagnostics (tda): {'per_round': [60.65287088312446], 'per_segment': [60.65287088312446], 'stale_cache': 0.0}
+---- tda accuracy on A continual stream: 60.65 | recovery@200: - | per round: [60.65] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing A dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 60.44. ----
+
+---- TDA's test accuracy: 60.62. ----
+
+---- TDA's test accuracy: 60.08. ----
+
+---- TDA's test accuracy: 60.08. ----
+
+---- TDA's test accuracy: 60.09. ----
+
+---- TDA's test accuracy: 59.84. ----
+
+[segment 1/1] A@0 round 0: accuracy 59.94
+---- TDA's test accuracy: 59.94. ----
+
+A results (fifo): {'accuracy': 59.93879335470709, 'recovery': None}
+A diagnostics (fifo): {'per_round': [59.93879335470709], 'per_segment': [59.93879335470709], 'stale_cache': 0.0}
+---- fifo accuracy on A continual stream: 59.94 | recovery@200: - | per round: [59.94] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing A dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 60.64. ----
+
+---- TDA's test accuracy: 60.87. ----
+
+---- TDA's test accuracy: 60.28. ----
+
+---- TDA's test accuracy: 60.23. ----
+
+---- TDA's test accuracy: 60.23. ----
+
+---- TDA's test accuracy: 60.01. ----
+
+[segment 1/1] A@0 round 0: accuracy 60.11
+---- TDA's test accuracy: 60.11. ----
+
+A results (decay): {'accuracy': 60.11366948411542, 'recovery': None}
+A diagnostics (decay): {'per_round': [60.11366948411542], 'per_segment': [60.11366948411542], 'stale_cache': 0.0}
+---- decay accuracy on A continual stream: 60.11 | recovery@200: - | per round: [60.11] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing A dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 2.0, 'beta': 5.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 60.64. ----
+
+---- TDA's test accuracy: 60.97. ----
+
+---- TDA's test accuracy: 60.35. ----
+
+---- TDA's test accuracy: 60.41. ----
+
+---- TDA's test accuracy: 60.41. ----
+
+---- TDA's test accuracy: 60.19. ----
+
+[segment 1/1] A@0 round 0: accuracy 60.33
+---- TDA's test accuracy: 60.33. ----
+
+A results (adaptive): {'accuracy': 60.33226464587583, 'recovery': None}
+A diagnostics (adaptive): {'per_round': [60.33226464587583], 'per_segment': [60.33226464587583], 'stale_cache': 0.0}
+---- adaptive accuracy on A continual stream: 60.33 | recovery@200: - | per round: [60.33] ----
+
+######## dataset: R ########
+protocol: single (TDA order, seed 1)
+
+==== method: tda (tda_runner.main) ====
+Processing R dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 78.72. ----
+
+---- TDA's test accuracy: 78.56. ----
+
+---- TDA's test accuracy: 79.21. ----
+
+---- TDA's test accuracy: 79.23. ----
+
+---- TDA's test accuracy: 79.18. ----
+
+---- TDA's test accuracy: 79.65. ----
+
+---- TDA's test accuracy: 79.82. ----
+
+---- TDA's test accuracy: 80.13. ----
+
+---- TDA's test accuracy: 80.34. ----
+
+---- TDA's test accuracy: 80.52. ----
+
+---- TDA's test accuracy: 80.44. ----
+
+---- TDA's test accuracy: 80.48. ----
+
+---- TDA's test accuracy: 80.56. ----
+
+---- TDA's test accuracy: 80.72. ----
+
+---- TDA's test accuracy: 80.85. ----
+
+---- TDA's test accuracy: 80.99. ----
+
+---- TDA's test accuracy: 80.98. ----
+
+---- TDA's test accuracy: 80.98. ----
+
+---- TDA's test accuracy: 80.97. ----
+
+---- TDA's test accuracy: 80.89. ----
+
+---- TDA's test accuracy: 80.92. ----
+
+---- TDA's test accuracy: 80.93. ----
+
+---- TDA's test accuracy: 80.99. ----
+
+---- TDA's test accuracy: 81.03. ----
+
+---- TDA's test accuracy: 80.98. ----
+
+---- TDA's test accuracy: 80.98. ----
+
+---- TDA's test accuracy: 80.98. ----
+
+---- TDA's test accuracy: 80.96. ----
+
+---- TDA's test accuracy: 80.87. ----
+
+[segment 1/1] R@0 round 0: accuracy 80.84
+---- TDA's test accuracy: 80.84. ----
+
+stream: 1 segments, 1 distinct domains, 30000 images; order: R@0
+R results (tda): {'accuracy': 80.84333333333333, 'recovery': None}
+R diagnostics (tda): {'per_round': [80.84333333333333], 'per_segment': [80.84333333333333], 'stale_cache': 0.0}
+---- tda accuracy on R continual stream: 80.84 | recovery@200: - | per round: [80.84] ----
+
+==== method: fifo (drift_tda_methods.main) ====
+Processing R dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'fifo'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 78.72. ----
+
+---- TDA's test accuracy: 78.31. ----
+
+---- TDA's test accuracy: 79.04. ----
+
+---- TDA's test accuracy: 79.18. ----
+
+---- TDA's test accuracy: 79.18. ----
+
+---- TDA's test accuracy: 79.57. ----
+
+---- TDA's test accuracy: 79.66. ----
+
+---- TDA's test accuracy: 80.00. ----
+
+---- TDA's test accuracy: 80.18. ----
+
+---- TDA's test accuracy: 80.36. ----
+
+---- TDA's test accuracy: 80.27. ----
+
+---- TDA's test accuracy: 80.33. ----
+
+---- TDA's test accuracy: 80.40. ----
+
+---- TDA's test accuracy: 80.57. ----
+
+---- TDA's test accuracy: 80.72. ----
+
+---- TDA's test accuracy: 80.84. ----
+
+---- TDA's test accuracy: 80.85. ----
+
+---- TDA's test accuracy: 80.86. ----
+
+---- TDA's test accuracy: 80.85. ----
+
+---- TDA's test accuracy: 80.79. ----
+
+---- TDA's test accuracy: 80.77. ----
+
+---- TDA's test accuracy: 80.79. ----
+
+---- TDA's test accuracy: 80.84. ----
+
+---- TDA's test accuracy: 80.89. ----
+
+---- TDA's test accuracy: 80.85. ----
+
+---- TDA's test accuracy: 80.85. ----
+
+---- TDA's test accuracy: 80.86. ----
+
+---- TDA's test accuracy: 80.83. ----
+
+---- TDA's test accuracy: 80.75. ----
+
+[segment 1/1] R@0 round 0: accuracy 80.68
+---- TDA's test accuracy: 80.68. ----
+
+R results (fifo): {'accuracy': 80.67999999999999, 'recovery': None}
+R diagnostics (fifo): {'per_round': [80.67999999999999], 'per_segment': [80.67999999999999], 'stale_cache': 0.0}
+---- fifo accuracy on R continual stream: 80.68 | recovery@200: - | per round: [80.68] ----
+
+==== method: decay (drift_tda_methods.main) ====
+Processing R dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'decay'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 78.72. ----
+
+---- TDA's test accuracy: 78.46. ----
+
+---- TDA's test accuracy: 79.07. ----
+
+---- TDA's test accuracy: 79.23. ----
+
+---- TDA's test accuracy: 79.22. ----
+
+---- TDA's test accuracy: 79.60. ----
+
+---- TDA's test accuracy: 79.69. ----
+
+---- TDA's test accuracy: 80.01. ----
+
+---- TDA's test accuracy: 80.21. ----
+
+---- TDA's test accuracy: 80.39. ----
+
+---- TDA's test accuracy: 80.32. ----
+
+---- TDA's test accuracy: 80.37. ----
+
+---- TDA's test accuracy: 80.45. ----
+
+---- TDA's test accuracy: 80.62. ----
+
+---- TDA's test accuracy: 80.77. ----
+
+---- TDA's test accuracy: 80.91. ----
+
+---- TDA's test accuracy: 80.90. ----
+
+---- TDA's test accuracy: 80.90. ----
+
+---- TDA's test accuracy: 80.89. ----
+
+---- TDA's test accuracy: 80.82. ----
+
+---- TDA's test accuracy: 80.81. ----
+
+---- TDA's test accuracy: 80.81. ----
+
+---- TDA's test accuracy: 80.87. ----
+
+---- TDA's test accuracy: 80.93. ----
+
+---- TDA's test accuracy: 80.88. ----
+
+---- TDA's test accuracy: 80.89. ----
+
+---- TDA's test accuracy: 80.90. ----
+
+---- TDA's test accuracy: 80.88. ----
+
+---- TDA's test accuracy: 80.80. ----
+
+[segment 1/1] R@0 round 0: accuracy 80.73
+---- TDA's test accuracy: 80.73. ----
+
+R results (decay): {'accuracy': 80.72666666666667, 'recovery': None}
+R diagnostics (decay): {'per_round': [80.72666666666667], 'per_segment': [80.72666666666667], 'stale_cache': 0.0}
+---- decay accuracy on R continual stream: 80.73 | recovery@200: - | per round: [80.73] ----
+
+==== method: adaptive (drift_tda_methods.main) ====
+Processing R dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 1.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'decay': {'lam0': 0.001}, 'adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.05, 'momentum': 0.9}, 'dota-decay': {'memory': 5000}, 'policy': 'adaptive'}} 
+
+---- TDA's test accuracy: 100.00. ----
+
+---- TDA's test accuracy: 78.72. ----
+
+---- TDA's test accuracy: 78.61. ----
+
+---- TDA's test accuracy: 79.31. ----
+
+---- TDA's test accuracy: 79.38. ----
+
+---- TDA's test accuracy: 79.32. ----
+
+---- TDA's test accuracy: 79.77. ----
+
+---- TDA's test accuracy: 79.79. ----
+
+---- TDA's test accuracy: 80.13. ----
+
+---- TDA's test accuracy: 80.32. ----
+
+---- TDA's test accuracy: 80.48. ----
+
+---- TDA's test accuracy: 80.40. ----
+
+---- TDA's test accuracy: 80.45. ----
+
+---- TDA's test accuracy: 80.53. ----
+
+---- TDA's test accuracy: 80.70. ----
+
+---- TDA's test accuracy: 80.87. ----
+
+---- TDA's test accuracy: 81.00. ----
+
+---- TDA's test accuracy: 81.00. ----
+
+---- TDA's test accuracy: 81.00. ----
+
+---- TDA's test accuracy: 80.99. ----
+
+---- TDA's test accuracy: 80.92. ----
+
+---- TDA's test accuracy: 80.91. ----
+
+---- TDA's test accuracy: 80.92. ----
+
+---- TDA's test accuracy: 80.98. ----
+
+---- TDA's test accuracy: 81.05. ----
+
+---- TDA's test accuracy: 80.99. ----
+
+---- TDA's test accuracy: 80.99. ----
+
+---- TDA's test accuracy: 80.99. ----
+
+---- TDA's test accuracy: 80.97. ----
+
+---- TDA's test accuracy: 80.91. ----
+
+[segment 1/1] R@0 round 0: accuracy 80.85
+---- TDA's test accuracy: 80.85. ----
+
+R results (adaptive): {'accuracy': 80.84666666666666, 'recovery': None}
+R diagnostics (adaptive): {'per_round': [80.84666666666666], 'per_segment': [80.84666666666666], 'stale_cache': 0.0}
+---- adaptive accuracy on R continual stream: 80.85 | recovery@200: - | per round: [80.85] ----
