@@ -2,7 +2,8 @@
 """Generate the synchronized Colab and Kaggle launch notebooks.
 
 The notebooks are pure triggers: they download the datasets, write a run header into
-`results/<method>_<RUN_ID>.out`, launch the method's entry point in one process and leave the
+`results/<method>_<RUN_ID>.out`, launch the method's entry point in one process (IPython `!`,
+output copied to the .out/.err with tee) and leave the
 parsing to `cluster/collect_results.py`. They contain no method logic. The two notebooks differ
 only in WORK_DIR, the GPU help text and secret access.
 
@@ -82,7 +83,7 @@ def get_secret(name):
 
 
 INTRO = """
-# Lancio di TDA / DOTA / latent-hole / drift-adapter su {title}
+# Lancio di TDA / DOTA / drift-adapter su {title}
 
 Il notebook non contiene logica dei metodi. Scegli in `RUNS` (cella 1) i metodi da eseguire, con
 i loro dataset ed eventuali argomenti. Il notebook scarica una volta sola tutti i dataset
@@ -95,18 +96,16 @@ Il riepilogo finale lo produce lo script di riepilogo del repo.
 |---|---|---|
 | `tda` | `tda/tda_runner.py` | `caltech101/dtd/eurosat/ucf101` |
 | `dota` | `dota/dota.py` | `caltech101/dtd/eurosat/ucf101` |
-| `latent_hole` | `latent-hole/latent_hole_runner.py` | `caltech101/dtd/eurosat/oxford_flowers/ucf101/oxford_pets/fgvc/stanford_cars/food101/A/R` |
 | `drift_adapter` | `drift-adapter/drift_adapter_runner.py` | `cifar10c` |
 
-TDA, DOTA e latent-hole processano tutti i loro dataset in un solo processo; drift_adapter ne accetta uno per
-processo, quindi con più dataset lancia un processo per ciascuno, tutti nello stesso `.out`.
+Ogni metodo processa tutti i suoi dataset in un solo processo, uno dopo l'altro.
 
 **Prima di partire:** {gpu_help} Poi usa *Run all*.
 
-Tutti i dataset vengono scaricati prima di lanciare i metodi e cancellati alla fine (anche in
-caso di errore): controlla tu lo spazio su disco e la durata della sessione. Un metodo che fallisce
-non ferma i successivi; un download fallito ferma la run.
-Una run interrotta non si riprende: rilancia la cella 6, che crea un nuovo `RUN_ID`.
+Tutti i dataset vengono scaricati (cella 5) prima di lanciare i metodi e cancellati alla fine
+della cella 6 (anche in caso di errore): controlla tu lo spazio su disco e la durata della sessione.
+Un metodo che fallisce non ferma i successivi; un download fallito ferma il notebook.
+Una run interrotta non si riprende: rilancia le celle 5 e 6 (la 6 crea un nuovo `RUN_ID`).
 Al termine scarica i `results/<metodo>_<RUN_ID>.out` e `.err` (i percorsi sono stampati in fondo).
 """
 
@@ -115,11 +114,11 @@ DATASET_TABLE = """
 ## 1. Configurazione
 
 Componi `RUNS` nella cella qui sotto: una chiave per ogni metodo da eseguire, con `datasets`
-(nomi della colonna a sinistra; assente = default del metodo) e `args` (solo latent_hole e drift_adapter).
+(nomi della colonna a sinistra; assente = default del metodo) e `args` (solo drift_adapter).
 La cella successiva contiene solo impostazioni fisse e controlli. Un dataset usato da più metodi
 viene scaricato una volta sola: lo spazio su disco è quello dell'unione dei dataset.
 
-**TDA / DOTA / latent-hole** (immagini = split di test processato, una volta per dataset)
+**TDA / DOTA** (immagini = split di test processato, una volta per dataset)
 
 | nome | dataset | immagini | download ≈ disco |
 |---|---|---:|---:|
@@ -139,9 +138,7 @@ viene scaricato una volta sola: lo spazio su disco è quello dell'unione dei dat
 | `R` | ImageNet-R | 30.000 | 2,09 GB |
 | `S` | ImageNet-Sketch | 50.889 | 7,6 GB |
 
-Dataset di default: tda/dota `caltech101/dtd/eurosat/ucf101` (≈ 16.000 immagini, ≈ 1 GB);
-latent_hole 11 dataset (cross-domain senza `sun397`, più `A` e `R`) (≈ 101.000 immagini, ≈ 14,6 GB).
-latent-hole su `A`/`R` usa 64 viste AugMix per immagine: molto più lento degli altri.
+Dataset di default: tda/dota `caltech101/dtd/eurosat/ucf101` (≈ 16.000 immagini, ≈ 1 GB).
 
 **drift_adapter** (severity 5, 15 corruzioni)
 
@@ -166,13 +163,12 @@ di TDA, senza `oracle` e `dota-oracle` (nessun cambio di dominio, sarebbero ugua
 
 CONFIG = """
 # Un'entrata per ogni metodo da eseguire, nell'ordine scritto. Chiavi: 'tda', 'dota',
-# 'latent_hole', 'drift_adapter'. Per ogni metodo, entrambe opzionali:
+# 'drift_adapter'. Per ogni metodo, entrambe opzionali:
 #   'datasets': lista di dataset (assente o None = dataset di default del metodo)
-#   'args':     argomenti aggiunti al comando (solo latent_hole e drift_adapter)
+#   'args':     argomenti aggiunti al comando (solo drift_adapter)
 RUNS = {
     'tda':  {'datasets': ['eurosat', 'dtd']},
     'dota': {'datasets': ['eurosat', 'dtd']},
-    # 'latent_hole': {'datasets': ['A', 'R'], 'args': ['--tau', '100', '--steps', '3']},
     # 'drift_adapter': {'datasets': ['cifar10c'], 'args': ['--protocol', 'recurring', '--rounds', '3']},
     # oppure solo la famiglia DOTA, con un override del config:
     # 'drift_adapter': {'datasets': ['cifar10c'], 'args': ['--methods', 'dota,dota-decay,dota-oracle',
@@ -196,12 +192,10 @@ HF_CACHE_DIR = f'{{WORK_DIR}}/hf_dataset_cache'
 DEFAULT_DATASETS = {{
     'tda': ['caltech101', 'dtd', 'eurosat', 'ucf101'],
     'dota': ['caltech101', 'dtd', 'eurosat', 'ucf101'],
-    'latent_hole': ['caltech101', 'dtd', 'eurosat', 'oxford_flowers', 'ucf101', 'oxford_pets',
-                    'fgvc', 'stanford_cars', 'food101', 'A', 'R'],
     'drift_adapter': ['cifar10c'],
 }}
 
-# Chiavi accettate dai loader: TDA/DOTA/latent-hole (CoOp + OOD); drift-adapter accetta anche le CTTA.
+# Chiavi accettate dai loader: TDA/DOTA (CoOp + OOD); drift-adapter accetta anche le CTTA.
 BENCHMARK_DATASETS = ['caltech101', 'dtd', 'eurosat', 'fgvc', 'food101', 'oxford_flowers',
                       'oxford_pets', 'stanford_cars', 'sun397', 'ucf101', 'I', 'A', 'V', 'R', 'S']
 DRIFT_DATASETS = ['cifar10c', 'cifar100c', 'imagenetc']
@@ -233,7 +227,6 @@ for method, spec in RUNS.items():
         assert not uses_flag(args, '--dataset'), 'drift_adapter: scegli i dataset con datasets, non con args'
         unknown = set(datasets) - set(DRIFT_DATASETS + BENCHMARK_DATASETS)
     else:
-        assert not uses_flag(args, '--datasets'), f'{{method}}: scegli i dataset con datasets, non con args'
         unknown = set(datasets) - set(BENCHMARK_DATASETS)
     assert not unknown, f'Dataset non supportati da {{method}}: {{sorted(unknown)}}'
     PLAN.append((method, datasets, args))
@@ -304,7 +297,6 @@ DOWNLOADS = r'''
 import os
 import shutil
 import tarfile
-import tempfile
 import urllib.request
 from functools import partial
 from pathlib import Path
@@ -354,92 +346,17 @@ if 'I' in DATASETS:
     print('Accesso Hugging Face a ILSVRC/imagenet-1k: OK')
 
 
-def _remove_cached_file(path):
-    """Remove both the cache symlink and its blob in this ephemeral notebook cache."""
-    path = Path(path)
-    resolved = path.resolve()
-    if path.exists() or path.is_symlink():
-        path.unlink()
-    if resolved != path and resolved.exists():
-        resolved.unlink()
-
-
-class LazyArchiveParts:
-    """A sequential file object that downloads one archive part at a time."""
-
-    def __init__(self, repo_id, filenames):
-        self.repo_id = repo_id
-        self.filenames = iter(filenames)
-        self.current = None
-        self.current_path = None
-
-    def _next_part(self):
-        self._close_part()
-        try:
-            filename = next(self.filenames)
-        except StopIteration:
-            return False
-        print(f'  download {self.repo_id}/{filename}')
-        self.current_path = hf_hub_download(
-            self.repo_id, filename, repo_type='dataset', cache_dir=HF_CACHE_DIR
-        )
-        self.current = open(self.current_path, 'rb')
-        return True
-
-    def _close_part(self):
-        if self.current is not None:
-            self.current.close()
-            self.current = None
-        if self.current_path is not None:
-            _remove_cached_file(self.current_path)
-            self.current_path = None
-
-    def read(self, size=-1):
-        chunks = []
-        remaining = size
-        while size < 0 or remaining > 0:
-            if self.current is None and not self._next_part():
-                break
-            chunk = self.current.read(-1 if size < 0 else remaining)
-            if chunk:
-                chunks.append(chunk)
-                if size >= 0:
-                    remaining -= len(chunk)
-            else:
-                self._close_part()
-        return b''.join(chunks)
-
-    def close(self):
-        self._close_part()
-
-
-def _extract_stream(fileobj, destination):
-    base = os.path.realpath(destination)
-    with tarfile.open(fileobj=fileobj, mode='r|*') as archive:  # r|* = gz o non compresso
-        for member in archive:
-            if hasattr(tarfile, 'data_filter'):
-                member = tarfile.data_filter(member, destination)
-                if member is None:
-                    continue
-            else:
-                target = os.path.realpath(os.path.join(destination, member.name))
-                if os.path.commonpath([base, target]) != base:
-                    raise RuntimeError(f'Percorso non sicuro nell archivio: {member.name}')
-            archive.extract(member, destination)
-
-
-def _extract_atomic(fileobj, folder):
-    """Extract into a temporary folder inside DATA_DIR, then move `folder` into place: a folder
-    that exists is always complete (an interrupted extraction leaves only the temporary one)."""
-    tmp = tempfile.mkdtemp(prefix='.extract_', dir=DATA_DIR)
+def _extract(fileobj, folder):
+    """Extract a .tar / .tar.gz stream into DATA_DIR; on failure remove the half-extracted folder,
+    so that a folder that exists is always complete."""
     try:
-        _extract_stream(fileobj, tmp)
-        extracted = Path(tmp, folder)
-        if not extracted.is_dir():
-            raise FileNotFoundError(f'archivio estratto ma cartella {folder} non trovata')
-        extracted.rename(Path(DATA_DIR, folder))
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        with tarfile.open(fileobj=fileobj, mode='r|*') as archive:  # r|* = gz o non compresso
+            archive.extractall(DATA_DIR, filter='data')  # filter: niente percorsi fuori da DATA_DIR
+    except BaseException:
+        shutil.rmtree(Path(DATA_DIR, folder), ignore_errors=True)
+        raise
+    if not Path(DATA_DIR, folder).is_dir():
+        raise FileNotFoundError(f'archivio estratto ma cartella {folder} non trovata')
 
 
 def ensure_imagenet():
@@ -492,7 +409,7 @@ def ensure_imagenet():
     if seen != 50000:
         raise RuntimeError(f'Validation ImageNet incompleta: trovate {seen} immagini invece di 50000')
 
-    # torchvision.datasets.ImageNet (tda/) richiede meta.bin; ImageFolder (dota/, latent-hole/)
+    # torchvision.datasets.ImageNet (tda/) richiede meta.bin; ImageFolder (dota/)
     # usa solo le cartelle. Le cartelle numeriche mantengono lo stesso ordine 0..999 delle label
     # Hugging Face e della lista classi usata da CLIP.
     torch.save((folder_to_classes, []), meta_file)
@@ -509,11 +426,20 @@ def ensure_koorye(dataset):
         return target
 
     print(f'{dataset}: download ed estrazione...')
-    stream = LazyArchiveParts(repo_id, parts)
+    archive = Path(DATA_DIR, f'{folder}.tar')
     try:
-        _extract_atomic(stream, folder)
+        # archivi in più parti (aa, ab, ...): concatenate in un solo file, poi estratte
+        with open(archive, 'wb') as joined:
+            for part in parts:
+                print(f'  download {repo_id}/{part}')
+                path = hf_hub_download(repo_id, part, repo_type='dataset', cache_dir=HF_CACHE_DIR)
+                with open(path, 'rb') as f:
+                    shutil.copyfileobj(f, joined)
+                shutil.rmtree(HF_CACHE_DIR, ignore_errors=True)
+        with open(archive, 'rb') as f:
+            _extract(f, folder)
     finally:
-        stream.close()
+        archive.unlink(missing_ok=True)
         shutil.rmtree(HF_CACHE_DIR, ignore_errors=True)
 
     print(f'{dataset}: pronto in {target}')
@@ -530,7 +456,7 @@ def ensure_cifar_c(dataset):
 
     print(f'{dataset}: download ed estrazione da Zenodo...')
     with urllib.request.urlopen(url) as response:
-        _extract_atomic(response, folder)
+        _extract(response, folder)
     for corruption in CIFAR_C_EXTRA:
         Path(target, f'{corruption}.npy').unlink(missing_ok=True)
     print(f'{dataset}: pronto in {target} ({len(list(target.iterdir()))} file)')
@@ -575,138 +501,90 @@ def cleanup_data():
             shutil.rmtree(target)
             print(f'{dataset}: dati estratti rimossi ({target})')
     shutil.rmtree(HF_CACHE_DIR, ignore_errors=True)
+
+
+# Tutti i dataset di tutti i metodi, una volta sola: un download fallito ferma il notebook.
+for dataset in DATASETS:
+    DOWNLOADS[dataset][0]()
 '''
 
 
 RUN = r'''
-import codecs
 import os
 import shlex
 import subprocess
 import sys
-import threading
-import traceback
 from datetime import datetime
 from pathlib import Path
 
 # Nuova run a ogni esecuzione: <metodo>_<14 cifre> è il nome che collect_results.py riconosce.
 RUN_ID = datetime.now().strftime('%Y%m%d%H%M%S')
 DATA_ROOT = f'{DATA_DIR}/'
-BASE_ENV = {**os.environ, 'OMP_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1', 'PYTHONUNBUFFERED': '1'}
+# Ereditate dai processi dei metodi. WANDB_MODE: tda_runner chiama sempre wandb.log;
+# SLURM_CPUS_PER_TASK: worker dei DataLoader di drift-adapter (ctta_datasets/loader.py).
+os.environ.update(OMP_NUM_THREADS='1', MKL_NUM_THREADS='1', PYTHONUNBUFFERED='1',
+                  WANDB_MODE='disabled', SLURM_CPUS_PER_TASK='6')
 
-
-def build_commands(method, datasets, args):
-    # Comandi del metodo (cwd = cartella del metodo). drift_adapter accetta un solo --dataset per
-    # processo: un processo per dataset, tutti nello stesso .out.
-    env = dict(BASE_ENV)
-    joined = '/'.join(datasets)
-    if method == 'tda':
-        env['WANDB_MODE'] = 'disabled'
-        return 'tda', env, [[sys.executable, 'tda_runner.py', '--config', 'configs', '--wandb-log',
-                             '--datasets', joined, '--backbone', 'ViT-B/16', '--data-root', DATA_ROOT]]
-    if method == 'dota':
-        code = f"""
-import logging, sys, runpy
+DOTA_CODE = """
+import logging, runpy, sys
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(message)s',
                     handlers=[logging.StreamHandler(sys.stdout)])
-sys.argv = ['dota.py', '--config', 'configs/vit', '--log-path', '../results',
-            '--datasets', {joined!r}, '--backbone', 'ViT-B/16', '--data-root', {DATA_ROOT!r}]
+sys.argv = ['dota.py'] + sys.argv[1:]
 runpy.run_path('dota.py', run_name='__main__')
 """
-        return 'dota', env, [[sys.executable, '-c', code]]
-    env['SLURM_CPUS_PER_TASK'] = '6'  # numero di worker dei DataLoader letto dal codice
-    if method == 'latent_hole':
-        return 'latent-hole', env, [[sys.executable, 'latent_hole_runner.py', '--config', 'configs',
-                                     '--log-path', '', '--datasets', joined, '--backbone', 'ViT-B/16',
-                                     '--data-root', DATA_ROOT, *args]]
-    return 'drift-adapter', env, [[sys.executable, 'drift_adapter_runner.py', '--dataset', d, '--protocol',
-                                   'continual', '--data-root', DATA_ROOT, '--backbone', 'ViT-B/16',
-                                   '--log-path', '', *args] for d in datasets]
 
 
-def header_for(method, datasets, args, gpu_stdout):
+def build_command(method, datasets, args):
+    # (cartella del metodo, comando): gli stessi argomenti dei job del cluster.
+    joined = '/'.join(datasets)
+    if method == 'tda':
+        return 'tda', [sys.executable, 'tda_runner.py', '--config', 'configs', '--wandb-log',
+                       '--datasets', joined, '--backbone', 'ViT-B/16', '--data-root', DATA_ROOT]
+    if method == 'dota':
+        # dota.py scrive solo con logging su un file: il logging va prima mandato su stdout
+        return 'dota', [sys.executable, '-c', DOTA_CODE, '--config', 'configs/vit', '--log-path',
+                        '../results', '--datasets', joined, '--backbone', 'ViT-B/16',
+                        '--data-root', DATA_ROOT]
+    return 'drift-adapter', [sys.executable, 'drift_adapter_runner.py', '--datasets', joined,
+                             '--protocol', 'continual', '--data-root', DATA_ROOT,
+                             '--backbone', 'ViT-B/16', '--log-path', '', *args]
+
+
+def header_for(method, datasets, args):
     # Intestazione letta da collect_results.py (prime 12 righe).
     date_line = subprocess.run(['date'], capture_output=True, text=True).stdout.strip()
     commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=REPO_DIR,
                             capture_output=True, text=True).stdout.strip()
-    header = [f'date:     {date_line}', f'node:     {NODE}', f'commit:   {commit}']
-    if method != 'drift_adapter':
-        header.append(f'datasets: {"/".join(datasets)}')
-    if method in ('latent_hole', 'drift_adapter'):
-        header.append(f'args:     {" ".join(args)}')
-    return '\n'.join(header) + '\n' + gpu_stdout + '\n'
-
-
-def pump(stream, sink, echo):
-    """Copy the child's bytes to the .out/.err file as they are, and echo them to the cell."""
-    decoder = codecs.getincrementaldecoder('utf-8')(errors='replace')
-    while True:
-        chunk = os.read(stream.fileno(), 65536)
-        if not chunk:
-            break
-        sink.write(chunk)
-        sink.flush()
-        echo.write(decoder.decode(chunk))
-        echo.flush()
-
-
-def run_child(command, cwd, env, out, err):
-    process = subprocess.Popen(command, cwd=Path(REPO_DIR, cwd), env=env,
-                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
-    readers = [threading.Thread(target=pump, args=(process.stdout, out, sys.stdout)),
-               threading.Thread(target=pump, args=(process.stderr, err, sys.stderr))]
-    for reader in readers:
-        reader.start()
-    try:
-        return process.wait()
-    except BaseException:  # cella interrotta: chiudi il processo figlio prima di uscire
-        process.terminate()
-        try:
-            process.wait(timeout=30)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait()
-        raise
-    finally:
-        for reader in readers:
-            reader.join(timeout=30)
+    gpu = subprocess.run(['nvidia-smi', '--query-gpu=name,memory.total', '--format=csv,noheader'],
+                         capture_output=True, text=True).stdout
+    second = f'args:     {" ".join(args)}' if method == 'drift_adapter' else f'datasets: {"/".join(datasets)}'
+    return f'date:     {date_line}\nnode:     {NODE}\ncommit:   {commit}\n{second}\n{gpu}\n'
 
 
 print(f'RUN_ID = {RUN_ID}\n')
 OUT_PATHS = []
 STATUS = {}
 try:
-    # 1) Tutti i dataset di tutti i metodi, una volta sola. Un download fallito ferma la run.
-    for dataset in DATASETS:
-        try:
-            DOWNLOADS[dataset][0]()
-        except Exception:
-            print(f'ERRORE nel download di {dataset}: run interrotta\n{traceback.format_exc()}',
-                  file=sys.stderr)
-            raise
-
-    # 2) I metodi uno dopo l'altro, ognuno con il proprio .out/.err. Un metodo fallito non
-    #    ferma i successivi.
+    # I metodi uno dopo l'altro, ognuno con il proprio .out/.err. Un metodo fallito non
+    # ferma i successivi.
     for method, datasets, args in PLAN:
         out_path = Path(REPO_DIR, 'results', f'{method}_{RUN_ID}.out')
         err_path = out_path.with_suffix('.err')
         OUT_PATHS.append(out_path)
-        cwd, env, commands = build_commands(method, datasets, args)
-        gpu = subprocess.run(['nvidia-smi', '--query-gpu=name,memory.total', '--format=csv,noheader'],
-                             capture_output=True, text=True)
-        header_text = header_for(method, datasets, args, gpu.stdout)
-        print(f'\n========== {method} ==========\n' + header_text, end='')
-        with open(out_path, 'wb') as out, open(err_path, 'wb') as err:
-            out.write(header_text.encode())
-            out.flush()
-            err.write(gpu.stderr.encode())
-            err.flush()
-            codes = []
-            for command in commands:
-                shown = shlex.join(command[1:]) if command[1] != '-c' else 'dota.py (logging su stdout)'
-                print(f'\n$ cd {cwd} && python {shown}\n')
-                codes.append(run_child(command, cwd, env, out, err))
-        STATUS[method] = 'ok' if all(c == 0 for c in codes) else f'errore (codici {codes})'
+        cwd, command = build_command(method, datasets, args)
+        header = header_for(method, datasets, args)
+        out_path.write_text(header)
+        err_path.write_text('')
+        shown = ('dota.py (logging su stdout) ' + shlex.join(command[3:]) if method == 'dota'
+                 else shlex.join(command[1:]))
+        print(f'\n========== {method} ==========\n{header}$ cd {cwd} && python {shown}\n')
+        # ! di IPython mostra l'output in diretta; tee lo copia in coda al .out (stdout) e al .err
+        # (stderr). pipefail: il codice di uscita è quello del metodo, non quello di tee.
+        line = (f'cd {shlex.quote(str(Path(REPO_DIR, cwd)))} && {shlex.join(command)} '
+                f'2> >(tee -a {shlex.quote(str(err_path))} >&2) | tee -a {shlex.quote(str(out_path))}')
+        get_ipython().system(f'bash -o pipefail -c {shlex.quote(line)}')
+        code = get_ipython().user_ns.get('_exit_code')
+        STATUS[method] = 'ok' if code == 0 else f'errore (codice {code})'
         print(f'\n{method}: {STATUS[method]}')
 finally:
     cleanup_data()
@@ -769,14 +647,12 @@ Non usiamo `requirements.txt`, che contiene versioni obsolete: installiamo i pac
             """
 ## 5. Download dei dataset
 
-Layout atteso dai loader del repo. TDA/DOTA/latent-hole: archivi CoOp del mirror
-Hugging Face `koorye` (gli archivi multipart sono letti in sequenza, eliminando ogni parte appena
-consumata) e la validation di ImageNet da `ILSVRC/imagenet-1k`. drift-adapter: CIFAR-10-C e
-CIFAR-100-C da Zenodo (estratti durante il download, senza le 4 corruzioni extra) e ImageNet-C
-severity 5 dal mirror Hugging Face `WNJXYK/TTA-ImageNet-C` (un parquet per corruzione).
-Ogni archivio è estratto in una cartella temporanea e spostato al suo posto solo a estrazione
-completata: una cartella presente è sempre completa.
-Questa cella definisce solo le funzioni: i download partono nella cella 6.
+Scarica tutti i dataset di `RUNS`, nel layout atteso dai loader del repo. TDA/DOTA: archivi
+CoOp del mirror Hugging Face `koorye` (gli archivi in più parti sono concatenati e poi estratti)
+e la validation di ImageNet da `ILSVRC/imagenet-1k`. drift-adapter: CIFAR-10-C e CIFAR-100-C da
+Zenodo (estratti durante il download, senza le 4 corruzioni extra) e ImageNet-C severity 5 dal
+mirror Hugging Face `WNJXYK/TTA-ImageNet-C` (un parquet per corruzione).
+Un dataset già presente non viene riscaricato; un'estrazione fallita cancella la sua cartella.
 """
         ),
         code(DOWNLOADS),
@@ -784,9 +660,9 @@ Questa cella definisce solo le funzioni: i download partono nella cella 6.
             """
 ## 6. Run
 
-Scarica tutti i dataset, scrive l'intestazione e lancia un solo processo.
-Se un download fallisce la run si ferma (l'errore finisce anche nel `.err`). Alla fine, anche in
-caso di errore o interruzione, i dati estratti e la cache Hugging Face vengono cancellati.
+Per ogni metodo scrive l'intestazione nel `.out` e lancia il suo script: l'output si vede qui in
+diretta e finisce anche nel `.out` (stdout) e nel `.err` (stderr). Alla fine, anche in caso di
+errore o interruzione, i dati estratti e la cache Hugging Face vengono cancellati.
 """
         ),
         code(RUN),

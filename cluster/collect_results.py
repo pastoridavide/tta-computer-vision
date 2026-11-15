@@ -1,6 +1,6 @@
 """Build results/summary.csv from every results/<method>_<jobID>.out.
 
-One row per (job, dataset), same columns for TDA, DOTA and latent-hole. drift-adapter jobs give one
+One row per (job, dataset), same columns for TDA and DOTA. drift-adapter jobs give one
 row per (job, method) with method `drift-<method>` and the extra `protocol` / `recovery` columns
 (empty for the other methods); their other metrics stay in the .out as diagnostics. The .out files are the
 only source of truth; this file can be regenerated at any time (stdlib only, runs on the Mac too):
@@ -64,19 +64,6 @@ def parse_dota(lines):
     return [r for r in rows if r['accuracy'] is not None]
 
 
-def parse_latent_hole(lines):
-    rows, configs = [], {}
-    for line in lines:
-        if m := re.search(r'Processing (\S+) with config ', line):
-            configs[m.group(1)] = literal_dict(line)
-        elif m := re.search(r'(\S+) results: \{', line):
-            acc = literal_dict(line)
-            rows.append({'dataset': m.group(1), 'config': configs.get(m.group(1)),
-                         'accuracy': acc['latent_hole'], 'clip_same_stream': acc['clip'],
-                         'dota_same_stream': acc['dota']})
-    return rows
-
-
 def parse_drift(lines):
     """drift-adapter (drift_adapter_runner.py): several methods on one stream, one row per method.
 
@@ -107,7 +94,7 @@ def parse_drift(lines):
     return rows
 
 
-PARSERS = {'tda': parse_tda, 'dota': parse_dota, 'latent_hole': parse_latent_hole, 'drift_adapter': parse_drift}
+PARSERS = {'tda': parse_tda, 'dota': parse_dota, 'drift_adapter': parse_drift}
 
 
 def main():

@@ -6,7 +6,7 @@ and on the single-domain CoOp/OOD benchmarks of TDA/DOTA (one segment: oracle an
         --n-per-domain 2000 --methods clip,tda,fifo,decay,adaptive,oracle,dota,dota-decay,dota-oracle \
         --data-root ../dataset/ --log-path ./log
 
-Datasets are processed one after the other, as in TDA/DOTA/latent-hole (`--datasets a/b/c`); for each
+Datasets are processed one after the other, as in TDA/DOTA (`--datasets a/b/c`); for each
 one, all methods run on the same stream. `--dataset X` is kept as an alias (used by the notebooks).
 A dataset that fails is reported and skipped; the run exits with an error at the end.
 
@@ -33,7 +33,7 @@ domain each cached feature was inserted) and around DOTA's model constructor (ke
 read its counts at the end).
 
 Output: stdout (on the cluster: results/drift_adapter_<jobID>.out) and, if --log-path is set, a copy in
-<log-path>/<name>.log plus one line per method in <log-path>/results.jsonl (same as latent-hole).
+<log-path>/<name>.log plus one line per method in <log-path>/results.jsonl.
 Per method: '<ds> results (<m>): {accuracy, recovery}' (read by cluster/collect_results.py into
 summary.csv, with the 'protocol: ...' line) and '<ds> diagnostics (<m>): {...}' (log only).
 """
@@ -375,7 +375,7 @@ def run_dataset(dataset, methods, args, stream_args, date):
         # ---- [/debug] ----
 
         rec =f"{res['recovery']:.2f}" if res["recovery"] is not None else "-"
-        # results -> summary.csv (collect_results.py); diagnostics stay in the log, as for latent-hole
+        # results -> summary.csv (collect_results.py); diagnostics stay in the log
         print(f"{dataset} results ({method}): "
               f"{ {'accuracy': res['accuracy'], 'recovery': res['recovery']} }")
         print(f"{dataset} diagnostics ({method}): "

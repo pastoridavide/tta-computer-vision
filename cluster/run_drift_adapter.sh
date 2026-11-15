@@ -44,7 +44,7 @@ echo "args:     $*"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 echo
 
-# Everything goes to stdout, i.e. results/drift_adapter_<jobID>.out, like TDA, DOTA and latent-hole
+# Everything goes to stdout, i.e. results/drift_adapter_<jobID>.out, like TDA and DOTA
 # (--log-path '' disables the extra .log and results.jsonl).
 cd drift-adapter
 python drift_adapter_runner.py --datasets "${DATASETS}" --protocol continual --n-per-domain 5000 \

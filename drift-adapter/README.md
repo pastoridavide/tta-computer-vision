@@ -90,7 +90,7 @@ then `python cluster/collect_results.py` as for the other methods.
 ### Output
 
 Logged to stdout and, with `--log-path`, also to `<log-path>/<dataset>_<protocol>_<date>.log` plus
-one line per method in `<log-path>/results.jsonl` (as latent-hole). For each method:
+one line per method in `<log-path>/results.jsonl`. For each method:
 
 ```
 protocol: recurring rounds=3 n=2000 severity=5 order=standard seed=0 window=200   <- once, at the top
@@ -109,7 +109,7 @@ the `clip` / `dota` run of the same job):
 - `accuracy`: whole stream (same number as TDA's last print).
 - `recovery`: accuracy on the first `--window` images after each domain switch.
 
-Diagnostics (log only, like latent-hole's):
+Diagnostics (log only):
 - `per_round`: accuracy of each pass of a recurring stream; `per_segment`: of each domain visit.
 - `stale_cache`: mean fraction of positive-cache entries inserted in another domain (measured
   every `--diag-every` steps; the methods never see domains). `None` for the DOTA family.

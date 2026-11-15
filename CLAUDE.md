@@ -1,11 +1,14 @@
 # CLAUDE.md
 
 Course project (Deep Learning for Computer Vision): training-free test-time adaptation (TTA) of a
-frozen CLIP. Two published baselines (TDA, DOTA) plus our method, **latent-hole**. Every method only
+frozen CLIP. Two published baselines (TDA, DOTA) plus our study, **drift-adapter**. Every method only
 changes the inference-time adaptation step; the backbone (CLIP, data loaders) is the same.
 See `README.md` for the full overview and the reference numbers from the papers.
 
-Second, independent study in the same repo: **drift-adapter** (`drift-adapter/README.md`). The
+Our earlier method **latent-hole** (folder, cluster script, jobs and results) was removed from `main`
+on 2026-11-15; it lives only in the **local** branch `legacy` (never push it).
+
+**drift-adapter** (`drift-adapter/README.md`): the
 original TDA (imported from `tda/`, not copied) and our cache-retention variants (FIFO, fixed decay,
 our drift-driven decay `adaptive`, oracle reset; in `drift_tda_methods.py`, a copy of `tda_runner.py`),
 and the original DOTA (imported from `dota/`) with our forgetting variants (`dota-decay`,
@@ -19,8 +22,7 @@ the segmentation framing of the group proposal (Cityscapes→ACDC, SegFormer) wa
 ```
 tda/           official TDA code (kdiAAA/TDA), unchanged          entry point: tda_runner.py
 dota/          official DOTA code (skylineeeeen/DOTA), unchanged  entry point: dota.py
-latent-hole/   our method: backbone from tda/ + DOTA's bits (utils.py, imagenet.py)  entry point: latent_hole_runner.py
-drift-adapter/ second study: TDA/DOTA memory retention on CTTA streams (+ CoOp/OOD)  entry point: drift_adapter_runner.py
+drift-adapter/ our study: TDA/DOTA memory retention on CTTA streams (+ CoOp/OOD)  entry point: drift_adapter_runner.py
                NOT self-contained on purpose: imports clip/, utils.py, datasets/ and tda_runner.py
                from tda/ and dota.py (with dota/'s utils.py) from dota/ (sys.path), so the TDA and
                DOTA baselines are the published code. ctta_datasets/ = stream loaders (the only
@@ -29,7 +31,7 @@ drift-adapter/ second study: TDA/DOTA memory retention on CTTA streams (+ CoOp/O
                Config = configs/<ds>.yaml (CTTA) or tda/configs + dota/configs/vit (CoOp/OOD, the
                `dota` block composed by the runner), plus configs/retention.yaml for every dataset.
                docs/ local only (STATO.md = project status, DATASET_RESEARCH.md, proposal PPT)
-cluster/       Slurm job scripts (run_tda.sh, run_dota.sh, run_latent_hole.sh, run_drift_adapter.sh) + conda environment.yml
+cluster/       Slurm job scripts (run_tda.sh, run_dota.sh, run_drift_adapter.sh) + conda environment.yml
 results/       standard output of every cluster job: only <method>_<jobID>.out/.err (committed from
                the cluster). summary.csv = one row per job x dataset (drift jobs: per job x method,
                method `drift-<m>`, plus columns `protocol` and `recovery`), regenerated from the .out files
@@ -46,7 +48,7 @@ dataset/ weights/   gitignored; on the Mac: 4 datasets (caltech-101 dtd eurosat 
                     RN50.pt / ViT-B-16.pt, kept only as local copies (nothing runs on the Mac)
 ```
 
-Each method folder is **self-contained** on purpose: its own `clip/`, `datasets/`, `utils.py`,
+`tda/` and `dota/` are **self-contained** on purpose: each has its own `clip/`, `datasets/`, `utils.py`,
 `configs/`, `scripts/`. Scripts are run from inside the folder (`cd tda && python tda_runner.py ...`)
 so that `import clip`, `import utils` and relative paths like `configs/` resolve to that folder.
 Do not try to deduplicate the shared code across folders.
@@ -57,8 +59,7 @@ Do not try to deduplicate the shared code across folders.
   from outside (launch flags, environment variables, wrappers in the notebooks/job scripts).
   `git diff tda-original -- tda/` must stay empty apart from the folder move;
   `dota/` must match upstream `skylineeeeen/DOTA` (minus its Codex `AGENTS.md`/`skills/`).
-- All our code goes in `latent-hole/` and `drift-adapter/`. They may change freely, including their
-  copies of `utils.py`.
+- All our code goes in `drift-adapter/`. It may change freely.
 - drift-adapter: the `tda` method must stay the unmodified `tda/tda_runner.py`. drift_adapter_runner.py may
   only swap its `build_test_data_loader` and `get_config_file` (dataset + config) and wrap
   `cls_acc` / `update_cache` with read-only recorders. Retention changes go in `drift_tda_methods.py`, kept
@@ -79,13 +80,13 @@ Do not try to deduplicate the shared code across folders.
 
 1. **Colab / Kaggle**: quick tests via `notebooks/test_colab.ipynb` / `test_kaggle.ipynb`. The user
    composes one dict, `RUNS = {method: {'datasets': [...], 'args': [...]}}` (methods `tda`, `dota`,
-   `latent_hole`, `drift`, run in dict order; `datasets` missing = the method's defaults; `args`
-   latent_hole/drift only). The notebook clones the repo from GitHub
+   `drift`, run in dict order; `datasets` missing = the method's defaults; `args`
+   drift only). The notebook clones the repo from GitHub
    (`pastoridavide/tta-computer-vision`, currently **public**; if made private again it needs a
    `GITHUB_TOKEN` secret; `HF_TOKEN` only for ImageNet `I`), installs the packages, downloads the
    union of all datasets once (koorye/ImageNet from Hugging Face, CIFAR-C from Zenodo and ImageNet-C
-   from HF `WNJXYK/TTA-ImageNet-C`, all in Python in the notebook), then runs each method in one process (drift: one
-   process per dataset) into its own `results/<method>_<YYYYMMDDHHMMSS>.out/.err` (same RUN_ID for
+   from HF `WNJXYK/TTA-ImageNet-C`, all in Python in the notebook), then runs each method in one process (IPython `!`, output
+   copied to the .out/.err with `tee`) into its own `results/<method>_<YYYYMMDDHHMMSS>.out/.err` (same RUN_ID for
    all methods, node `colab`/`kaggle`); a failed method does not stop the next ones. It deletes the
    data, then runs `collect_results.py`. No resume: an interrupted run is started again. Changes
    must be pushed to GitHub before a notebook can see them.
@@ -148,19 +149,14 @@ Do not try to deduplicate the shared code across folders.
 
    | What | Where on the cluster | Current content |
    |---|---|---|
-   | Datasets | `~/cv-project/dataset/` | Live `ls` confirmed by the user on 2026-11-13: directories `caltech-101`, `dtd`, `eurosat`, `ucf101`, `oxford_pets`, `oxford_flowers`, `food-101`, `fgvc_aircraft`, `stanford_cars`, `imagenet-adversarial`, `imagenet-rendition`, `CIFAR-10-C`, `CIFAR-100-C`, `imagenet-c`, `imagenet`, `imagenetv2`; also file `stanford_cars_split.json`. The user confirmed that `stanford_cars/split_zhou_StanfordCars.json`, the path required by the TDA/DOTA/latent-hole loaders, is currently absent; inspect the root JSON and copy/rename it only if it has the expected CoOp `train`/`val`/`test` schema. The 11 CoOp/OOD datasets had passed test-file/count validation on 2026-11-10, before this discrepancy was observed. `sun397` and `imagenet-sketch` were deleted on 2026-11-11 to free home quota (43.5/50 GB used before; re-download from `koorye` if needed). `imagenet/` holds only `classnames.txt` (no images); `imagenetv2` is incomplete (0/10,000 images). drift-adapter (2026-11-11, `download_data.sh`): `CIFAR-10-C` (16 files, 2.2 G) and `CIFAR-100-C` (17 files, 2.2 G; one more file than expected, to check) complete; `imagenet-c` complete: 15/15 corruptions, severity 5, 9.9 G. `~/.conda` ≈ 9.8 GB, `~/.cache` ≈ 335 MB (mostly CLIP weights). |
+   | Datasets | `~/cv-project/dataset/` | Live `ls` confirmed by the user on 2026-11-13: directories `caltech-101`, `dtd`, `eurosat`, `ucf101`, `oxford_pets`, `oxford_flowers`, `food-101`, `fgvc_aircraft`, `stanford_cars`, `imagenet-adversarial`, `imagenet-rendition`, `CIFAR-10-C`, `CIFAR-100-C`, `imagenet-c`, `imagenet`, `imagenetv2`; also file `stanford_cars_split.json`. The user confirmed that `stanford_cars/split_zhou_StanfordCars.json`, the path required by the TDA/DOTA loaders, is currently absent; inspect the root JSON and copy/rename it only if it has the expected CoOp `train`/`val`/`test` schema. The 11 CoOp/OOD datasets had passed test-file/count validation on 2026-11-10, before this discrepancy was observed. `sun397` and `imagenet-sketch` were deleted on 2026-11-11 to free home quota (43.5/50 GB used before; re-download from `koorye` if needed). `imagenet/` holds only `classnames.txt` (no images); `imagenetv2` is incomplete (0/10,000 images). drift-adapter (2026-11-11, `download_data.sh`): `CIFAR-10-C` (16 files, 2.2 G) and `CIFAR-100-C` (17 files, 2.2 G; one more file than expected, to check) complete; `imagenet-c` complete: 15/15 corruptions, severity 5, 9.9 G. `~/.conda` ≈ 9.8 GB, `~/.cache` ≈ 335 MB (mostly CLIP weights). |
    | CLIP weights | `~/.cache/clip/` | `ViT-B-16.pt` (RN50 not downloaded) |
    | Conda env `tta` | `~/.conda/envs/tta` | Python 3.10.8, PyTorch 1.11.0 (CUDA 11.1 build), torchvision 0.12.0, numpy 1.26.4, + pyyaml tqdm ftfy regex scipy scikit-learn wandb gdown sortedcontainers, pyarrow 8.0.0 (2026-11-11, `conda install --freeze-installed pyarrow`; it downgraded python 3.10.22→3.10.8 and openssl 3.6→1.1.1w; `pyarrow>=15` is unsolvable next to pytorch 1.11). Anaconda `defaults` ToS accepted at creation |
    | Shell setup | `~/.bashrc` | `export LC_CTYPE=""` (Mac users, per docs) and a `conda init` block |
 
    - Jobs: from `~/cv-project`, `sbatch cluster/run_tda.sh` / `cluster/run_dota.sh` (4 datasets,
      1 GPU, 8 CPUs, 1 h: two of them cannot run together, 16 > 12 CPUs). Output in `results/<job>_<jobID>.out/.err`, with date, node, commit, GPU on top.
-     `sbatch cluster/run_latent_hole.sh [overrides]` runs latent-hole on every dataset on the
-     cluster (caltech101 dtd eurosat oxford_flowers ucf101 oxford_pets fgvc stanford_cars food101 A R,
-     6 h limit; `--datasets a/b` after the script for a quick subset; also reports CLIP and DOTA); runs with
-     `--log-path ''`, so all output is in the `.out` like TDA/DOTA (no extra files). 6 CPUs, so two variants run in parallel; overrides are named flags
-     passed after the script (`sbatch cluster/run_latent_hole.sh --tau 100`), never bare values.
-     latent-hole's DataLoader uses `$SLURM_CPUS_PER_TASK` workers (8 outside Slurm). First TDA job (749477) failed on missing `gdown` (now installed).
+     First TDA job (749477) failed on missing `gdown` (now installed).
      `sbatch cluster/run_drift_adapter.sh [drift_adapter_runner args]` runs drift-adapter on `DATASETS`
      (default `cifar10c/cifar100c/imagenetc`, one after the other like TDA's `--datasets`; continual,
      5,000 images per domain, all methods clip/tda/fifo/decay/adaptive/oracle/dota/dota-decay/dota-oracle
@@ -172,8 +168,7 @@ Do not try to deduplicate the shared code across folders.
      all output in `results/drift_adapter_<jobID>.out`. Per method: `<ds> results (<m>): {accuracy, recovery}`
      → summary.csv via collect_results.py (with the `protocol: ...` line, the `clip` method as
      `clip_same_stream` and the `dota` method as `dota_same_stream`); `<ds> diagnostics (<m>):
-     {per_round, per_segment, stale_cache[, trust_weight, c_fit_mean]}` stays in the .out only, like
-     latent-hole's diagnostics. DOTA's log lines (timestamped) go to stdout too, no log file.
+     {per_round, per_segment, stale_cache[, trust_weight, c_fit_mean]}` stays in the .out only. DOTA's log lines (timestamped) go to stdout too, no log file.
      drift-adapter on ImageNet-C needs `pyarrow` (in `environment.yml`, installed on the cluster: 8.0.0). Datasets on the cluster are downloaded by hand by the user
      (the notebook does it automatically on Colab/Kaggle; check `lquota` first).
 
@@ -186,9 +181,6 @@ WANDB_MODE=disabled python tda_runner.py --config configs --wandb-log \
 cd dota  # ViT-B/16 only; results go to logging, see below
 mkdir -p log && python dota.py --config configs/vit --log-path ./log \
     --datasets eurosat/caltech101/ucf101 --backbone ViT-B/16 --data-root <DATA>/
-cd latent-hole  # also reports CLIP and DOTA (same stream); yaml values overridable (--eta, --steps, ...)
-python latent_hole_runner.py --config configs --log-path ./log \
-    --datasets eurosat/caltech101/ucf101 --backbone ViT-B/16 --data-root <DATA>/
 cd drift-adapter  # CTTA streams or CoOp/OOD datasets; runs tda_runner / drift_tda_methods / dota .main() per method, same stream
 python drift_adapter_runner.py --datasets cifar10c/cifar100c --protocol recurring --rounds 3 --n-per-domain 2000 \
     --data-root <DATA>/ --log-path ./log [--methods clip,tda,adaptive --set retention.adaptive.kappa=0.2]
@@ -198,10 +190,10 @@ Dataset keys: OOD `I/A/V/R/S`; Cross-Domain `caltech101 dtd eurosat fgvc food101
 oxford_pets stanford_cars sun397 ucf101`. Folder layout: `tda/docs/DATASETS.md` (CoOp format).
 
 Final metric: TDA prints `---- TDA's test accuracy: xx.xx. ----`; DOTA logs
-`{'overall_fusion_accuracy': xx.xx, ...}`; latent-hole prints `---- Latent Hole's test accuracy ...`
+`{'overall_fusion_accuracy': xx.xx, ...}`; drift-adapter prints `<ds> results (<m>): {accuracy, recovery}`
 and appends to `<log-path>/results.jsonl` (skipped with `--log-path ''`, as in cluster jobs).
 Results differ by up to ~0.4 between GPU nodes (even CLIP zero-shot): compare methods within the
-same job (latent-hole's same-stream CLIP/DOTA columns) or on the same node.
+same job (drift-adapter's same-stream CLIP/DOTA columns) or on the same node.
 
 ## Known quirks of the original code
 
@@ -214,7 +206,7 @@ same job (latent-hole's same-stream CLIP/DOTA columns) or on the same node.
   `gdown` is imported at module level by `datasets/utils.py` and `sortedcontainers` by `dota.py`
   (the latter is not in `requirements.txt`): both are needed even though they are barely used.
 - `cls_acc` in `utils.py` does `float()` on a 1-element numpy array: fails on numpy >= 2.5
-  (fixed only in `latent-hole/utils.py`; the cluster env has numpy 1.26, fine).
+  (the cluster env has numpy 1.26, fine).
 - DataLoaders ask for 8 workers: harmless warning on 4-CPU machines (Kaggle).
 - `tda/` and `dota/` differ slightly in shared files: DOTA's `utils.py` adds `get_clip_logits_aug`
   and uses `num_workers=4`; DOTA's `datasets/imagenet.py` loads ImageNet val with `ImageFolder`
@@ -242,9 +234,3 @@ CIFAR-100-C from Zenodo (2.9 GB each, `.npy`), ImageNet-C severity 5 from the HF
   project comes up (a decision taken, a new risk, a result that changes the picture, a method or
   file added or renamed), **ask the user whether to update STATO.md** before ending the reply, so
   it does not fall behind. Do not update it without asking.
-- Method reasoning lives in `latent-hole/docs/`: `stato_attuale.md` (current situation, max 50
-  lines: results, what we learned, decisions, open questions) and `driver_di_azione.md` (catalog
-  of design choices). When a chat produces a new conclusion, decision or open question about
-  latent-hole (e.g. a reading of a job's diagnostics, a hypothesis confirmed or rejected), **ask
-  the user** whether to add it to `stato_attuale.md` (or `driver_di_azione.md`); do not add it
-  without asking. Job-by-job details stay in `results/JOBS.md`.
