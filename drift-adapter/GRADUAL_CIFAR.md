@@ -10,6 +10,9 @@ not an independent copy of the whole adaptation implementation.
 Open `notebooks/gradual_cifar_colab.ipynb` in Colab and select the L4 GPU runtime.
 This is a dedicated notebook; the existing test notebooks and their generator
 are unchanged. Push the experiment files to GitHub, then run its cells in order.
+The setup cell asks for your GitHub token using a hidden input each time it runs;
+use a token with read access to this repository's contents. No Colab Secret is
+required. The token is not saved in the notebook or Git remote URL.
 The notebook loads the files directly from the cloned branch by default. To use
 unpublished local files instead, enable `UPLOAD_LOCAL_CODE` and upload
 `notebooks/gradual_cifar_sources.zip` when requested. The ZIP contains the local
