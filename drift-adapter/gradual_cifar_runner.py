@@ -1,13 +1,15 @@
 """Isolated gradual CIFAR-C trial, copied from drift_adapter_runner.py.
 
-Run on the cluster with: sbatch cluster/run_gradual_cifar.sh (from the repo root).
+Run all seven methods on HPC with: sbatch cluster/run_gradual_cifar_hpc.sh.
+The earlier run_gradual_cifar.sh and Colab launch keep their five TDA-family methods.
 Direct GPU run: cd drift-adapter; python gradual_cifar_runner.py --data-root ../dataset/
 
 Defaults: CIFAR-10/100-C, 15 corruptions, severity 1,2,3,4,5,4,3,2,1,
 2,000 images per block, one round, stream seed 0, frozen CLIP ViT-B/16.
 Methods: clip, tda, decay (base 1e-3), decay-slow (adaptive's base, normally
-1e-4), adaptive. All methods share the exact same stream in one process.
-Only the replacement rule changes; the original TDA inference is reused.
+1e-4), adaptive. Also accepts dota and dota-decay; the HPC launcher selects both.
+All selected methods share the exact same stream in one process. DOTA's original
+inference and the existing DotaDecay subclass are reused, as in drift-adapter.
 
 The existing runners, retention config and result collector are unchanged.
 This file still imports the existing adaptation methods and dataset loaders.
@@ -33,6 +35,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TDA_DIR = os.path.normpath(os.path.join(HERE, "..", "tda"))
+DOTA_DIR = os.path.normpath(os.path.join(HERE, "..", "dota"))
 sys.path.insert(0, TDA_DIR)          # clip, utils, datasets, tda_runner -> tda/
 os.environ.setdefault("WANDB_MODE", "disabled")   # tda_runner always calls wandb.log
 
@@ -46,19 +49,22 @@ import drift_tda_methods  # noqa: E402
 # Retain the original loader before run_method temporarily wraps the module.
 original_config_loader = tda_runner.get_config_file
 
-# This copy only runs the TDA family: no DOTA imports or model allocation.
-METHODS = ["clip", "tda", "decay", "decay-slow", "adaptive"]
+# Keep previous Colab/CLI defaults; the new HPC launcher explicitly selects all seven.
+TDA_METHODS = ["clip", "tda", "decay", "decay-slow", "adaptive"]
+DOTA_METHODS = ["dota", "dota-decay"]
+METHODS = TDA_METHODS + DOTA_METHODS
+_DOTA_MODULES = None
 CTTA_DATASETS = ["cifar10c", "cifar100c"]
 DATASETS = CTTA_DATASETS
 RETENTION_CONFIG = os.path.join(HERE, "configs", "gradual_retention.yaml")
 DIAGNOSTICS = ("per_segment", "stale_cache", "accuracy_by_severity",
-               "accuracy_by_phase", "retention_by_segment")
+               "accuracy_by_phase", "retention_by_segment", "trust_weight", "c_fit_mean")
 
 
 def get_arguments():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--datasets", default="cifar10c/cifar100c", help="slash-separated CIFAR-C datasets")
-    p.add_argument("--methods", default=",".join(METHODS), help=f"comma-separated, from {METHODS}")
+    p.add_argument("--methods", default=",".join(TDA_METHODS), help=f"comma-separated, from {METHODS}")
     p.add_argument("--data-root", default="../dataset/")
     p.add_argument("--config", default=os.path.join(HERE, "configs"))
     p.add_argument("--backbone", default="ViT-B/16", choices=["ViT-B/16"])
@@ -84,6 +90,28 @@ def get_arguments():
     if args.stream_seed < 0:
         p.error("--stream-seed must be non-negative")
     return args
+
+
+def get_dota_modules():
+    """Import DOTA lazily, with its own utils, preserving TDA's module bindings.
+
+    Both upstream folders expose top-level utils.py. DOTA needs its own
+    get_clip_logits_aug, while TDA must keep its original utils. This is the
+    same import arrangement used by drift_adapter_runner.py, delayed so the
+    existing TDA-only Colab runs do not import DOTA unnecessarily.
+    """
+    global _DOTA_MODULES
+    if _DOTA_MODULES is None:
+        tda_utils = sys.modules.pop("utils")
+        sys.path.insert(0, DOTA_DIR)
+        try:
+            import dota
+            import drift_dota_methods
+        finally:
+            sys.modules["utils"] = tda_utils
+            sys.path.remove(DOTA_DIR)
+        _DOTA_MODULES = dota, drift_dota_methods
+    return _DOTA_MODULES
 
 
 class Tee:
@@ -221,7 +249,7 @@ def apply_overrides(cfg, overrides):
 
 
 def load_config(dataset, args):
-    """Existing CIFAR TDA settings plus isolated retention settings, then --set."""
+    """Existing CIFAR TDA/DOTA settings plus isolated retention settings, then --set."""
     import yaml
     cfg = original_config_loader(args.config, dataset)
     with open(RETENTION_CONFIG) as f:
@@ -239,6 +267,8 @@ def shared_stream(cache, dataset_name, root_path, preprocess, stream_args):
 
 
 def run_method(method, dataset, args, stream_args, cache):
+    if method in DOTA_METHODS:
+        return run_dota_method(method, dataset, args, stream_args, cache)
     if method in ("clip", "tda"):
         module = tda_runner
     else:
@@ -296,6 +326,63 @@ def run_method(method, dataset, args, stream_args, cache):
     return rec["r"].summary(), rec["cfg"]
 
 
+def run_dota_method(method, dataset, args, stream_args, cache):
+    """Run original DOTA inference, swapping only the loader/config and decay class.
+
+    Use the same shared stream and gradual Recorder as the TDA family. No domain
+    boundaries are passed to the methods, and neither DOTA model resets between
+    severity steps. DotaDecay discounts fit counts while preserving DOTA's trust
+    ramp, exactly as in the earlier drift-adapter experiments.
+    """
+    import torch.backends.cudnn as cudnn
+
+    module, retention = get_dota_modules()
+    rec, models = {}, []
+    original = {name: getattr(module, name) for name in
+                ("build_test_data_loader", "get_config_file", "cls_acc", "DOTA")}
+    cls = original["DOTA"] if method == "dota" else retention.DotaDecay
+
+    def build_test_data_loader(dataset_name, root_path, preprocess):
+        loader, classnames, templates, info = shared_stream(
+            cache, dataset_name, root_path, preprocess, stream_args)
+        rec["r"] = Recorder(info, args.window, args.diag_every)
+        module.cls_acc = rec["r"].wrap_cls_acc(original["cls_acc"])
+        return loader, classnames, templates
+
+    def get_config_file(config_path, dataset_name):
+        full = load_config(dataset_name, args)
+        cfg = dict(full["dota"])
+        if method == "dota-decay":
+            cfg.update(full["retention"]["dota-decay"])
+            cfg["policy"] = "dota-decay"
+        rec["cfg"] = cfg
+        return cfg
+
+    module.build_test_data_loader = build_test_data_loader
+    module.get_config_file = get_config_file
+    # The factory also preserves upstream DOTA.__init__'s use of super(DOTA, self).
+    module.DOTA = retention.dota_factory(cls, original["DOTA"], models)
+    argv = sys.argv
+    sys.argv = ["dota.py", "--config", args.config, "--datasets", dataset,
+                "--data-root", args.data_root, "--backbone", args.backbone,
+                "--log-path", args.log_path]
+    flags = cudnn.deterministic, cudnn.benchmark
+    try:
+        print(f"\n==== method: {method} ({module.__name__}.main) ====", flush=True)
+        module.main()
+    finally:
+        sys.argv = argv
+        cudnn.deterministic, cudnn.benchmark = flags
+        for name, fn in original.items():
+            setattr(module, name, fn)
+
+    res, model = rec["r"].summary(), models[-1]
+    res["trust_weight"] = retention.trust_weight(model, rec["cfg"], dataset)
+    if method == "dota-decay":
+        res["c_fit_mean"] = float(model.c_fit.mean())
+    return res, rec["cfg"]
+
+
 def append_csv(path, row):
     """Persist each finished method, so completed results survive a later failure."""
     new_file = not os.path.exists(path)
@@ -319,6 +406,7 @@ def export_method(dataset, method, args, stream_args, date, cfg, res, info):
     row = {"dataset": dataset, "method": method, "stream_seed": args.stream_seed,
            "order": args.order, "n_per_block": args.n_per_domain,
            "accuracy": res["accuracy"], "severity5_accuracy": res["accuracy_by_severity"]["5"],
+           "trust_weight": res.get("trust_weight"), "c_fit_mean": res.get("c_fit_mean"),
            **{f"{p}_accuracy": res["accuracy_by_phase"][p]
               for p in ("ascending", "descending")}}
     append_csv(os.path.join(args.log_path, "summary.csv"), row)

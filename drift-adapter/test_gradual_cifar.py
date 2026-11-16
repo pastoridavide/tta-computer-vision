@@ -8,6 +8,7 @@ require the normal project dependencies (torch, numpy, PyYAML, etc.).
 import csv
 import json
 import os
+import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
@@ -125,6 +126,106 @@ class GradualTrialTests(unittest.TestCase):
         self.assertAlmostEqual(stats["mean_discrepancy"], 0.08)
         self.assertAlmostEqual(stats["mean_rate"], 0.0031)
         self.assertEqual(stats["fraction_above_threshold"], 1.0)
+
+    def test_dota_methods_share_stream_and_restore_upstream_hooks(self):
+        module, retention = runner.get_dota_modules()
+        args = SimpleNamespace(config=os.path.join(runner.HERE, "configs"),
+                               data_root="unused", backbone="ViT-B/16", window=1,
+                               log_path="unused", diag_every=100,
+                               set=["retention.dota-decay.memory=17"])
+        original = {name: getattr(module, name) for name in
+                    ("DOTA", "get_config_file", "build_test_data_loader", "cls_acc")}
+        configurations, models = [], []
+        flags = torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark
+        argv = sys.argv
+
+        def fake_main():
+            cfg = module.get_config_file(args.config, "cifar10c")
+            configurations.append(cfg)
+            module.build_test_data_loader("cifar10c", "unused", None)
+            model = module.DOTA(cfg, input_shape=2, num_classes=2,
+                                clip_weights=torch.zeros(2, 2))
+            models.append(model)
+            for _ in range(18):
+                module.cls_acc(None, None)
+                model.fit(torch.tensor([[1.0, 0.0]]), torch.tensor([[0.5, 0.5]]))
+            torch.backends.cudnn.deterministic = not flags[0]
+            torch.backends.cudnn.benchmark = not flags[1]
+
+        cache = {}
+        with patch.object(module, "main", fake_main), \
+                patch.object(module, "cls_acc", return_value=100.0), \
+                patch.object(torch.cuda, "is_available", return_value=False), \
+                patch.object(runner, "build_stream_loader",
+                             return_value=(None, [], [], example_stream())) as build:
+            base, base_cfg = runner.run_method("dota", "cifar10c", args, {}, cache)
+            decayed, decay_cfg = runner.run_method("dota-decay", "cifar10c", args, {}, cache)
+            build.assert_called_once()  # both methods consumed the same StreamInfo
+
+        self.assertNotIn("policy", base_cfg)
+        self.assertNotIn("memory", base_cfg)
+        self.assertNotIn("positive", base_cfg)  # DOTA receives a flat DOTA config
+        self.assertEqual(decay_cfg["policy"], "dota-decay")
+        self.assertEqual(decay_cfg["memory"], 17)
+        self.assertIs(type(models[0]), original["DOTA"])
+        self.assertIsInstance(models[1], retention.DotaDecay)
+        self.assertEqual(base["accuracy_by_phase"], decayed["accuracy_by_phase"])
+        self.assertEqual(base["trust_weight"], decayed["trust_weight"])
+        self.assertIn("c_fit_mean", decayed)
+        self.assertNotIn("c_fit_mean", base)
+        self.assertIs(module.DOTA, original["DOTA"])
+        self.assertIs(module.get_config_file, original["get_config_file"])
+        self.assertIs(module.build_test_data_loader, original["build_test_data_loader"])
+        self.assertIs(module.cls_acc, original["cls_acc"])
+        self.assertIs(sys.argv, argv)
+        self.assertEqual((torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark), flags)
+        self.assertIs(sys.modules["utils"].get_config_file, runner.original_config_loader)
+
+        with tempfile.TemporaryDirectory() as output:
+            args.log_path, args.stream_seed = output, 0
+            args.order, args.n_per_domain = "standard", 2
+            for method, result, cfg in (("dota", base, base_cfg), ("dota-decay", decayed, decay_cfg)):
+                runner.export_method("cifar10c", method, args, {}, "test", cfg, result, cache["info"])
+            with open(os.path.join(output, "summary.csv"), newline="") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual([r["method"] for r in rows], ["dota", "dota-decay"])
+            self.assertEqual(rows[0]["c_fit_mean"], "")
+            self.assertNotEqual(rows[1]["c_fit_mean"], "")
+
+    def test_dota_failure_restores_constructor_and_global_flags(self):
+        module, _ = runner.get_dota_modules()
+        original = {name: getattr(module, name) for name in
+                    ("DOTA", "get_config_file", "build_test_data_loader", "cls_acc")}
+        args = SimpleNamespace(config="unused", data_root="unused", backbone="ViT-B/16",
+                               log_path="unused", window=1, diag_every=100)
+        argv = sys.argv
+        flags = torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark
+        with patch.object(module, "main", side_effect=RuntimeError("synthetic failure")):
+            with self.assertRaisesRegex(RuntimeError, "synthetic failure"):
+                runner.run_method("dota-decay", "cifar10c", args, {}, {})
+        for name, value in original.items():
+            self.assertIs(getattr(module, name), value)
+        self.assertIs(sys.argv, argv)
+        self.assertEqual((torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark), flags)
+
+    def test_dota_decay_tracks_new_features_without_restarting_trust(self):
+        module, retention = runner.get_dota_modules()
+        cfg = {"epsilon": 0.0001, "sigma": 0.002, "rho": 0.005, "eta": 0.2}
+        with patch.object(torch.cuda, "is_available", return_value=False):
+            base = module.DOTA(cfg, 2, 2, torch.zeros(2, 2))
+            decay = retention.DotaDecay({**cfg, "policy": "dota-decay", "memory": 5},
+                                       2, 2, torch.zeros(2, 2))
+        # A real distribution change: twenty old-direction samples, then ten new.
+        for vector in ([[1.0, 0.0]] * 20 + [[0.0, 1.0]] * 10):
+            x, y = torch.tensor([vector]), torch.tensor([[0.5, 0.5]])
+            base.fit(x, y)
+            decay.fit(x, y)
+            torch.testing.assert_close(base.c, decay.c)
+        self.assertTrue(torch.all(decay.mu[:, 1] > base.mu[:, 1]))
+        self.assertLess(float(decay.c_fit.sum()), 5.0)
+        self.assertGreater(float(decay.c_fit.sum()), 4.9)
+        self.assertEqual(retention.trust_weight(base, cfg, "cifar10c"),
+                         retention.trust_weight(decay, cfg, "cifar10c"))
 
 
 if __name__ == "__main__":

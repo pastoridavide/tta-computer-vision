@@ -1,6 +1,6 @@
 # Separate experiment settings: changes here do not affect the earlier trials.
 # These are the original, UNTUNED values; keep them frozen for the first trial.
-# Dataset-specific TDA cache capacities and logits still come from cifar*c.yaml.
+# Dataset-specific TDA and DOTA settings still come from cifar*c.yaml.
 retention:
   decay:
     lam0: 1.0e-3
@@ -9,5 +9,9 @@ retention:
     kappa: 0.1
     delta: 0.05
     momentum: 0.9
+  dota-decay:
+    # Same fixed forgetting horizon as the original drift-adapter experiment.
+    # Only Gaussian fit counts decay; DOTA's fusion trust keeps its original ramp.
+    memory: 5000
   # decay-slow is constructed by the runner: fixed decay with adaptive.lam0.
   # This keeps the on/off control matched even when --set changes that base rate.
