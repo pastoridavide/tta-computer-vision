@@ -6,7 +6,9 @@ changes the inference-time adaptation step; the backbone (CLIP, data loaders) is
 See `README.md` for the full overview and the reference numbers from the papers.
 
 Our earlier method **latent-hole** (folder, cluster script, jobs and results) was removed from `main`
-on 2026-11-15; it lives only in the **local** branch `legacy` (never push it).
+on 2026-11-15; it lives only in the **local** branch `latent-hole` (never push it; called `legacy`
+until 2026-11-17). Branch `legacy` (on GitHub) = `main` as it was on 2026-11-17 (aaba7f4), before the
+unified pipeline: it keeps the colleagues' separate gradual CIFAR runner and scripts.
 
 **drift-adapter** (`drift-adapter/README.md`): the
 original TDA (imported from `tda/`, not copied) and our cache-retention variants (`tda-decay` = fixed
@@ -86,8 +88,8 @@ Do not try to deduplicate the shared code across folders.
 
 1. **Colab / Kaggle**: quick tests via `notebooks/test_colab.ipynb` / `test_kaggle.ipynb`. The user
    composes one dict, `RUNS = {method: {'datasets': [...], 'args': [...]}}` (methods `tda`, `dota`,
-   `drift`, run in dict order; `datasets` missing = the method's defaults; `args`
-   drift only). The notebook clones the repo from GitHub
+   `drift_adapter`, run in dict order; `datasets` missing = the method's defaults; `args`
+   drift_adapter only). The notebook clones the repo from GitHub
    (`pastoridavide/tta-computer-vision`, currently **public**; if made private again it needs a
    `GITHUB_TOKEN` secret; `HF_TOKEN` only for ImageNet `I`), installs the packages, downloads the
    union of all datasets once (koorye/ImageNet from Hugging Face, CIFAR-C from Zenodo and ImageNet-C
@@ -204,8 +206,9 @@ oxford_pets stanford_cars sun397 ucf101`. Folder layout: `tda/docs/DATASETS.md` 
 Final metric: TDA prints `---- TDA's test accuracy: xx.xx. ----`; DOTA logs
 `{'overall_fusion_accuracy': xx.xx, ...}`; drift-adapter prints `<ds> results (<m>): {accuracy, recovery}`
 and appends to `<log-path>/results.jsonl` (skipped with `--log-path ''`, as in cluster jobs).
-Results differ by up to ~0.4 between GPU nodes (even CLIP zero-shot): compare methods within the
-same job (drift-adapter's same-stream CLIP/DOTA columns) or on the same node.
+On the same GPU node results are identical to the last digit; across nodes CLIP differs by ≤ 0.02 and
+TDA once by 0.5 (cifar10c recurring, jobs 755664/760642, also different commits): compare methods
+within the same job (drift-adapter's same-stream CLIP/DOTA columns) or on the same node.
 
 ## Known quirks of the original code
 
