@@ -62,6 +62,28 @@ sbagliata; verificato su job ora in `legacy`). Conseguenza: confrontare metodi
 **solo sullo stesso job** (le colonne `*_same_stream`) o sullo stesso nodo; differenze < 0.5 tra
 job diversi non sono significative.
 
+**Metodi rinominati (2026-11-17).** `decay` → `tda-decay`, `adaptive` → `tda-adaptive`; `fifo`,
+`oracle` e `dota-oracle` tolti dalla pipeline. I `.out` dei job qui sotto restano invariati con i nomi
+vecchi; `collect_results.py` scrive `drift-decay`/`drift-adaptive` come `drift-tda-decay`/`drift-tda-adaptive`
+in `summary.csv`, mentre le righe `drift-fifo`/`drift-oracle`/`drift-dota-oracle` restano come storico.
+
+---
+
+## Archivio — risultati fuori dai job del cluster (`results/archive/`)
+
+- **Cosa:** due file prodotti fuori dal formato standard, conservati invariati e letti anche da
+  `collect_results.py` (`job_id` = percorso del file, campi mancanti vuoti). Dettagli, origine e
+  mappatura dei nomi in `results/archive/README.md`.
+  - `benchmark_results.json` (Sara, commit 7e0beb7, Colab 2026-11-10/11): TDA e DOTA originali sui
+    10 Cross-Domain + I/A/V/R/S. Spostato da `results/` con `git mv`. Nodo `colab`, niente commit né config.
+  - `gradual_cifar.csv` (runner separato di Sara su `main`, caricato da Anna nel commit aaba7f4,
+    2026-11-17): gradual CIFAR-10-C/100-C, 2000 immagini per blocco, seed 0, 7 metodi; `decay-slow`
+    = `drift-tda-decay[lam0=0.0001]`. Niente nodo, commit, `recovery`; nodo e processo unico non
+    documentati, quindi le colonne `*_same_stream` valgono solo come "stesso stream".
+- **Lettura:** in gradual, sia su CIFAR-10-C sia su CIFAR-100-C, `tda-decay` / `tda-adaptive` battono
+  `tda` (+1,0 / +0,6 su CIFAR-10-C, +1,3 / +1,4 su CIFAR-100-C) e `tda-adaptive` ≈ `tda-decay[lam0=1e-4]`
+  (su questo stream il termine di drift non aggiunge nulla rispetto alla decay fissa con lo stesso λ₀).
+
 ---
 
 ## 761779 / 761780 — drift-adapter senza drift (CoOp/OOD, un solo dominio)

@@ -17,10 +17,11 @@ Both papers are in `docs/paper/`.
 
 `drift-adapter/` tests TDA and DOTA on **continual test-time adaptation** streams (CIFAR-10-C,
 CIFAR-100-C, ImageNet-C with continual, recurring and gradual domain orders), where the test
-distribution keeps changing (it also accepts the single-domain CoOp/OOD datasets of TDA/DOTA, where
-the oracles are skipped). It compares TDA's entropy-based cache with caches that forget (FIFO,
-fixed decay, and our drift-driven decay) at the same memory budget, and DOTA's cumulative class
-Gaussians with a DOTA that forgets (fixed decay). TDA and DOTA run from the original
+distribution keeps changing (it also accepts the single-domain CoOp/OOD datasets of TDA/DOTA).
+It compares TDA's entropy-based cache with caches that forget (`tda-decay`: fixed decay;
+`tda-adaptive`: our drift-driven decay) at the same memory budget, and DOTA's cumulative class
+Gaussians with a DOTA that forgets (`dota-decay`: fixed decay). Our retention parameters can be
+swept one at a time in a single job (`--grid`). TDA and DOTA run from the original
 `tda/tda_runner.py` and `dota/dota.py` (only the data loader and config are swapped); our TDA
 variants are a copy of `tda_runner.py` with a different retention rule, our DOTA variants a subclass
 of DOTA's model. See `drift-adapter/README.md`.
@@ -82,7 +83,8 @@ python dota.py --config configs/vit --log-path ./log --datasets eurosat/caltech1
 
 cd drift-adapter   # CTTA streams or CoOp/OOD datasets, all methods on the same stream
 python drift_adapter_runner.py --datasets cifar10c/cifar100c --protocol continual \
-       --data-root /path/to/data/ --log-path ./log [--methods clip,tda,adaptive ...]
+       --data-root /path/to/data/ --log-path ./log [--methods clip,tda,tda-adaptive ...] \
+       [--grid tda-adaptive 'kappa=[0.05,0.2]' ...]
 ```
 
 Dataset names: `I`, `A`, `V`, `R`, `S` (OOD benchmark) and `caltech101`, `dtd`, `eurosat`, `fgvc`,

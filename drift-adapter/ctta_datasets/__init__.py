@@ -4,4 +4,4 @@ Named `ctta_datasets` (not `datasets`) so it does not shadow tda/datasets, which
 """
 from .corruptions import CORRUPTIONS, build_corruption_dataset
 from .streams import build_stream, describe
-from .loader import StreamInfo, build_stream_loader
+from .loader import StreamInfo, build_stream_loader, check_stream

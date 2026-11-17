@@ -2,8 +2,8 @@
 
 TDA iterates `for i, (images, target) in enumerate(loader)` with batch_size=1. This loader yields
 the same thing, in stream order (no shuffling: the order *is* the experiment). Everything the methods
-must not see (domain names, boundaries) is returned separately in StreamInfo, used only for metrics
-and by the oracle baseline.
+must not see (domain names, boundaries) is returned separately in StreamInfo, used only for the
+metrics.
 """
 import os
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import numpy as np
 from torch.utils.data import DataLoader, Dataset
 
-from .corruptions import build_corruption_dataset
+from .corruptions import CORRUPTIONS, build_corruption_dataset
 from .streams import build_stream
 
 
@@ -21,11 +21,6 @@ class StreamInfo:
     seg_id: np.ndarray      # segment index of every step
     dom_id: np.ndarray      # domain index of every step (a recurring domain keeps its id)
     labels: np.ndarray
-
-    @property
-    def starts(self):
-        """First step of every segment after the first one (the domain switches)."""
-        return set(np.flatnonzero(np.diff(self.seg_id)) + 1)
 
 
 class StreamDataset(Dataset):
@@ -46,8 +41,42 @@ class StreamDataset(Dataset):
         return self.transform(self.stores[(c, s)][i]), int(self.labels[(c, s)][i])
 
 
+def check_stream(dataset_name, root, stream_args):
+    """Fail early (before CLIP loads) if a corruption the stream needs (--corruptions, an explicit
+    --order list, else all 15 standard ones) or a (corruption, severity) split it visits is not on disk,
+    or has fewer images on disk than the rows the stream takes from it.
+    Returns warnings to print (rounds that reuse images of an earlier round)."""
+    dataset = build_corruption_dataset(dataset_name, root)
+    order = stream_args.get("order", "standard")
+    expected = (stream_args.get("corruptions")
+                or (order.split(",") if order not in ("standard", "random") else CORRUPTIONS))
+    missing = [c for c in expected if c not in dataset.corruptions]
+    if missing:
+        raise ValueError(f"corruptions not on disk: {missing}")
+    segments = build_stream(dataset, **stream_args)
+    needed = {}
+    for s in segments:
+        needed[(s.corruption, s.severity)] = max(needed.get((s.corruption, s.severity), 0), int(s.indices.max()) + 1)
+    for (c, s), rows in needed.items():
+        if s not in dataset.severities:
+            raise ValueError(f"severity {s} not on disk")
+        have = dataset.rows_on_disk(c, s)
+        if have < rows:
+            raise ValueError(f"{c}@{s} has {have} images on disk, the stream needs {rows}")
+    # offset 0 with more fresh rounds than the split can hold: the rounds wrap around (as before)
+    seen = {}
+    for s in segments:
+        seen.setdefault((s.corruption, s.severity, s.round), set(s.indices.tolist()))
+    reused = sorted({r for (c, sev, r), rows in seen.items()
+                     if any(rows & seen.get((c, sev, q), set()) for q in range(r))})
+    if reused and stream_args.get("fresh", True):
+        return [f"warning: {dataset_name}: rounds {reused} reuse images of an earlier round (the split is "
+                f"too small for that many fresh rounds of --n-per-domain images)"]
+    return []
+
+
 def build_stream_loader(dataset_name, root, preprocess, stream_args, workers=None):
-    """stream_args: dict with protocol, n_per_domain, severity, rounds, order, fresh, seed, corruptions."""
+    """stream_args: dict with protocol, n_per_domain, severity, rounds, order, fresh, seed, corruptions, offset."""
     dataset = build_corruption_dataset(dataset_name, root)
     segments = build_stream(dataset, **stream_args)
     data = StreamDataset(dataset, segments, preprocess)

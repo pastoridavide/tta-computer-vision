@@ -9,12 +9,15 @@ Our earlier method **latent-hole** (folder, cluster script, jobs and results) wa
 on 2026-11-15; it lives only in the **local** branch `legacy` (never push it).
 
 **drift-adapter** (`drift-adapter/README.md`): the
-original TDA (imported from `tda/`, not copied) and our cache-retention variants (FIFO, fixed decay,
-our drift-driven decay `adaptive`, oracle reset; in `drift_tda_methods.py`, a copy of `tda_runner.py`),
-and the original DOTA (imported from `dota/`) with our forgetting variants (`dota-decay`,
-`dota-oracle`; in `drift_dota_methods.py`, a subclass of DOTA's model) on continual TTA streams
+original TDA (imported from `tda/`, not copied) and our cache-retention variants (`tda-decay` = fixed
+decay, `tda-adaptive` = our drift-driven decay; in `drift_tda_methods.py`, a copy of `tda_runner.py`),
+and the original DOTA (imported from `dota/`) with our forgetting variant (`dota-decay`; in
+`drift_dota_methods.py`, a subclass of DOTA's model) on continual TTA streams
 (CIFAR-10-C, CIFAR-100-C, ImageNet-C; continual / recurring / gradual) and on the single-domain
-CoOp/OOD datasets of TDA/DOTA (TDA's own loader, one segment: oracles skipped). **Classification only**:
+CoOp/OOD datasets of TDA/DOTA (TDA's own loader, one segment). Methods: `clip, tda, tda-decay,
+tda-adaptive, dota, dota-decay` (renamed from `decay`/`adaptive` and `fifo`/`oracle`/`dota-oracle`
+removed on 2026-11-17; old `.out` keep the old names). `--grid` sweeps our retention parameters
+one at a time (OAT) in one job. **Classification only**:
 the segmentation framing of the group proposal (Cityscapes→ACDC, SegFormer) was dropped on 2026-11-10 because TDA would have to be redesigned for dense prediction.
 
 ## Structure
@@ -34,8 +37,11 @@ drift-adapter/ our study: TDA/DOTA memory retention on CTTA streams (+ CoOp/OOD)
 cluster/       Slurm job scripts (run_tda.sh, run_dota.sh, run_drift_adapter.sh) + conda environment.yml
 results/       standard output of every cluster job: only <method>_<jobID>.out/.err (committed from
                the cluster). summary.csv = one row per job x dataset (drift jobs: per job x method,
-               method `drift-<m>`, plus columns `protocol` and `recovery`), regenerated from the .out files
-               with `python cluster/collect_results.py` (stdlib, runs on the Mac; never edit by hand).
+               method `drift-<m>`, a --grid run `drift-<m>[key=value]`, plus columns `protocol` and
+               `recovery`), regenerated from the .out files and from results/archive/ (results made
+               outside cluster jobs: Colab benchmark_results.json, the gradual_cifar.csv of the old
+               separate gradual runner; see its README.md; job_id = archive path) with
+               `python cluster/collect_results.py` (stdlib, runs on the Mac; never edit by hand).
                JOBS.md = log of every job (purpose, commit, variables, results, reading), edited only
                from the Mac: add a block whenever the user reports a new sbatch, fill it when the
                results are pulled, then rerun collect_results.py
@@ -65,7 +71,7 @@ Do not try to deduplicate the shared code across folders.
   `cls_acc` / `update_cache` with read-only recorders. Retention changes go in `drift_tda_methods.py`, kept
   as close as possible to `tda_runner.py` (check with `diff ../tda/tda_runner.py drift_tda_methods.py`).
   Same for `dota`: the unmodified `dota/dota.py`, with only `build_test_data_loader`, `get_config_file`
-  and `cls_acc` swapped/wrapped; `dota-decay` / `dota-oracle` also swap `dota.DOTA` for `DotaDecay`
+  and `cls_acc` swapped/wrapped; `dota-decay` also swaps `dota.DOTA` for `DotaDecay`
   (`drift_dota_methods.py`, a subclass that only overrides `fit`; through `dota_factory`, because
   `DOTA.__init__` calls `super(DOTA, self)` on the module global). DOTA's count `c` keeps DOTA's
   update (trust ramp); forgetting acts only on a separate count `c_fit`.
@@ -159,16 +165,21 @@ Do not try to deduplicate the shared code across folders.
      First TDA job (749477) failed on missing `gdown` (now installed).
      `sbatch cluster/run_drift_adapter.sh [drift_adapter_runner args]` runs drift-adapter on `DATASETS`
      (default `cifar10c/cifar100c/imagenetc`, one after the other like TDA's `--datasets`; continual,
-     5,000 images per domain, all methods clip/tda/fifo/decay/adaptive/oracle/dota/dota-decay/dota-oracle
-     in sequence on each dataset's stream; 6 CPUs, 10 h; ~3.6 h measured for the first 6 methods,
-     ~5.5 h expected for all 9 if DOTA is as fast as TDA on these streams, not measured yet). Args after the script override
-     the defaults (`--datasets cifar10c --protocol recurring --rounds 5 --methods tda,adaptive
-     --set retention.adaptive.kappa=0.2`; DOTA: `--set dota.rho=0.01 retention.dota-decay.memory=2000`). A dataset that fails is skipped (traceback in `.err`),
+     5,000 images per domain, all methods clip/tda/tda-decay/tda-adaptive/dota/dota-decay
+     in sequence on each dataset's stream; 6 CPUs, 10 h; ~4 h measured for the 6 methods on the 3
+     datasets, ~4.8 h for recurring ×3 with 2,000 per domain; each `--grid` value = one more pass of its
+     method, check the `plan:` line). Args after the script override
+     the defaults (`--datasets cifar10c --protocol recurring --rounds 5 --methods tda,tda-adaptive
+     --set retention.tda-adaptive.kappa=0.2`; DOTA: `--set dota.rho=0.01 retention.dota-decay.memory=2000`;
+     sweep: `--grid tda-decay 'lam0=[1e-4,3e-3]' --grid tda-adaptive 'kappa=[0.05,0.2]'`, only on our
+     retention keys and CTTA datasets, center = retention.yaml after `--set`; streams: `--stream-seed 0/1/2`
+     for mean ± std, `--offset K`). A run (method or grid value) that fails is skipped (traceback in `.err`),
      the others still run. Runs with `--log-path ''`:
-     all output in `results/drift_adapter_<jobID>.out`. Per method: `<ds> results (<m>): {accuracy, recovery}`
+     all output in `results/drift_adapter_<jobID>.out`. Per run: `<ds> results (<m>): {accuracy, recovery}`
      → summary.csv via collect_results.py (with the `protocol: ...` line, the `clip` method as
      `clip_same_stream` and the `dota` method as `dota_same_stream`); `<ds> diagnostics (<m>):
-     {per_round, per_segment, stale_cache[, trust_weight, c_fit_mean]}` stays in the .out only. DOTA's log lines (timestamped) go to stdout too, no log file.
+     {per_round, per_segment, acc_series, stale_cache[, retention][, trust_weight, c_fit_mean], timing}`
+     and `<ds> timing: {...}` (ms per image, ratio to clip) stay in the .out only. DOTA's log lines (timestamped) go to stdout too, no log file.
      drift-adapter on ImageNet-C needs `pyarrow` (in `environment.yml`, installed on the cluster: 8.0.0). Datasets on the cluster are downloaded by hand by the user
      (the notebook does it automatically on Colab/Kaggle; check `lquota` first).
 
@@ -183,7 +194,8 @@ mkdir -p log && python dota.py --config configs/vit --log-path ./log \
     --datasets eurosat/caltech101/ucf101 --backbone ViT-B/16 --data-root <DATA>/
 cd drift-adapter  # CTTA streams or CoOp/OOD datasets; runs tda_runner / drift_tda_methods / dota .main() per method, same stream
 python drift_adapter_runner.py --datasets cifar10c/cifar100c --protocol recurring --rounds 3 --n-per-domain 2000 \
-    --data-root <DATA>/ --log-path ./log [--methods clip,tda,adaptive --set retention.adaptive.kappa=0.2]
+    --data-root <DATA>/ --log-path ./log [--methods clip,tda,tda-adaptive --set retention.tda-adaptive.kappa=0.2] \
+    [--grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]'] [--stream-seed 1] [--offset 0] [--acc-every 500]
 ```
 
 Dataset keys: OOD `I/A/V/R/S`; Cross-Domain `caltech101 dtd eurosat fgvc food101 oxford_flowers

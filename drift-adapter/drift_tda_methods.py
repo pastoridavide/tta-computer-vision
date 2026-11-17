@@ -2,22 +2,19 @@
 
 Everything is TDA's code except:
   - update_cache_retention + RetentionState (new): which entry a full class queue drops;
-  - run_test_tda: takes `ret_cfg`, picks the update function, and for `oracle` empties the caches
-    at the domain switches listed in STREAM_STARTS (set by drift_adapter_runner.py; privileged information);
+  - run_test_tda: takes `ret_cfg` and picks the update function;
   - main: passes cfg.get('retention') to run_test_tda.
 See exactly what changed with:  diff ../tda/tda_runner.py drift_tda_methods.py
 
 Policies (ret_cfg['policy']):
-  entropy  TDA's update_cache, unchanged (same result as tda_runner.py)
-  oracle   TDA's update_cache, caches emptied at every true domain switch
-  fifo     a full queue drops its oldest entry; the new sample always enters
-  decay    retention r_j * exp(-lam0 * (t - t_j)),  r_j = 1 - normalised entropy of entry j
-  adaptive retention r_j * exp(-(A_c(t) - A_c(t_j))), with a per-class clock
-             A_c(t) = A_c(t-1) + lam0 + kappa * max(0, d_c(t) - delta)
-             d_c(t) = 1 - cos(recent_c, memory_c)
-           recent_c = EMA (momentum) of the features offered to class c, memory_c = mean of the
-           cached keys of class c. A full queue drops its lowest-retention entry if the new sample's
-           retention r (age 0) is higher.
+  entropy       TDA's update_cache, unchanged (same result as tda_runner.py)
+  tda-decay     retention r_j * exp(-lam0 * (t - t_j)),  r_j = 1 - normalised entropy of entry j
+  tda-adaptive  retention r_j * exp(-(A_c(t) - A_c(t_j))), with a per-class clock
+                  A_c(t) = A_c(t-1) + lam0 + kappa * max(0, d_c(t) - delta)
+                  d_c(t) = 1 - cos(recent_c, memory_c)
+                recent_c = EMA (momentum) of the features offered to class c, memory_c = mean of the
+                cached keys of class c.
+A full queue drops its lowest-retention entry if the new sample's retention r (age 0) is higher.
 """
 import random
 import argparse
@@ -62,12 +59,11 @@ def update_cache(cache, pred, features_loss, shot_capacity, include_prob_map=Fal
             cache[pred] = [item]
 
 
-STREAM_STARTS = set()   # steps where a new domain starts; used only by the oracle policy
-RETENTION_POLICIES = ('fifo', 'decay', 'adaptive')
+RETENTION_POLICIES = ('tda-decay', 'tda-adaptive')
 
 
 class RetentionState:
-    """Clocks of one cache for the decay / adaptive policies.
+    """Clocks of one cache for the tda-decay / tda-adaptive policies.
 
     d_c only changes when class c receives a sample, so A_c is integrated lazily at those events:
     A_c(t) = A_c(t_last) + lambda_c * (t - t_last), identical to adding lambda_c at every step.
@@ -78,9 +74,7 @@ class RetentionState:
         self.A, self.last, self.d, self.recent = {}, {}, {}, {}
 
     def clock(self, c, t):
-        if self.policy == 'fifo':
-            return 0.0
-        if self.policy == 'decay':
+        if self.policy == 'tda-decay':
             return self.p['lam0'] * t
         lam = self.p['lam0'] + self.p['kappa'] * max(0.0, self.d.get(c, 0.0) - self.p['delta'])
         return self.A.get(c, 0.0) + lam * (t - self.last.get(c, t))
@@ -88,12 +82,12 @@ class RetentionState:
     def observe(self, c, feature, t):
         """New sample for class c at step t: advance its clock, update its recent-feature EMA."""
         self.A[c], self.last[c] = self.clock(c, t), t
-        if self.policy == 'adaptive':
+        if self.policy == 'tda-adaptive':
             f, m = feature.float().view(-1), self.p['momentum']
             self.recent[c] = f if c not in self.recent else m * self.recent[c] + (1 - m) * f
 
     def update_discrepancy(self, cache, c):
-        if self.policy == 'adaptive' and cache.get(c):
+        if self.policy == 'tda-adaptive' and cache.get(c):
             memory = torch.cat([item[0] for item in cache[c]], dim=0).float().mean(0)
             self.d[c] = float(1 - F.cosine_similarity(self.recent[c], memory, dim=0))
 
@@ -113,8 +107,6 @@ def update_cache_retention(cache, pred, features_loss, shot_capacity, include_pr
         queue = cache.setdefault(pred, [])
         if len(queue) < shot_capacity:
             queue.append(item)
-        elif state.policy == 'fifo':
-            queue[min(range(len(queue)), key=lambda j: queue[j][-1]['t'])] = item
         else:
             now = state.A[pred]
             scores = [e[-1]['r'] * math.exp(-(now - e[-1]['a'])) for e in queue]
@@ -166,9 +158,6 @@ def run_test_tda(pos_cfg, neg_cfg, loader, clip_model, clip_weights, ret_cfg=Non
         for i, (images, target) in enumerate(tqdm(loader, desc='Processed test images: ')):
             image_features, clip_logits, loss, prob_map, pred = get_clip_logits(images ,clip_model, clip_weights)
             target, prop_entropy = target.cuda(), get_entropy(loss, clip_weights)
-
-            if policy == 'oracle' and i in STREAM_STARTS:
-                pos_cache, neg_cache = {}, {}
 
             if pos_enabled:
                 if policy in RETENTION_POLICIES:

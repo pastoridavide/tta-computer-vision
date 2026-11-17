@@ -2,8 +2,8 @@
 
 A stream is a list of segments. A segment is one visit to a domain, i.e. a (corruption, severity)
 pair, and holds the row indices of the images shown during that visit, already in display order.
-The adaptation methods only see the images one by one: segment boundaries are used for the
-metrics and by the oracle baseline, never by the other methods.
+The adaptation methods only see the images one by one: segment boundaries are used only for the
+metrics.
 
 Protocols (standard in continual test-time adaptation):
   continual  each corruption once, at a fixed severity (CoTTA).
@@ -49,8 +49,18 @@ def corruption_order(available, order, rng):
     return seq
 
 
+def check_offset(size, n, offset, chunks):
+    """--offset K > 0: the stream reads rows K .. K + chunks * n of the permutation (chunk r = round r
+    with `fresh`); they must all exist, nothing wraps around."""
+    if offset < 0 or offset >= size:
+        raise ValueError(f"offset {offset} out of range: the split has {size} images")
+    if offset + chunks * n > size:
+        raise ValueError(f"offset {offset} + {chunks} round(s) x {n} images = {offset + chunks * n} > "
+                         f"{size} images in the split: lower --offset, --n-per-domain or --rounds")
+
+
 def build_stream(dataset, protocol, n_per_domain, severity=5, rounds=1, order="standard",
-                 fresh=True, seed=0, corruptions=None):
+                 fresh=True, seed=0, corruptions=None, offset=0):
     rng = np.random.default_rng(seed)
     available = corruptions or dataset.corruptions
     seq = corruption_order(available, order, rng)
@@ -69,15 +79,23 @@ def build_stream(dataset, protocol, n_per_domain, severity=5, rounds=1, order="s
 
     # The same clean image has the same row index in every corruption split, so one permutation
     # of the rows is shared by all domains (as in CoTTA). Round r takes chunk r of it when `fresh`.
+    # offset 0: when the rounds need more chunks than the split has, they wrap around (round r takes
+    # chunk r % n_chunks: images reused). offset K > 0: chunk r = rows K + r*n .. K + (r+1)*n, and
+    # all of them must exist (no wrap).
     size = dataset.size(*visits[0][:2])
-    n = min(n_per_domain, size) if n_per_domain else size
+    if offset:
+        n = n_per_domain or size - offset
+        check_offset(size, n, offset, rounds if fresh else 1)
+        n_chunks = rounds if fresh else 1
+    else:
+        n = min(n_per_domain, size) if n_per_domain else size
+        n_chunks = max(1, size // n)
     perm = rng.permutation(size)
-    n_chunks = max(1, size // n)
 
     segments = []
     for c, s, r in visits:
         chunk = (r % n_chunks) if fresh else 0
-        idx = perm[chunk * n:(chunk + 1) * n].copy()
+        idx = perm[offset + chunk * n:offset + (chunk + 1) * n].copy()
         rng.shuffle(idx)            # different display order at every visit
         segments.append(Segment(c, s, idx, r))
     return segments

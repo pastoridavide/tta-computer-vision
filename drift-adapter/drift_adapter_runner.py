@@ -1,14 +1,23 @@
 """Run TDA, DOTA and our forgetting variants of both on continual test-time adaptation (CTTA) streams,
-and on the single-domain CoOp/OOD benchmarks of TDA/DOTA (one segment: oracle and dota-oracle skipped).
+and on the single-domain CoOp/OOD benchmarks of TDA/DOTA (one segment).
 
     cd drift-adapter
     python drift_adapter_runner.py --datasets cifar10c/cifar100c/imagenetc --protocol recurring --rounds 3 \
-        --n-per-domain 2000 --methods clip,tda,fifo,decay,adaptive,oracle,dota,dota-decay,dota-oracle \
+        --n-per-domain 2000 --methods clip,tda,tda-decay,tda-adaptive,dota,dota-decay \
         --data-root ../dataset/ --log-path ./log
 
 Datasets are processed one after the other, as in TDA/DOTA (`--datasets a/b/c`); for each
 one, all methods run on the same stream. `--dataset X` is kept as an alias (used by the notebooks).
 A dataset that fails is reported and skipped; the run exits with an error at the end.
+
+One-at-a-time (OAT) sweep of our retention parameters, in the same job and on the same stream:
+    --grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]' --grid tda-decay 'lam0=[1e-4,3e-3]'
+Sweepable: the keys of configs/retention.yaml (tda-decay: lam0; tda-adaptive: lam0, kappa, delta,
+momentum; dota-decay: memory), never the paper parameters of TDA/DOTA. Center = retention.yaml after
+--set: the plain method run is the center, then one run per grid value with the other keys at the
+center (a value equal to the center is not repeated; several keys add up, never a product). Labels:
+`tda-adaptive[kappa=0.2]`. The grid runs on the CTTA datasets only (CoOp/OOD: plain methods). The
+plan is printed before CLIP loads.
 
 How the original code is reused:
   * `tda` runs tda/tda_runner.py exactly as published (imported from ../tda, never copied). The only
@@ -17,11 +26,11 @@ How the original code is reused:
     (eurosat, A, ...) get TDA's own loader, unchanged. Config: drift-adapter/configs/<ds>.yaml for the
     CTTA datasets, tda/configs + dota/configs/vit for the others, plus configs/retention.yaml.
   * `clip` is the same TDA code with both caches disabled (= CLIP zero-shot on the same stream).
-  * `fifo`, `decay`, `adaptive`, `oracle` run drift_tda_methods.py, a copy of tda_runner.py that only changes
+  * `tda-decay`, `tda-adaptive` run drift_tda_methods.py, a copy of tda_runner.py that only changes
     the cache-retention rule (diff ../tda/tda_runner.py drift_tda_methods.py).
   * `dota` runs dota/dota.py exactly as published (imported from ../dota), with the same two swaps
-    (loader, config: the yaml's `dota` block). `dota-decay` and `dota-oracle` run the same dota.main()
-    with dota.DOTA swapped for DotaDecay (drift_dota_methods.py, a subclass that only changes fit).
+    (loader, config: the yaml's `dota` block). `dota-decay` runs the same dota.main() with dota.DOTA
+    swapped for DotaDecay (drift_dota_methods.py, a subclass that only changes fit).
   * clip and datasets come from tda/ for every method (tda/ and dota/ have the same clip/ and
     classnames); utils is tda/'s for the TDA family and dota/'s for the DOTA family.
 
@@ -33,16 +42,20 @@ domain each cached feature was inserted) and around DOTA's model constructor (ke
 read its counts at the end).
 
 Output: stdout (on the cluster: results/drift_adapter_<jobID>.out) and, if --log-path is set, a copy in
-<log-path>/<name>.log plus one line per method in <log-path>/results.jsonl.
-Per method: '<ds> results (<m>): {accuracy, recovery}' (read by cluster/collect_results.py into
-summary.csv, with the 'protocol: ...' line) and '<ds> diagnostics (<m>): {...}' (log only).
+<log-path>/<name>.log plus one line per run in <log-path>/results.jsonl.
+Per run (<m> = method or grid label): '<ds> results (<m>): {accuracy, recovery}' (read by
+cluster/collect_results.py into summary.csv, with the 'protocol: ...' line) and
+'<ds> diagnostics (<m>): {...}' (log only); per dataset, '<ds> timing: {...}' (log only).
 """
 import argparse
 import json
 import logging
 import os
+import re
 import sys
+import time
 import traceback
+from collections import namedtuple
 from datetime import datetime
 
 import numpy as np
@@ -53,7 +66,7 @@ DOTA_DIR = os.path.normpath(os.path.join(HERE, "..", "dota"))
 sys.path.insert(0, TDA_DIR)          # clip, utils, datasets, tda_runner -> tda/
 os.environ.setdefault("WANDB_MODE", "disabled")   # tda_runner always calls wandb.log
 
-from ctta_datasets import StreamInfo, build_corruption_dataset, build_stream_loader, describe  # noqa: E402
+from ctta_datasets import StreamInfo, build_stream_loader, check_stream, describe  # noqa: E402
 from ctta_datasets.streams import GRADUAL_SEVERITIES, Segment  # noqa: E402
 
 import tda_runner  # noqa: E402
@@ -70,10 +83,11 @@ import drift_dota_methods  # noqa: E402
 sys.modules["utils"] = _tda_utils
 sys.path.remove(DOTA_DIR)
 
+import torch  # noqa: E402
 import torch.backends.cudnn as cudnn  # noqa: E402
 
-TDA_METHODS = ["clip", "tda", "fifo", "decay", "adaptive", "oracle"]
-DOTA_METHODS = ["dota", "dota-decay", "dota-oracle"]
+TDA_METHODS = ["clip", "tda", "tda-decay", "tda-adaptive"]
+DOTA_METHODS = ["dota", "dota-decay"]
 METHODS = TDA_METHODS + DOTA_METHODS
 CTTA_DATASETS = ["cifar10c", "cifar100c", "imagenetc"]
 # single-domain benchmarks, names of tda/utils.build_test_data_loader (one segment, TDA's own loader)
@@ -81,8 +95,23 @@ COOP_DATASETS = ["I", "A", "V", "R", "S", "caltech101", "dtd", "eurosat", "fgvc"
                  "oxford_flowers", "oxford_pets", "stanford_cars", "sun397", "ucf101"]
 DATASETS = CTTA_DATASETS + COOP_DATASETS
 RETENTION_CONFIG = os.path.join(HERE, "configs", "retention.yaml")
-# '<ds> diagnostics (<m>)' line (log only); trust_weight / c_fit_mean: DOTA family, end of the stream
-DIAGNOSTICS = ("per_round", "per_segment", "stale_cache", "trust_weight", "c_fit_mean")
+# --grid: only our methods, only their keys in retention.yaml (the paper parameters are never swept)
+SWEEPABLE = ["tda-decay", "tda-adaptive", "dota-decay"]
+# valid range of every retention key (grid values and the config after --set); gamma = 1 - 1/memory
+RETENTION_RANGES = {"lam0": (lambda v: v >= 0, ">= 0"), "kappa": (lambda v: v >= 0, ">= 0"),
+                    "delta": (lambda v: v >= 0, ">= 0"), "momentum": (lambda v: 0 <= v < 1, "in [0, 1)"),
+                    "memory": (lambda v: v > 1, "> 1")}
+# retention blocks renamed or removed on 2026-11-17 (hint for --set)
+OLD_RETENTION = {"decay": "renamed to tda-decay", "adaptive": "renamed to tda-adaptive",
+                 "fifo": "removed", "oracle": "removed", "dota-oracle": "removed"}
+# '<ds> diagnostics (<m>)' line (log only); retention: tda-decay / tda-adaptive; trust_weight /
+# c_fit_mean: DOTA family, end of the stream
+DIAGNOSTICS = ("per_round", "per_segment", "acc_series", "stale_cache", "retention", "trust_weight",
+               "c_fit_mean", "timing")
+# one run on a stream: the code and policy of `method`, printed as `label` (no spaces: collect_results.py
+# reads it with \S+), config overrides [(dotted key, value)] applied after --set
+Variant = namedtuple("Variant", ["method", "label", "overrides"])
+NUMBER = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
 
 
 def get_arguments():
@@ -105,11 +134,17 @@ def get_arguments():
     p.add_argument("--no-fresh", action="store_true", help="recurring rounds reuse the same images")
     p.add_argument("--corruptions", default=None, help="comma-separated subset of corruptions")
     p.add_argument("--stream-seed", type=int, default=0, help="seed of the stream (TDA's own seed stays 1)")
-    # overrides and metrics
+    p.add_argument("--offset", type=int, default=0,
+                   help="the stream takes its images from position K of the seeded permutation (0 = from the start)")
+    # overrides, sweep and metrics
     p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE",
-                   help="override yaml values: positive.alpha=1.0, retention.adaptive.kappa=0.2, dota.rho=0.01, ...")
+                   help="override yaml values: positive.alpha=1.0, retention.tda-adaptive.kappa=0.2, dota.rho=0.01, ...")
+    p.add_argument("--grid", nargs="+", action="append", default=[], metavar=("METHOD", "KEY=[V1,V2]"),
+                   help=f"values tried one at a time around the center, e.g. tda-adaptive 'kappa=[0.05,0.2]' "
+                        f"(repeatable; methods {SWEEPABLE}; CTTA datasets only)")
     p.add_argument("--window", type=int, default=200, help="steps after a domain switch for the recovery metric")
     p.add_argument("--diag-every", type=int, default=100, help="measure the stale-cache fraction every N steps")
+    p.add_argument("--acc-every", type=int, default=500, help="accuracy of every window of N steps (0 = off)")
     return p.parse_args()
 
 
@@ -129,19 +164,37 @@ class Tee:
 
 
 class Recorder:
-    """Read-only hooks: per-step accuracy and the domain of each cached feature."""
+    """Read-only hooks: per-step accuracy, the domain of each cached feature, retention statistics."""
 
-    def __init__(self, info, window, diag_every):
-        self.info, self.window, self.diag_every = info, window, diag_every
+    def __init__(self, info, window, diag_every, acc_every):
+        self.info, self.window, self.diag_every, self.acc_every = info, window, diag_every, acc_every
         self.acc, self.stale = [], []
         self.inserted = {}       # id(feature tensor) -> domain id at insertion
         self.pos_cache = None
         self.seg_end = {int(np.flatnonzero(info.seg_id == k)[-1]): k for k in range(len(info.segments))}
+        self.retention = [{} for _ in info.segments]   # per segment: {positive|negative: sums}
+        self.start = self.seconds = None               # wall time: start_clock / stop_clock
 
     def wrap_update(self, fn):
         def update(cache, pred, features_loss, shot_capacity, include_prob_map=False, *rest):
             t = len(self.acc)                    # cls_acc of this step has not run yet
             self.inserted[id(features_loss[0])] = int(self.info.dom_id[t])
+            if rest:
+                # update_cache_retention(..., state, t, entropy): the class rate that advances the
+                # clock of `pred` at this update, read BEFORE the update (d_c is the discrepancy
+                # left by the previous update of the class)
+                state = rest[0]
+                adaptive = state.policy == "tda-adaptive"
+                d = state.d.get(pred, 0.0)
+                excess = max(0.0, d - state.p["delta"]) if adaptive else 0.0
+                rate = state.p["lam0"] + (state.p["kappa"] * excess if adaptive else 0.0)
+                b = self.retention[int(self.info.seg_id[t])].setdefault(
+                    "negative" if include_prob_map else "positive",
+                    {"updates": 0, "discrepancy": 0.0, "rate": 0.0, "above": 0, "adaptive": adaptive})
+                b["updates"] += 1
+                b["discrepancy"] += d
+                b["rate"] += rate
+                b["above"] += int(excess > 0)
             out = fn(cache, pred, features_loss, shot_capacity, include_prob_map, *rest)
             if not include_prob_map:
                 self.pos_cache = cache
@@ -170,6 +223,18 @@ class Recorder:
             return a
         return cls_acc
 
+    def retention_summary(self):
+        """Per segment and cache: updates, mean discrepancy d_c, mean rate (lam0 [+ kappa * excess]),
+        fraction of updates with d_c > delta. Discrepancy and fraction: tda-adaptive only."""
+        out = []
+        for buckets in self.retention:
+            out.append({name: {"updates": b["updates"],
+                               "mean_discrepancy": b["discrepancy"] / b["updates"] if b["adaptive"] else None,
+                               "mean_rate": b["rate"] / b["updates"],
+                               "frac_above_delta": b["above"] / b["updates"] if b["adaptive"] else None}
+                        for name, b in buckets.items()})
+        return out
+
     def summary(self):
         acc = np.array(self.acc) / 100.0
         seg_id, segments = self.info.seg_id[:len(acc)], self.info.segments
@@ -178,11 +243,33 @@ class Recorder:
         rounds = sorted({s.round for s in segments})
         per_round = [float(acc[np.isin(seg_id, [k for k, s in enumerate(segments) if s.round == r])].mean() * 100)
                      for r in rounds]
-        return {"accuracy": float(acc.mean() * 100),
-                "recovery": float(np.mean(rec) * 100) if rec else None,
-                "per_round": per_round,
-                "per_segment": [float(acc[seg_id == k].mean() * 100) for k in range(len(segments))],
-                "stale_cache": float(np.mean(self.stale)) if self.stale else None}
+        res = {"accuracy": float(acc.mean() * 100),
+               "recovery": float(np.mean(rec) * 100) if rec else None,
+               "per_round": per_round,
+               "per_segment": [float(acc[seg_id == k].mean() * 100) for k in range(len(segments))],
+               "stale_cache": float(np.mean(self.stale)) if self.stale else None}
+        if self.acc_every:
+            res["acc_series"] = [float(acc[k:k + self.acc_every].mean() * 100)
+                                 for k in range(0, len(acc), self.acc_every)]
+        if any(self.retention):
+            res["retention"] = self.retention_summary()
+        res["timing"] = {"seconds": self.seconds, "ms_per_image": self.seconds * 1000 / max(1, len(acc))}
+        return res
+
+    def start_clock(self):
+        """After CLIP loading and stream building: the timed part is the text classifier + the loop."""
+        sync()
+        self.start = time.perf_counter()
+
+    def stop_clock(self):
+        sync()
+        self.seconds = time.perf_counter() - self.start
+
+
+def sync():
+    """Wait for the GPU before reading the clock (CUDA calls are asynchronous)."""
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
 
 
 def protocol_string(dataset, stream_args, window):
@@ -193,8 +280,12 @@ def protocol_string(dataset, stream_args, window):
     parts = [a["protocol"]]
     if a["protocol"] != "continual":
         parts.append(f"rounds={a['rounds']}")
-    parts += [f"n={a['n_per_domain'] or 'all'}", f"severity={a['severity']}", f"order={a['order']}",
+    severity = ("severities=" + ",".join(map(str, GRADUAL_SEVERITIES)) if a["protocol"] == "gradual"
+                else f"severity={a['severity']}")
+    parts += [f"n={a['n_per_domain'] or 'all'}", severity, f"order={a['order']}",
               f"seed={a['seed']}", f"window={window}"]
+    if a["offset"]:
+        parts.append(f"offset={a['offset']}")       # only when set: rows of older jobs stay comparable
     if not a["fresh"]:
         parts.append("no-fresh")
     if a["corruptions"]:
@@ -210,16 +301,105 @@ def set_nested(cfg, key, value):
     node[last] = value
 
 
-def apply_overrides(cfg, overrides):
-    """--set KEY=VALUE on the yaml, values parsed as yaml (1e-3, True, [1, 2], ...)."""
+def parse_value(text):
+    """A value parsed as yaml (1.0e-3, True, [1, 2], ...). PyYAML reads 1e-3 (no dot) as a string:
+    such strings become floats, also inside a list (only numbers: nan, inf, words stay strings)."""
     import yaml
+
+    def number(v):
+        return float(v) if isinstance(v, str) and NUMBER.fullmatch(v) else v
+    value = yaml.safe_load(text)
+    return [number(v) for v in value] if isinstance(value, list) else number(value)
+
+
+def apply_overrides(cfg, overrides):
+    """--set KEY=VALUE on the yaml, values parsed with parse_value."""
     for item in overrides:
         key, value = item.split("=", 1)
-        set_nested(cfg, key, yaml.safe_load(value))
+        set_nested(cfg, key, parse_value(value))
 
 
-def load_config(dataset, args):
-    """Full config of one dataset: positive / negative (TDA), dota, retention; then --set."""
+def format_value(value):
+    """Canonical number for labels: 2e3 and 2000 -> 2000, 1e-4 -> 0.0001 (repr of the float)."""
+    return str(int(value)) if float(value).is_integer() else repr(float(value))
+
+
+def check_retention_value(where, key, value):
+    import math
+    ok, rule = RETENTION_RANGES[key]
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not ok(value):
+        raise SystemExit(f"{where}: {key}={value!r} must be a finite number {rule}")
+
+
+def retention_center(args):
+    """(retention.yaml as written, retention block after --set = the center of every --grid). A --set
+    on retention.<block>.<key> must name a block and key of retention.yaml; every value is range-checked."""
+    import copy
+    import yaml
+    with open(RETENTION_CONFIG) as f:
+        yaml_block = yaml.safe_load(f)["retention"]
+    for item in args.set:
+        key = item.split("=", 1)[0]
+        if not key.startswith("retention."):
+            continue                            # paper parameters: --set is unrestricted
+        _, block, *rest = key.split(".") + [""]
+        if block not in yaml_block:
+            hint = f" ({OLD_RETENTION[block]})" if block in OLD_RETENTION else ""
+            raise SystemExit(f"--set {item}: unknown retention block {block!r}{hint}, choose from {sorted(yaml_block)}")
+        if len(rest) != 2 or rest[0] not in yaml_block[block]:
+            raise SystemExit(f"--set {item}: give retention.{block}.<key>, key from {sorted(yaml_block[block])}")
+    cfg = {"retention": copy.deepcopy(yaml_block)}
+    apply_overrides(cfg, args.set)
+    for block, params in cfg["retention"].items():
+        for key, value in params.items():
+            check_retention_value(f"retention.{block} (retention.yaml + --set)", key, value)
+    return yaml_block, cfg["retention"]
+
+
+def expand_variants(methods, grid_args, args):
+    """--methods + --grid -> runs: per method the plain run (the center), then its grid values one at
+    a time, the other keys at the center. A value equal to the center is dropped (that run is the
+    plain one, a note says so); several keys of one method add up (no product)."""
+    yaml_block, center = retention_center(args)
+    grids = {}
+    for method, *tokens in grid_args:
+        if method not in SWEEPABLE:
+            raise SystemExit(f"--grid {method}: only {SWEEPABLE} can be swept (paper parameters never)")
+        if method not in methods:
+            raise SystemExit(f"--grid {method}: add {method} to --methods (its plain run is the center)")
+        if not tokens:
+            raise SystemExit(f"--grid {method}: give at least one KEY=[V1,V2,...]")
+        for token in tokens:
+            key, sep, text = token.partition("=")
+            if key not in yaml_block[method]:
+                raise SystemExit(f"--grid {method} {token}: key {key!r} not in retention.yaml, "
+                                 f"choose from {sorted(yaml_block[method])}")
+            values = parse_value(text) if sep else None
+            if not isinstance(values, list) or not values:
+                raise SystemExit(f"--grid {method} {token}: expected {key}=[v1,v2,...] (no spaces; quote it)")
+            for v in values:
+                check_retention_value(f"--grid {method}", key, v)
+            if key in grids.setdefault(method, {}):
+                raise SystemExit(f"--grid {method}: {key} given twice")
+            grids[method][key] = values
+    variants, notes = [], []
+    for method in methods:
+        variants.append(Variant(method, method, []))
+        for key, values in grids.get(method, {}).items():
+            at_center = center[method][key]
+            for value in dict.fromkeys(values):          # 2e3 and 2000 are the same value
+                if value == at_center:
+                    notes.append(f"--grid {method} {key}={format_value(value)}: equal to the center, "
+                                 f"already the plain {method} run")
+                    continue
+                variants.append(Variant(method, f"{method}[{key}={format_value(value)}]",
+                                        [(f"retention.{method}.{key}", value)]))
+    return variants, notes
+
+
+def load_config(dataset, args, extra=()):
+    """Full config of one dataset: positive / negative (TDA), dota, retention; then --set, then the
+    run's grid overrides `extra` [(key, value)]."""
     import yaml
     if dataset in CTTA_DATASETS:
         cfg = _tda_utils.get_config_file(args.config, dataset)
@@ -230,6 +410,8 @@ def load_config(dataset, args):
     with open(RETENTION_CONFIG) as f:
         cfg["retention"] = yaml.safe_load(f)["retention"]
     apply_overrides(cfg, args.set)
+    for key, value in extra:
+        set_nested(cfg, key, value)
     return cfg
 
 
@@ -250,14 +432,11 @@ def shared_stream(cache, dataset_name, root_path, preprocess, stream_args):
     return cache["loader"], cache["classnames"], cache["templates"], cache["info"]
 
 
-def run_method(method, dataset, args, stream_args, cache):
+def run_method(variant, dataset, args, stream_args, cache):
+    method = variant.method
     if method in DOTA_METHODS:
-        return run_dota_method(method, dataset, args, stream_args, cache)
-    if method in ("clip", "tda"):
-        module = tda_runner
-    else:
-        module = drift_tda_methods
-        module.STREAM_STARTS = set()
+        return run_dota_method(variant, dataset, args, stream_args, cache)
+    module = tda_runner if method in ("clip", "tda") else drift_tda_methods
 
     rec = {}
     original = {name: getattr(module, name) for name in
@@ -267,16 +446,16 @@ def run_method(method, dataset, args, stream_args, cache):
 
     def build_test_data_loader(dataset_name, root_path, preprocess):
         loader, classnames, templates, info = shared_stream(cache, dataset_name, root_path, preprocess, stream_args)
-        rec["r"] = Recorder(info, args.window, args.diag_every)
+        rec["r"] = Recorder(info, args.window, args.diag_every, args.acc_every)
         module.cls_acc = rec["r"].wrap_cls_acc(original["cls_acc"])
         module.update_cache = rec["r"].wrap_update(original["update_cache"])
         if "update_cache_retention" in original:
             module.update_cache_retention = rec["r"].wrap_update(original["update_cache_retention"])
-            module.STREAM_STARTS = info.starts
+        rec["r"].start_clock()
         return loader, classnames, templates
 
     def get_config_file(config_path, dataset_name):
-        cfg = load_config(dataset_name, args)
+        cfg = load_config(dataset_name, args, variant.overrides)
         cfg.pop("dota", None)
         if method in ("clip", "tda"):
             cfg.pop("retention", None)
@@ -294,8 +473,9 @@ def run_method(method, dataset, args, stream_args, cache):
                 "--data-root", args.data_root, "--backbone", args.backbone]
     # restore argv and the module's functions even if main() fails (the next method reuses the module)
     try:
-        print(f"\n==== method: {method} ({module.__name__}.main) ====", flush=True)
+        print(f"\n==== method: {variant.label} ({module.__name__}.main) ====", flush=True)
         module.main()
+        rec["r"].stop_clock()
     finally:
         sys.argv = argv
         for name, fn in original.items():
@@ -303,9 +483,10 @@ def run_method(method, dataset, args, stream_args, cache):
     return rec["r"].summary(), rec["cfg"]
 
 
-def run_dota_method(method, dataset, args, stream_args, cache):
+def run_dota_method(variant, dataset, args, stream_args, cache):
     """DOTA family: dota.main() as published, with the loader and config swapped (as for tda), and
-    for dota-decay / dota-oracle the DOTA class swapped for drift_dota_methods.DotaDecay."""
+    for dota-decay the DOTA class swapped for drift_dota_methods.DotaDecay."""
+    method = variant.method
     module = dota
     rec, models = {}, []
     original = {name: getattr(module, name) for name in
@@ -314,13 +495,13 @@ def run_dota_method(method, dataset, args, stream_args, cache):
 
     def build_test_data_loader(dataset_name, root_path, preprocess):
         loader, classnames, templates, info = shared_stream(cache, dataset_name, root_path, preprocess, stream_args)
-        rec["r"] = Recorder(info, args.window, args.diag_every)
+        rec["r"] = Recorder(info, args.window, args.diag_every, args.acc_every)
         module.cls_acc = rec["r"].wrap_cls_acc(original["cls_acc"])
-        drift_dota_methods.STREAM_STARTS = info.starts if method == "dota-oracle" else set()
+        rec["r"].start_clock()
         return loader, classnames, templates
 
     def get_config_file(config_path, dataset_name):
-        full = load_config(dataset_name, args)
+        full = load_config(dataset_name, args, variant.overrides)
         cfg = dict(full["dota"])            # DOTA reads flat keys: epsilon, sigma, rho, eta
         if method != "dota":
             cfg["policy"] = method
@@ -339,8 +520,9 @@ def run_dota_method(method, dataset, args, stream_args, cache):
     # dota.setup_seeds sets cudnn.deterministic / benchmark for the whole process: restore them after
     cudnn_flags = cudnn.deterministic, cudnn.benchmark
     try:
-        print(f"\n==== method: {method} ({module.__name__}.main) ====", flush=True)
+        print(f"\n==== method: {variant.label} ({module.__name__}.main) ====", flush=True)
         module.main()
+        rec["r"].stop_clock()
     finally:
         sys.argv = argv
         cudnn.deterministic, cudnn.benchmark = cudnn_flags
@@ -353,41 +535,63 @@ def run_dota_method(method, dataset, args, stream_args, cache):
     return res, rec["cfg"]
 
 
-def run_dataset(dataset, methods, args, stream_args, date):
-    """All methods on one dataset's stream (built once, shared by the methods)."""
+def dataset_variants(dataset, variants):
+    """The grid runs on the CTTA datasets only: a CoOp/OOD dataset gets the plain methods."""
+    return variants if dataset in CTTA_DATASETS else [v for v in variants if not v.overrides]
+
+
+def run_dataset(dataset, variants, args, stream_args, date):
+    """All runs on one dataset's stream (built once, shared by the runs). A failed run is reported and
+    skipped (returned in the list of failed labels); a failure before the stream exists is raised."""
     print(f"\n######## dataset: {dataset} ########")
     print(f"protocol: {protocol_string(dataset, stream_args, args.window)}", flush=True)
-    if dataset not in CTTA_DATASETS:
-        skipped = [m for m in methods if m in ("oracle", "dota-oracle")]
-        if skipped:
-            print(f"skipping {skipped} on {dataset}: single-domain stream, no domain switches "
-                  f"(they would equal tda / dota)", flush=True)
-            methods = [m for m in methods if m not in skipped]
-    cache = {}
-    for method in methods:
-        res, cfg = run_method(method, dataset, args, stream_args, cache)
+    if len(dataset_variants(dataset, variants)) < len(variants):
+        print(f"{dataset}: single-domain dataset, --grid not applied (plain methods only)", flush=True)
+        variants = dataset_variants(dataset, variants)
+    cache, timing, failed, shown = {}, {}, [], False
+    for variant in variants:
+        label = variant.label
+        try:
+            res, cfg = run_method(variant, dataset, args, stream_args, cache)
+        except Exception:
+            if "info" not in cache:
+                raise                           # the stream could not be built: the whole dataset fails
+            traceback.print_exc()
+            print(f"!!!! {label} failed on {dataset}, moving to the next run", flush=True)
+            failed.append(label)
+            continue
+        timing[label] = res["timing"]
 
         # ---- [debug] print the stream once, to check order and length in the log ----
-        if method == methods[0]:
-            info = cache["info"]
+        if not shown:
+            shown, info = True, cache["info"]
             print(f"stream: {describe(info.segments)}; order: "
                   f"{' -> '.join(s.domain for s in info.segments[:15])}{' ...' if len(info.segments) > 15 else ''}")
         # ---- [/debug] ----
 
         rec =f"{res['recovery']:.2f}" if res["recovery"] is not None else "-"
         # results -> summary.csv (collect_results.py); diagnostics stay in the log
-        print(f"{dataset} results ({method}): "
+        print(f"{dataset} results ({label}): "
               f"{ {'accuracy': res['accuracy'], 'recovery': res['recovery']} }")
-        print(f"{dataset} diagnostics ({method}): "
+        print(f"{dataset} diagnostics ({label}): "
               f"{ {k: res[k] for k in DIAGNOSTICS if k in res} }")
-        print(f"---- {method} accuracy on {dataset} {args.protocol} stream: {res['accuracy']:.2f} | "
-              f"recovery@{args.window}: {rec} | per round: {[round(a, 2) for a in res['per_round']]} ----",
-              flush=True)
+        print(f"---- {label} accuracy on {dataset} {args.protocol} stream: {res['accuracy']:.2f} | "
+              f"recovery@{args.window}: {rec} | per round: {[round(a, 2) for a in res['per_round']]} | "
+              f"{res['timing']['ms_per_image']:.2f} ms/image ----", flush=True)
         if args.log_path:
             with open(os.path.join(args.log_path, "results.jsonl"), "a") as f:
-                f.write(json.dumps({"date": date, "dataset": dataset, "method": method,
+                f.write(json.dumps({"date": date, "dataset": dataset, "method": variant.method,
+                                    "variant": label,
+                                    "overrides": [f"{k}={format_value(v)}" for k, v in variant.overrides],
                                     "backbone": args.backbone, "stream": stream_args, "config": cfg,
                                     **res}) + "\n")
+
+    # wall time per run and its ratio to clip on the same stream, in this process (same GPU)
+    clip_ms = timing["clip"]["ms_per_image"] if "clip" in timing else None
+    for t in timing.values():
+        t["vs_clip"] = t["ms_per_image"] / clip_ms if clip_ms else None
+    print(f"{dataset} timing: {timing}", flush=True)
+    return failed
 
 
 def main():
@@ -396,7 +600,8 @@ def main():
     methods = args.methods.split(",")
     stream_args = dict(protocol=args.protocol, n_per_domain=args.n_per_domain, severity=args.severity,
                        rounds=args.rounds, order=args.order, fresh=not args.no_fresh, seed=args.stream_seed,
-                       corruptions=args.corruptions.split(",") if args.corruptions else None)
+                       corruptions=args.corruptions.split(",") if args.corruptions else None,
+                       offset=args.offset)
 
     # ---- [check] arguments and data on disk: fail now, before loading CLIP ----
     if not datasets:
@@ -405,15 +610,23 @@ def main():
         unknown = [x for x in given if x not in valid]
         if unknown:
             raise SystemExit(f"unknown {name} {unknown}, choose from {valid}")
+        if len(set(given)) != len(given):
+            raise SystemExit(f"duplicate {name}: {given}")
     # dota.py accepts only ViT-B/16 (its argparse exit would not be caught as a failed dataset)
     if args.backbone != "ViT-B/16" and set(methods) & set(DOTA_METHODS):
         raise SystemExit(f"{[m for m in methods if m in DOTA_METHODS]} need --backbone ViT-B/16 (dota.py accepts only it)")
-    # gradual needs every severity on disk: fail now, not after hours on the previous datasets
-    if args.protocol == "gradual":
-        for d in [d for d in datasets if d in CTTA_DATASETS]:
-            missing = set(GRADUAL_SEVERITIES) - set(build_corruption_dataset(d, args.data_root).severities)
-            if missing:
-                raise SystemExit(f"gradual protocol: {d} has no severities {sorted(missing)} on disk")
+    if args.acc_every < 0:
+        raise SystemExit("--acc-every must be >= 0")
+    # every (corruption, severity) the stream visits must be on disk with enough images (gradual: all
+    # severities; --offset in range): fail now, not after hours on the previous datasets
+    warnings = []
+    for d in [d for d in datasets if d in CTTA_DATASETS]:
+        try:
+            warnings += check_stream(d, args.data_root, stream_args)
+        except (ValueError, FileNotFoundError) as e:
+            raise SystemExit(f"{d}: {e}")
+    variants, notes = expand_variants(methods, args.grid, args)
+    notes = warnings + notes
     # ---- [/check] ----
 
     date = datetime.now().strftime("%b%d_%H-%M-%S")
@@ -426,18 +639,27 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
                         handlers=[logging.StreamHandler(sys.stdout)], force=True)
     print(f"datasets: {datasets} | methods: {methods}", flush=True)
+    for note in notes:
+        print(note)
+    planned = [v for v in variants if any(v in dataset_variants(d, variants) for d in datasets)]
+    if len(planned) < len(variants):
+        print("no CTTA dataset in --datasets: --grid not applied (plain methods only)")
+    for v in planned:
+        print(f"  {v.label}: {' '.join(f'{k}={format_value(x)}' for k, x in v.overrides) or 'yaml + --set'}")
+    runs = {d: len(dataset_variants(d, variants)) for d in datasets}
+    print(f"plan: {runs} runs per dataset = {sum(runs.values())} passes", flush=True)
 
-    # a failing dataset is reported and skipped; exit with an error at the end
+    # a failing run, or dataset (stream not built), is reported and skipped; exit with an error at the end
     failed = []
     for dataset in datasets:
         try:
-            run_dataset(dataset, methods, args, stream_args, date)
+            failed += [f"{label} on {dataset}" for label in run_dataset(dataset, variants, args, stream_args, date)]
         except Exception:
             traceback.print_exc()
             print(f"!!!! {dataset} failed, moving to the next dataset", flush=True)
             failed.append(dataset)
     if failed:
-        raise SystemExit(f"failed datasets: {failed}")
+        raise SystemExit(f"failed: {failed}")
 
 
 if __name__ == "__main__":
