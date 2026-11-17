@@ -5,6 +5,7 @@ Each reader exposes the same interface:
     corruptions                the corruptions found on disk (subset of CORRUPTIONS)
     severities                 the severities found on disk
     size(corruption, severity) number of images in that split
+    rows_on_disk(corruption, severity) images actually readable from the files (startup check)
     labels(corruption, severity) -> np.ndarray of int labels
     load(corruption, severity, indices) -> ImageStore with the selected images
 
@@ -112,6 +113,11 @@ class CifarC:
     def size(self, corruption, severity):
         return self._per_sev
 
+    def rows_on_disk(self, corruption, severity):
+        """Rows of this severity block in the .npy (only the header is read, through mmap)."""
+        rows = np.load(os.path.join(self.dir, f"{corruption}.npy"), mmap_mode="r").shape[0]
+        return max(0, min(self._per_sev, rows - (severity - 1) * self._per_sev))
+
     def labels(self, corruption, severity):
         s = (severity - 1) * self._per_sev
         return self._labels[s:s + self._per_sev].astype(np.int64)
@@ -162,6 +168,10 @@ class ImageNetC:
 
     def size(self, corruption, severity):
         return len(self.labels(corruption, severity))
+
+    def rows_on_disk(self, corruption, severity):
+        """Rows of the parquet files (their label column; images and labels are in the same rows)."""
+        return self.size(corruption, severity)
 
     def load(self, corruption, severity, indices):
         """Read only the selected JPEG bytes (the full parquet is read, then dropped)."""

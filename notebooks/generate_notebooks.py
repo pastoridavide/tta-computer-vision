@@ -148,16 +148,17 @@ Dataset di default: tda/dota `caltech101/dtd/eurosat/ucf101` (≈ 16.000 immagin
 | `cifar100c` | CIFAR-100-C | 150.000 (15 × 10.000) | ≈ 2,3 GB |
 | `imagenetc` | ImageNet-C | 750.000 (15 × 50.000) | ≈ 10,6 GB |
 
-Di default drift_adapter esegue 9 metodi sullo stesso stream: famiglia TDA (`clip, tda, fifo,
-decay, adaptive, oracle`) e famiglia DOTA (`dota, dota-decay, dota-oracle`, solo ViT-B/16, il
-backbone usato dal notebook). Il totale è circa 9 × la colonna immagini (≈ 1,5 × il tempo dei soli
-6 metodi TDA). Si riduce con `args`, es. `['--methods', 'tda,adaptive']`,
-`['--methods', 'dota,dota-decay,dota-oracle']` (solo la famiglia DOTA) o
-`['--n-per-domain', '2000']` (= 15 × 2.000 immagini per metodo). Gli iperparametri dei config si
-cambiano con `--set`, es. `['--set', 'dota.rho=0.01', 'retention.dota-decay.memory=2000']`.
+Di default drift_adapter esegue 6 metodi sullo stesso stream: famiglia TDA (`clip, tda, tda-decay,
+tda-adaptive`) e famiglia DOTA (`dota, dota-decay`, solo ViT-B/16, il backbone usato dal notebook).
+Il totale è circa 6 × la colonna immagini (i metodi DOTA sono ≈ 1,5 volte più lenti di quelli TDA).
+Si riduce con `args`, es. `['--methods', 'tda,tda-adaptive']`, `['--methods', 'dota,dota-decay']`
+(solo la famiglia DOTA) o `['--n-per-domain', '2000']` (= 15 × 2.000 immagini per metodo). Gli
+iperparametri dei config si cambiano con `--set`, es. `['--set', 'dota.rho=0.01',
+'retention.dota-decay.memory=2000']`; i nostri parametri di retention si esplorano uno alla volta
+con `--grid`, es. `['--grid', 'tda-decay', 'lam0=[1e-4,3e-3]']` (una passata in più per valore).
 
 drift_adapter accetta anche i dataset della tabella precedente: stream a dominio singolo nell'ordine
-di TDA, senza `oracle` e `dota-oracle` (nessun cambio di dominio, sarebbero uguali a `tda` / `dota`).
+di TDA (lì `--grid` non si applica, girano solo i metodi base).
 """
 
 
@@ -171,7 +172,7 @@ RUNS = {
     'dota': {'datasets': ['eurosat', 'dtd']},
     # 'drift_adapter': {'datasets': ['cifar10c'], 'args': ['--protocol', 'recurring', '--rounds', '3']},
     # oppure solo la famiglia DOTA, con un override del config:
-    # 'drift_adapter': {'datasets': ['cifar10c'], 'args': ['--methods', 'dota,dota-decay,dota-oracle',
+    # 'drift_adapter': {'datasets': ['cifar10c'], 'args': ['--methods', 'dota,dota-decay',
     #                                                      '--set', 'retention.dota-decay.memory=2000']},
 }
 """
