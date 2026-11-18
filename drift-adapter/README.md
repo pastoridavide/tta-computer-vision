@@ -359,38 +359,72 @@ seed). With one seed and no `--grid` the two modes are identical.
 the baselines (`tda`, `dota`) in the same job as the variants; `summary.csv` gives `clip_same_stream`
 / `dota_same_stream` for this.
 
-### Calibration → test
+### Calibration → test (five seeds, continual + reduced gradual)
 
-1. **Calibrate** on ImageNet-C, **one job per method**, greedy over the method's keys, on three
-   stream seeds in the same job (the script's default `--n-per-domain 5000` = 75,000 images per
-   pass):
+The agreed calibration uses **ImageNet-C**, seeds **0,1,2,3,4**, and **5,000 original image IDs
+sampled anew per seed**. Every corruption, method and parameter value uses those same original
+IDs within a seed. The same IDs are also used across protocols; seeds may overlap. Each visit
+reshuffles the display order deterministically. Protocols: continual at severity 5, and gradual
+with severities **1,3,5,3,1**, one round. These are 75,000 and 375,000 predictions per pass.
+
+| Method | Parameter | Five values |
+|---|---|---|
+| `tda-decay` | `lam0` | `0.0001, 0.0003, 0.0005, 0.0007, 0.001` |
+| `tda-adaptive` | `delta` | `0.01, 0.025, 0.05, 0.075, 0.1` |
+| `dota-decay` | `memory` | `1000, 3000, 5000, 7000, 10000` |
+
+`tda-adaptive.kappa` stays fixed at **0.1**; its other parameters stay at the YAML defaults.
+Each method has one swept parameter: the three grids are independent.
+
+**Data prerequisite:** the documented cluster ImageNet-C copy contains only severity 5.
+The colleague running the experiments must also provide severity 1 and 3 in the same parquet
+layout, with the same original row ordering. The runner checks required data before loading
+CLIP. Neither the planner nor reporter downloads data or submits jobs.
+
+1. **Prepare the commands**, from the repository root (stdlib Python, no GPU needed):
    ```bash
-   sbatch cluster/run_drift_adapter.sh --datasets imagenetc --methods tda-adaptive --stream-seed 0,1,2 \
-       --grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]'
-   sbatch cluster/run_drift_adapter.sh --datasets imagenetc --methods tda-decay --stream-seed 0,1,2 \
-       --grid tda-decay 'lam0=[1e-4,3e-4,3e-3]'
-   sbatch cluster/run_drift_adapter.sh --datasets imagenetc --methods dota-decay --stream-seed 0,1,2 \
-       --grid dota-decay 'memory=[1000,2000,10000]'
+   python drift-adapter/calibration_plan.py --output outputs/calibration_imagenetc.json
    ```
-   Cost: one ImageNet-C pass ≈ 20 min for the TDA family (≈ 28 min DOTA, 7.5 min `clip`), times the
-   `plan:` count (15, 12 and 12 passes here: ≈ 5 h, 4 h, 5.6 h). The script asks 10 h; QOS `stud`
-   allows up to 1 day: for a longer plan raise `#SBATCH --time` in the script. QOS `stud` runs at most
-   2 jobs at once and accepts 4 submitted. `clip` is not needed for calibration (add it to get
-   `clip_same_stream`, 3 × 7.5 min).
-2. **Pick**: the `greedy <ds> <m>: chosen ...` line of each job (mean accuracy over the 3 seeds, never
-   the best single seed); the next line gives the `--set` for the test jobs.
-3. **Test** without `--grid` on the other datasets, passing the chosen values with `--set`, with
-   `clip`, `tda`, `dota` in the same job (default methods), again with `--stream-seed 0,1,2`:
+   This writes the plan and `outputs/calibration_imagenetc.txt`. Defaults are exactly the table
+   above; `--datasets`, `--seeds`, `--grid` and `--set` can override them. These project Python
+   commands are additional to the cluster documentation.
+2. **Submit the generated `sbatch` commands on HPC.** There are **30 jobs**: 3 parameters ×
+   2 protocols × 5 seeds. Each contains `clip`, `tda`, `dota` and the **five** values of one
+   parameter (8 passes, 240 passes overall). The first grid value becomes the center, so there
+   is no sixth candidate. Each job requests 24 h. Submit at most four pending/running jobs
+   per user; only two can run at once under QOS `stud`. Do not execute the whole TXT as a script.
+3. **Keep every `.out` and `.err`** under `results/`, and record submitted job IDs in `JOBS.md`
+   using the existing convention. Each `.out` includes original sampled IDs, sample/stream
+   hashes, actual config, accuracy, recovery, and GPU-synchronized test wall time. Timing
+   includes the text classifier and inference/adaptation loop, excluding CLIP loading and
+   stream construction. `collect_results.py` still produces the usual per-run `summary.csv`.
+4. **Summarize one parameter's ten logs together**, both protocols, with the plan. For example,
+   replacing `<ten .out paths>` with that parameter's actual five continual and five gradual logs:
    ```bash
-   sbatch cluster/run_drift_adapter.sh --datasets cifar10c/cifar100c --stream-seed 0,1,2 \
-       --set retention.tda-adaptive.kappa=0.2 retention.tda-decay.lam0=3e-4 retention.dota-decay.memory=2000
+   python drift-adapter/calibration_report.py <ten .out paths> \
+       --plan outputs/calibration_imagenetc.json --group imagenetc_tda-decay_lam0 \
+       --output outputs/calibration_tda_decay.json
    ```
-4. Report **mean ± std over the 3 seeds** per method. ImageNet-C is then **excluded from the test
-   tables** (it is tuned on its own test stream), or tested on rows the calibration did not see:
-   same seeds with `--offset 5000` (disjoint rows of each seed's permutation; disjointness holds
-   seed by seed only). Between calibration and test only the chosen values travel, never
-   accuracies from different jobs. The calibration ran on `continual`; the same values are used
-   on recurring / gradual tests.
+   The other group names are `imagenetc_tda-adaptive_delta` and `imagenetc_dota-decay_memory`.
+   Keep their input logs separate because each parameter's jobs repeat the three benchmarks.
+   JSON and a sibling CSV contain all values, per-protocol mean ± sample std, combined score,
+   paired differences against all benchmarks, seconds and ms/image. **One final value per
+   parameter** maximizes:
+   ```text
+   score(value) = (mean_accuracy_over_5_seeds_continual
+                  + mean_accuracy_over_5_seeds_gradual) / 2
+   ```
+   Protocols have equal weight despite their different lengths. Combined std is over the five
+   paired seed averages. Combined seconds sum the two streams per seed; combined ms/image uses
+   their total prediction count. Both protocols, all five seeds, all five values, and paired
+   baselines must be complete before the plan report selects a winner. Ties keep the first
+   value in grid order. The report prints the chosen `--set` for later tests.
+5. **Test on the other datasets without `--grid`**, using the three selected values, the same
+   five seeds, and all six methods in each test job. ImageNet-C calibration results are tuning
+   results and stay outside the final test tables. Only the chosen parameter values carry over.
+
+`test_calibration_report.py` checks this workflow with CPU sampling and simulated inference;
+it does not run experiments or require CUDA. No changes to the original `tda/` or `dota/` code.
 
 ### Reproducing Sara's gradual experiment (`results/archive/gradual_cifar.csv`)
 

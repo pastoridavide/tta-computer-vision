@@ -37,6 +37,8 @@ drift-adapter/ our study: TDA/DOTA memory retention on CTTA streams (+ CoOp/OOD)
                retention policies, drift_dota_methods.py = DotaDecay (subclass of dota.DOTA).
                Config = configs/<ds>.yaml (CTTA) or tda/configs + dota/configs/vit (CoOp/OOD, the
                `dota` block composed by the runner), plus configs/retention.yaml for every dataset.
+               calibration_plan.py = CPU-only planner of Slurm commands; calibration_report.py =
+               CPU-only summary/selection from ten logs per parameter (both protocols, five seeds).
                docs/ local only (STATO.md = project status, DATASET_RESEARCH.md, proposal PPT)
 cluster/       Slurm job scripts (run_tda.sh, run_dota.sh, run_drift_adapter.sh) + conda environment.yml
 results/       standard output of every cluster job: only <method>_<jobID>.out/.err (committed from
@@ -182,9 +184,17 @@ Do not try to deduplicate the shared code across folders.
      default (keys in command-line order, winner = highest mean accuracy over the seeds, ties keep the
      current value; report lines `greedy ...` with the `--set` for the test jobs), `--grid-mode oat` = one at a
      time; same pass count in both modes, `seeds × (methods + non-center values)`). Calibration = one method
-     per job on `--datasets imagenetc --stream-seed 0,1,2` (5,000 per domain): ~20 min per ImageNet-C TDA
-     pass (~28 DOTA), script limit 10 h (raise `#SBATCH --time`, QOS max 1 day); ImageNet-C is then left out
-     of the test tables or tested with `--offset 5000`. A run (method or grid value, per seed) that fails is
+     per job in the generic greedy workflow. The agreed calibration now uses calibration_plan.py:
+     ImageNet-C, five seeds 0..4, 5,000 originals per seed shared across methods/corruptions/protocols,
+     continual + gradual 1,3,5,3,1. Sweep tda-decay.lam0=[0.0001,0.0003,0.0005,0.0007,0.001],
+     tda-adaptive.delta=[0.01,0.025,0.05,0.075,0.1], dota-decay.memory=[1000,3000,5000,7000,10000];
+     kappa fixed at 0.1. Thirty jobs (one parameter/protocol/seed), CLIP/TDA/DOTA in each job,
+     five candidate values, 24 h per job. calibration_report.py selects one value per parameter
+     from its ten logs by the equal mean of the two five-seed protocol means; per-protocol values
+     and timings stay in its JSON/CSV summary. Missing runs prevent final selection. HPC execution
+     and data preparation are performed by the user's colleague; ImageNet-C severities 1 and 3
+     must be supplied in addition to the documented severity-5 copy. See drift-adapter/README.md §5.
+     ImageNet-C calibration scores stay out of final test tables. A run (method or grid value, per seed) that fails is
      skipped (traceback in `.err`), the others still run. Runs with `--log-path ''`:
      all output in `results/drift_adapter_<jobID>.out`. Per run: `<ds> results (<m>): {accuracy, recovery}`
      → summary.csv via collect_results.py (with the latest `protocol: ...` line, printed again when the

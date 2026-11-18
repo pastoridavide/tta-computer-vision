@@ -69,6 +69,8 @@ from datetime import datetime
 
 import numpy as np
 
+from calibration_report import stream_manifest
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 TDA_DIR = os.path.normpath(os.path.join(HERE, "..", "tda"))
 DOTA_DIR = os.path.normpath(os.path.join(HERE, "..", "dota"))
@@ -648,6 +650,9 @@ class DatasetRuns:
             info = cache["info"]
             print(f"stream: {describe(info.segments)}; order: "
                   f"{' -> '.join(s.domain for s in info.segments[:15])}{' ...' if len(info.segments) > 15 else ''}")
+            cache["manifest"] = stream_manifest(info.segments)
+            print("stream manifest: " + json.dumps({"dataset": dataset, "stream": stream_args,
+                                                    **cache["manifest"]}), flush=True)
         # ---- [/debug] ----
 
         rec =f"{res['recovery']:.2f}" if res["recovery"] is not None else "-"
@@ -656,6 +661,12 @@ class DatasetRuns:
               f"{ {'accuracy': res['accuracy'], 'recovery': res['recovery']} }")
         print(f"{dataset} diagnostics ({label}): "
               f"{ {k: res[k] for k in DIAGNOSTICS if k in res} }")
+        manifest = cache["manifest"]
+        print("run record: " + json.dumps({"dataset": dataset, "method": variant.method,
+              "variant": label, "backbone": args.backbone, "stream": stream_args, "config": cfg,
+              "sample_sha256": manifest["sample_sha256"], "stream_sha256": manifest["stream_sha256"],
+              "original_count": manifest["original_count"], "presentations": manifest["presentations"],
+              "accuracy": res["accuracy"], "recovery": res["recovery"], "timing": res["timing"]}), flush=True)
         print(f"---- {label} accuracy on {dataset} {args.protocol} stream: {res['accuracy']:.2f} | "
               f"recovery@{args.window}: {rec} | per round: {[round(a, 2) for a in res['per_round']]} | "
               f"{res['timing']['ms_per_image']:.2f} ms/image ----", flush=True)
