@@ -1,0 +1,49 @@
+# Calibrazione ImageNet-C: 5 seed x 5 valori. 12 job dei metodi (solo il metodo calibrato)
+# + 2 job dei baseline clip/tda/dota (uno per protocollo, gli stessi stream: stesso seed = stesse immagini).
+# Gradual = severita 1,3,5,3,1 (serve ImageNet-C severita 1, 3 e 5 sull'account).
+# Griglie: 5 valori, default di retention.yaml al centro, passo log (nessun --set).
+# --grid-mode oat = un seed alla volta (se un job viene ucciso a 24 h, i seed finiti restano interi).
+# Lanciare da ~/cv-project. --account sulla riga di comando sostituisce quello nel .sh.
+# Max 4 job inviati per account: i job oltre il quarto si lanciano quando uno finisce.
+# Stime per seed (clip 7.5 min, tda-family 20 min, dota-family 28 min per 75k immagini; gradual x5):
+#   tda-* 1.67 h continual / 8.33 h gradual; dota-decay 2.33 h / 11.67 h; baseline 0.93 h / 4.63 h
+# Totale ~205 h GPU.
+# Verifica rumore di nodo: clip,tda anche in 3 job dei metodi (B e C continual, A gradual seed 4).
+# Confrontare con i job baseline sugli stessi seed: stesso nodo + stesso commit = identici,
+# nodi diversi = rumore di nodo. Tutti gli account devono partire dallo stesso commit (git pull prima).
+
+# ===== Account A (3222225): tda-decay =====
+# continual seed 0-4, ~8.3 h
+sbatch --account=3222225 --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol continual --stream-seed 0,1,2,3,4 --methods tda-decay --grid-mode oat --grid tda-decay 'lam0=[0.0001,0.0003,0.001,0.003,0.01]'
+# gradual seed 0,1, ~16.7 h
+sbatch --account=3222225 --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol gradual --gradual-steps 5 --stream-seed 0,1 --methods tda-decay --grid-mode oat --grid tda-decay 'lam0=[0.0001,0.0003,0.001,0.003,0.01]'
+# gradual seed 2,3, ~16.7 h
+sbatch --account=3222225 --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol gradual --gradual-steps 5 --stream-seed 2,3 --methods tda-decay --grid-mode oat --grid tda-decay 'lam0=[0.0001,0.0003,0.001,0.003,0.01]'
+# gradual seed 4 + clip,tda (verifica rumore di nodo vs baseline gradual), ~10.6 h
+sbatch --account=3222225 --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol gradual --gradual-steps 5 --stream-seed 4 --methods clip,tda,tda-decay --grid-mode oat --grid tda-decay 'lam0=[0.0001,0.0003,0.001,0.003,0.01]'
+
+# ===== Account B: tda-adaptive (kappa = default 0.1) =====
+# continual seed 0-4 + clip,tda (verifica rumore di nodo vs baseline continual), ~10.6 h
+sbatch --account=<MATRICOLA_B> --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol continual --stream-seed 0,1,2,3,4 --methods clip,tda,tda-adaptive --grid-mode oat --grid tda-adaptive 'delta=[0.01,0.025,0.05,0.1,0.2]'
+# gradual seed 0,1, ~16.7 h
+sbatch --account=<MATRICOLA_B> --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol gradual --gradual-steps 5 --stream-seed 0,1 --methods tda-adaptive --grid-mode oat --grid tda-adaptive 'delta=[0.01,0.025,0.05,0.1,0.2]'
+# gradual seed 2,3, ~16.7 h
+sbatch --account=<MATRICOLA_B> --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol gradual --gradual-steps 5 --stream-seed 2,3 --methods tda-adaptive --grid-mode oat --grid tda-adaptive 'delta=[0.01,0.025,0.05,0.1,0.2]'
+# gradual seed 4, ~8.3 h
+sbatch --account=<MATRICOLA_B> --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol gradual --gradual-steps 5 --stream-seed 4 --methods tda-adaptive --grid-mode oat --grid tda-adaptive 'delta=[0.01,0.025,0.05,0.1,0.2]'
+
+# ===== Account C: dota-decay =====
+# continual seed 0-4 + clip,tda (verifica rumore di nodo vs baseline continual), ~14 h
+sbatch --account=<MATRICOLA_C> --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol continual --stream-seed 0,1,2,3,4 --methods clip,tda,dota-decay --grid-mode oat --grid dota-decay 'memory=[1000,2000,5000,10000,20000]'
+# gradual seed 0,1, ~23.3 h (al limite delle 24 h)
+sbatch --account=<MATRICOLA_C> --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol gradual --gradual-steps 5 --stream-seed 0,1 --methods dota-decay --grid-mode oat --grid dota-decay 'memory=[1000,2000,5000,10000,20000]'
+# gradual seed 2,3, ~23.3 h (al limite delle 24 h)
+sbatch --account=<MATRICOLA_C> --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol gradual --gradual-steps 5 --stream-seed 2,3 --methods dota-decay --grid-mode oat --grid dota-decay 'memory=[1000,2000,5000,10000,20000]'
+# gradual seed 4, ~11.7 h
+sbatch --account=<MATRICOLA_C> --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol gradual --gradual-steps 5 --stream-seed 4 --methods dota-decay --grid-mode oat --grid dota-decay 'memory=[1000,2000,5000,10000,20000]'
+
+# ===== Baseline clip/tda/dota (account A e B, quinto job: lanciarlo quando uno dei 4 finisce) =====
+# continual seed 0-4, ~4.6 h (account A)
+sbatch --account=3222225 --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol continual --stream-seed 0,1,2,3,4 --methods clip,tda,dota
+# gradual seed 0-4, ~23.1 h (al limite delle 24 h) (account B)
+sbatch --account=<MATRICOLA_B> --time=24:00:00 cluster/run_drift_adapter.sh --datasets imagenetc --protocol gradual --gradual-steps 5 --stream-seed 0,1,2,3,4 --methods clip,tda,dota
