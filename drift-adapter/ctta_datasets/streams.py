@@ -10,8 +10,9 @@ Protocols (standard in continual test-time adaptation):
   recurring  the continual sequence repeated `rounds` times (PeTTA). With `fresh=True` each round
              uses different images of the same domain when the split is large enough, so a returning
              domain is not an exact replay.
-  gradual    for each corruption the severity goes 1,2,3,4,5,4,3,2,1, and the corruption changes at
-             severity 1 (CoTTA gradual). Needs all 5 severities on disk.
+  gradual    for each corruption the severity goes 1,2,3,4,5,4,3,2,1 (`gradual_steps=9`, CoTTA gradual)
+             or 1,3,5,3,1 (`gradual_steps=5`), and the corruption changes at severity 1. Needs those
+             severities on disk.
 """
 from dataclasses import dataclass
 
@@ -19,7 +20,7 @@ import numpy as np
 
 from .corruptions import CORRUPTIONS
 
-GRADUAL_SEVERITIES = [1, 2, 3, 4, 5, 4, 3, 2, 1]
+GRADUAL_SEVERITIES = {9: [1, 2, 3, 4, 5, 4, 3, 2, 1], 5: [1, 3, 5, 3, 1]}   # by --gradual-steps
 
 
 @dataclass
@@ -60,7 +61,7 @@ def check_offset(size, n, offset, chunks):
 
 
 def build_stream(dataset, protocol, n_per_domain, severity=5, rounds=1, order="standard",
-                 fresh=True, seed=0, corruptions=None, offset=0):
+                 fresh=True, seed=0, corruptions=None, offset=0, gradual_steps=9):
     rng = np.random.default_rng(seed)
     available = corruptions or dataset.corruptions
     seq = corruption_order(available, order, rng)
@@ -70,10 +71,13 @@ def build_stream(dataset, protocol, n_per_domain, severity=5, rounds=1, order="s
     elif protocol == "recurring":
         visits = [(c, severity, r) for r in range(rounds) for c in seq]
     elif protocol == "gradual":
-        missing = set(GRADUAL_SEVERITIES) - set(dataset.severities)
+        if gradual_steps not in GRADUAL_SEVERITIES:
+            raise ValueError(f"gradual_steps must be one of {sorted(GRADUAL_SEVERITIES)}, got {gradual_steps}")
+        severities = GRADUAL_SEVERITIES[gradual_steps]
+        missing = set(severities) - set(dataset.severities)
         if missing:
             raise ValueError(f"gradual protocol needs severities {sorted(missing)}, not on disk")
-        visits = [(c, s, r) for r in range(rounds) for c in seq for s in GRADUAL_SEVERITIES]
+        visits = [(c, s, r) for r in range(rounds) for c in seq for s in severities]
     else:
         raise ValueError(f"unknown protocol {protocol!r}")
 

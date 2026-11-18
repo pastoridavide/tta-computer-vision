@@ -136,7 +136,9 @@ def get_arguments():
     p.add_argument("--log-path", default="./log", help="folder for the .log copy and results.jsonl; '' = stdout only")
     # stream
     p.add_argument("--protocol", default="continual", choices=["continual", "recurring", "gradual"])
-    p.add_argument("--severity", type=int, default=5)
+    p.add_argument("--severity", type=int, default=5, help="continual / recurring; ignored by gradual")
+    p.add_argument("--gradual-steps", type=int, default=9, choices=sorted(GRADUAL_SEVERITIES),
+                   help="gradual: 9 = severities 1,2,3,4,5,4,3,2,1 (CoTTA), 5 = 1,3,5,3,1")
     p.add_argument("--n-per-domain", type=int, default=0, help="images per visit (0 = whole split)")
     p.add_argument("--rounds", type=int, default=1)
     p.add_argument("--order", default="standard", help="standard | random | comma-separated corruptions")
@@ -294,7 +296,7 @@ def protocol_string(dataset, stream_args, window):
     parts = [a["protocol"]]
     if a["protocol"] != "continual":
         parts.append(f"rounds={a['rounds']}")
-    severity = ("severities=" + ",".join(map(str, GRADUAL_SEVERITIES)) if a["protocol"] == "gradual"
+    severity = ("severities=" + ",".join(map(str, GRADUAL_SEVERITIES[a["gradual_steps"]])) if a["protocol"] == "gradual"
                 else f"severity={a['severity']}")
     parts += [f"n={a['n_per_domain'] or 'all'}", severity, f"order={a['order']}",
               f"seed={a['seed']}", f"window={window}"]
@@ -810,7 +812,7 @@ def main():
     stream_args = dict(protocol=args.protocol, n_per_domain=args.n_per_domain, severity=args.severity,
                        rounds=args.rounds, order=args.order, fresh=not args.no_fresh, seed=seeds[0],
                        corruptions=args.corruptions.split(",") if args.corruptions else None,
-                       offset=args.offset)
+                       offset=args.offset, gradual_steps=args.gradual_steps)
 
     # ---- [check] arguments and data on disk: fail now, before loading CLIP ----
     if not datasets:

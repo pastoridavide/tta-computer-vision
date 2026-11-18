@@ -76,7 +76,8 @@ def check_stream(dataset_name, root, stream_args):
 
 
 def build_stream_loader(dataset_name, root, preprocess, stream_args, workers=None):
-    """stream_args: dict with protocol, n_per_domain, severity, rounds, order, fresh, seed, corruptions, offset."""
+    """stream_args: dict with protocol, n_per_domain, severity, rounds, order, fresh, seed, corruptions, offset,
+    gradual_steps."""
     dataset = build_corruption_dataset(dataset_name, root)
     segments = build_stream(dataset, **stream_args)
     data = StreamDataset(dataset, segments, preprocess)

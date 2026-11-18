@@ -116,9 +116,9 @@ pixelate jpeg_compression`. A **segment** is one visit to a domain = (corruption
 |---|---|---|
 | `continual` | each corruption once at `--severity` (CoTTA) | 15 · n |
 | `recurring` | the continual sequence × `--rounds` (PeTTA) | 15 · rounds · n |
-| `gradual` | per corruption severities `1,2,3,4,5,4,3,2,1` (the corruption changes at severity 1), × `--rounds` | 15 · 9 · rounds · n |
+| `gradual` | per corruption severities `1,2,3,4,5,4,3,2,1` (`--gradual-steps 9`, default) or `1,3,5,3,1` (`--gradual-steps 5`); the corruption changes at severity 1, × `--rounds` | 15 · steps · rounds · n |
 
-`gradual` needs all 5 severities on disk, so CIFAR-C only (ImageNet-C fails before CLIP loads).
+`gradual` needs severities 1–5 (1, 3, 5 with `--gradual-steps 5`) on disk, so CIFAR-C only (ImageNet-C fails before CLIP loads).
 `--severity` is ignored by `gradual`; `--rounds` is ignored by `continual`.
 
 ### How a stream is built (`ctta_datasets/streams.py`)
@@ -150,8 +150,8 @@ Consequences:
 - `--offset K > 0`: rows from position `K` of the permutation; never wraps: `K + rounds·n` larger than
   the split fails before CLIP loads (`--n-per-domain 0` with an offset = all rows after `K`). Use it
   to take a portion of the permutation not seen by other jobs (not the main path, see §5).
-- `gradual` takes one chunk per round, so within a round **the 9 severity blocks of a corruption show
-  the same `n` clean images** (severities 1-4 twice, once ascending, once descending), and every
+- `gradual` takes one chunk per round, so within a round **the 9 (or 5) severity blocks of a corruption
+  show the same `n` clean images** (severities below 5 twice, once ascending, once descending), and every
   corruption shows the same images. No warning is printed for this (only reuse across rounds warns).
 
 **Checks before CLIP loads:** every corruption the stream needs (the 15 standard ones, or
@@ -178,6 +178,7 @@ boundaries are used only for the metrics.
 | `--log-path` | `./log` | all | `.log` copy of stdout + `results.jsonl`; `''` = stdout only (cluster) |
 | `--protocol` | `continual` | CTTA | `continual`, `recurring`, `gradual` |
 | `--severity` | `5` | CTTA | continual / recurring; ignored by gradual |
+| `--gradual-steps` | `9` | CTTA | gradual only: `9` = severities `1,2,3,4,5,4,3,2,1` (CoTTA), `5` = `1,3,5,3,1` |
 | `--n-per-domain` | `0` | CTTA | images per visit; `0` = whole split |
 | `--rounds` | `1` | CTTA | recurring / gradual |
 | `--order` | `standard` | CTTA | `standard`, `random` (seeded by `--stream-seed`) or a comma-separated list |
@@ -598,8 +599,8 @@ when a job is submitted, fill it when its results are pulled, then rerun `collec
 - **Node noise.** On the same node results are identical; across GPU nodes they differ slightly
   (CLIP by hundredths of a point, TDA once by ~0.5). Compare methods within one job (the
   `*_same_stream` columns); across jobs only via the chosen values, never raw accuracies.
-- **Gradual reuses images.** Within a round all 9 severity blocks of a corruption (and all
-  corruptions) show the same clean images; severities 1-4 are seen twice (ascending, descending),
+- **Gradual reuses images.** Within a round all 9 (or 5) severity blocks of a corruption (and all
+  corruptions) show the same clean images; severities below 5 are seen twice (ascending, descending),
   with a different display order. No warning is printed.
 - **Wrap-around** with `--offset 0`: too many fresh rounds reuse earlier images (warning printed).
 - **`stale_cache` measures provenance, not harm**: an entry from another domain can still be correct
