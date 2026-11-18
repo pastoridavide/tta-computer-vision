@@ -10,14 +10,22 @@ Datasets are processed one after the other, as in TDA/DOTA (`--datasets a/b/c`);
 one, all methods run on the same stream. `--dataset X` is kept as an alias (used by the notebooks).
 A dataset that fails is reported and skipped; the run exits with an error at the end.
 
-One-at-a-time (OAT) sweep of our retention parameters, in the same job and on the same stream:
+Several stream seeds in one job: `--stream-seed 0,1,2` runs every run once per seed, on that seed's
+stream (built once per seed, shared by the runs of that seed; CoOp/OOD datasets run once).
+
+Sweep of our retention parameters, in the same job and on the same streams:
     --grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]' --grid tda-decay 'lam0=[1e-4,3e-3]'
 Sweepable: the keys of configs/retention.yaml (tda-decay: lam0; tda-adaptive: lam0, kappa, delta,
 momentum; dota-decay: memory), never the paper parameters of TDA/DOTA. Center = retention.yaml after
---set: the plain method run is the center, then one run per grid value with the other keys at the
-center (a value equal to the center is not repeated; several keys add up, never a product). Labels:
-`tda-adaptive[kappa=0.2]`. The grid runs on the CTTA datasets only (CoOp/OOD: plain methods). The
-plan is printed before CLIP loads.
+--set = the plain method run (a grid value equal to the center is not repeated).
+  * --grid-mode greedy (default): coordinate descent, per dataset and method. The keys are swept in
+    command-line order; each value runs on every stream seed with the earlier keys at their winners;
+    winner = highest mean accuracy over the seeds (ties keep the current value). Labels list every
+    key away from the center: `tda-adaptive[kappa=0.2,delta=0.02]`.
+  * --grid-mode oat: one at a time, every value once with the other keys at the center (several keys
+    add up, never a product). Labels: `tda-adaptive[kappa=0.2]`.
+Both modes make the same number of runs. The grid runs on the CTTA datasets only (CoOp/OOD: plain
+methods). The plan is printed before CLIP loads.
 
 How the original code is reused:
   * `tda` runs tda/tda_runner.py exactly as published (imported from ../tda, never copied). The only
@@ -44,8 +52,9 @@ read its counts at the end).
 Output: stdout (on the cluster: results/drift_adapter_<jobID>.out) and, if --log-path is set, a copy in
 <log-path>/<name>.log plus one line per run in <log-path>/results.jsonl.
 Per run (<m> = method or grid label): '<ds> results (<m>): {accuracy, recovery}' (read by
-cluster/collect_results.py into summary.csv, with the 'protocol: ...' line) and
-'<ds> diagnostics (<m>): {...}' (log only); per dataset, '<ds> timing: {...}' (log only).
+cluster/collect_results.py into summary.csv, with the latest 'protocol: ...' line, printed again when
+the stream seed changes) and '<ds> diagnostics (<m>): {...}' (log only); per dataset (and stream
+seed), '<ds> timing: {...}' (log only); the 'greedy ...' / 'oat ...' reports (log only).
 """
 import argparse
 import json
@@ -133,15 +142,20 @@ def get_arguments():
     p.add_argument("--order", default="standard", help="standard | random | comma-separated corruptions")
     p.add_argument("--no-fresh", action="store_true", help="recurring rounds reuse the same images")
     p.add_argument("--corruptions", default=None, help="comma-separated subset of corruptions")
-    p.add_argument("--stream-seed", type=int, default=0, help="seed of the stream (TDA's own seed stays 1)")
+    p.add_argument("--stream-seed", default="0",
+                   help="seed(s) of the stream, comma-separated (0,1,2): every run runs once per seed, on that "
+                        "seed's stream (CTTA only; TDA's own seed stays 1)")
     p.add_argument("--offset", type=int, default=0,
                    help="the stream takes its images from position K of the seeded permutation (0 = from the start)")
     # overrides, sweep and metrics
     p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE",
                    help="override yaml values: positive.alpha=1.0, retention.tda-adaptive.kappa=0.2, dota.rho=0.01, ...")
     p.add_argument("--grid", nargs="+", action="append", default=[], metavar=("METHOD", "KEY=[V1,V2]"),
-                   help=f"values tried one at a time around the center, e.g. tda-adaptive 'kappa=[0.05,0.2]' "
+                   help=f"values tried around the center, e.g. tda-adaptive 'kappa=[0.05,0.2]' "
                         f"(repeatable; methods {SWEEPABLE}; CTTA datasets only)")
+    p.add_argument("--grid-mode", default="greedy", choices=["greedy", "oat"],
+                   help="greedy: coordinate descent over the --grid keys in command-line order, by mean accuracy "
+                        "over the stream seeds; oat: every value once, the other keys at the center")
     p.add_argument("--window", type=int, default=200, help="steps after a domain switch for the recovery metric")
     p.add_argument("--diag-every", type=int, default=100, help="measure the stale-cache fraction every N steps")
     p.add_argument("--acc-every", type=int, default=500, help="accuracy of every window of N steps (0 = off)")
@@ -312,6 +326,19 @@ def parse_value(text):
     return [number(v) for v in value] if isinstance(value, list) else number(value)
 
 
+def parse_seeds(text):
+    """--stream-seed 0 or 0,1,2 -> [0] / [0, 1, 2] (distinct integers >= 0, in the order given)."""
+    try:
+        seeds = [int(x.strip()) for x in text.split(",")]
+    except ValueError:
+        raise SystemExit(f"--stream-seed {text!r}: expected comma-separated integers, e.g. 0,1,2")
+    if any(s < 0 for s in seeds):
+        raise SystemExit(f"--stream-seed {text!r}: seeds must be >= 0")
+    if len(set(seeds)) != len(seeds):
+        raise SystemExit(f"--stream-seed {text!r}: duplicate seeds")
+    return seeds
+
+
 def apply_overrides(cfg, overrides):
     """--set KEY=VALUE on the yaml, values parsed with parse_value."""
     for item in overrides:
@@ -356,12 +383,13 @@ def retention_center(args):
     return yaml_block, cfg["retention"]
 
 
-def expand_variants(methods, grid_args, args):
-    """--methods + --grid -> runs: per method the plain run (the center), then its grid values one at
-    a time, the other keys at the center. A value equal to the center is dropped (that run is the
-    plain one, a note says so); several keys of one method add up (no product)."""
+def parse_grids(methods, grid_args, args):
+    """--grid -> (yaml_block, center, grids, notes): grids = {method: {key: [values]}}, keys in
+    command-line order (also across repeated --grid of one method), values deduplicated in order (2e3
+    and 2000 are the same value). A value equal to the center is dropped (that run is the plain one, a
+    note says so): a key can keep an empty list."""
     yaml_block, center = retention_center(args)
-    grids = {}
+    grids, notes = {}, []
     for method, *tokens in grid_args:
         if method not in SWEEPABLE:
             raise SystemExit(f"--grid {method}: only {SWEEPABLE} can be swept (paper parameters never)")
@@ -382,19 +410,36 @@ def expand_variants(methods, grid_args, args):
             if key in grids.setdefault(method, {}):
                 raise SystemExit(f"--grid {method}: {key} given twice")
             grids[method][key] = values
-    variants, notes = [], []
+    # notes in --methods order, as the runs
+    for method in [m for m in methods if m in grids]:
+        for key, values in grids[method].items():
+            at_center = center[method][key]
+            if at_center in values:
+                notes.append(f"--grid {method} {key}={format_value(at_center)}: equal to the center, "
+                             f"already the plain {method} run")
+            grids[method][key] = [v for v in dict.fromkeys(values) if v != at_center]
+    return yaml_block, center, grids, notes
+
+
+def grid_variant(method, values):
+    """The run of `method` with the retention keys `values` ({key: value}, --grid key order, only the
+    keys away from the center): label `method[k1=v1,k2=v2]` (canonical numbers, no spaces), overrides
+    from the same dict, so label and config always agree."""
+    if not values:
+        return Variant(method, method, [])
+    label = f"{method}[{','.join(f'{k}={format_value(v)}' for k, v in values.items())}]"
+    return Variant(method, label, [(f"retention.{method}.{k}", v) for k, v in values.items()])
+
+
+def expand_variants(methods, grids):
+    """One-at-a-time runs: per method the plain run (the center), then its grid values one at a time,
+    the other keys at the center; several keys of one method add up (no product)."""
+    variants = []
     for method in methods:
         variants.append(Variant(method, method, []))
         for key, values in grids.get(method, {}).items():
-            at_center = center[method][key]
-            for value in dict.fromkeys(values):          # 2e3 and 2000 are the same value
-                if value == at_center:
-                    notes.append(f"--grid {method} {key}={format_value(value)}: equal to the center, "
-                                 f"already the plain {method} run")
-                    continue
-                variants.append(Variant(method, f"{method}[{key}={format_value(value)}]",
-                                        [(f"retention.{method}.{key}", value)]))
-    return variants, notes
+            variants += [grid_variant(method, {key: value}) for value in values]
+    return variants
 
 
 def load_config(dataset, args, extra=()):
@@ -416,19 +461,25 @@ def load_config(dataset, args, extra=()):
 
 
 def shared_stream(cache, dataset_name, root_path, preprocess, stream_args):
-    """Same stream for every method: built once, reused."""
+    """Same stream for every method: built once, reused. A failure here is marked in the cache
+    (`stream_error`): the whole dataset fails, not only the run."""
     if "loader" not in cache:
-        if dataset_name in CTTA_DATASETS:
-            cache["loader"], cache["classnames"], cache["templates"], cache["info"] = \
-                build_stream_loader(dataset_name, root_path, preprocess, stream_args)
-        else:
-            # TDA's own loader (shuffle=True; TDA/DOTA main reseed with 1 before iterating): the
-            # same order as the standalone tda / dota jobs. One segment, one domain
-            cache["loader"], cache["classnames"], cache["templates"] = \
-                _tda_utils.build_test_data_loader(dataset_name, root_path, preprocess)
-            n = len(cache["loader"].dataset)
-            cache["info"] = StreamInfo([Segment(dataset_name, 0, np.arange(n))], np.zeros(n, dtype=int),
-                                       np.zeros(n, dtype=int), None)
+        try:
+            if dataset_name in CTTA_DATASETS:
+                cache["loader"], cache["classnames"], cache["templates"], cache["info"] = \
+                    build_stream_loader(dataset_name, root_path, preprocess, stream_args)
+            else:
+                # TDA's own loader (shuffle=True; TDA/DOTA main reseed with 1 before iterating): the
+                # same order as the standalone tda / dota jobs. One segment, one domain
+                cache["loader"], cache["classnames"], cache["templates"] = \
+                    _tda_utils.build_test_data_loader(dataset_name, root_path, preprocess)
+                n = len(cache["loader"].dataset)
+                cache["info"] = StreamInfo([Segment(dataset_name, 0, np.arange(n))], np.zeros(n, dtype=int),
+                                           np.zeros(n, dtype=int), None)
+        except Exception:
+            cache.clear()
+            cache["stream_error"] = True
+            raise
     return cache["loader"], cache["classnames"], cache["templates"], cache["info"]
 
 
@@ -540,31 +591,59 @@ def dataset_variants(dataset, variants):
     return variants if dataset in CTTA_DATASETS else [v for v in variants if not v.overrides]
 
 
-def run_dataset(dataset, variants, args, stream_args, date):
-    """All runs on one dataset's stream (built once, shared by the runs). A failed run is reported and
-    skipped (returned in the list of failed labels); a failure before the stream exists is raised."""
-    print(f"\n######## dataset: {dataset} ########")
-    print(f"protocol: {protocol_string(dataset, stream_args, args.window)}", flush=True)
-    if len(dataset_variants(dataset, variants)) < len(variants):
-        print(f"{dataset}: single-domain dataset, --grid not applied (plain methods only)", flush=True)
-        variants = dataset_variants(dataset, variants)
-    cache, timing, failed, shown = {}, {}, [], False
-    for variant in variants:
-        label = variant.label
+class DatasetRuns:
+    """The runs on one dataset: one stream per stream seed (built by the first run on it, shared by the
+    later runs of that seed), the output of every run, its accuracy, timing and the failed runs."""
+
+    def __init__(self, dataset, args, stream_args, seeds, date):
+        self.dataset, self.args, self.stream_args, self.seeds, self.date = dataset, args, stream_args, seeds, date
+        self.multi = len(seeds) > 1
+        self.caches = {s: {} for s in seeds}         # stream seed -> shared_stream cache
+        self.timing = {s: {} for s in seeds}         # stream seed -> {label: timing}
+        self.acc = {}                                # (method, overrides) -> {seed: accuracy, None = failed}
+        self.shown, self.failed = set(), []          # failed: labels, main adds "on <dataset>"
+        self.printed_seed = seeds[0]                 # seed of the last 'protocol:' line
+
+    def seed_args(self, seed):
+        return dict(self.stream_args, seed=seed)
+
+    def protocol(self, seed):
+        """'protocol: ...' again when the stream seed changes (collect_results.py reads the latest one)."""
+        if seed != self.printed_seed:
+            self.printed_seed = seed
+            print(f"protocol: {protocol_string(self.dataset, self.seed_args(seed), self.args.window)}", flush=True)
+
+    def scores(self, variant):
+        """{seed: accuracy, None = failed} of the runs of `variant` done so far."""
+        return self.acc.get((variant.method, tuple(variant.overrides)), {})
+
+    def run(self, variant, seed, greedy=None):
+        """One run of `variant` on the stream of `seed` (never twice: a config done on that seed returns
+        its stored accuracy). Returns the accuracy, None if the run failed (reported and skipped); a
+        stream that cannot be built is raised (the whole dataset fails). greedy: info for results.jsonl."""
+        done = self.acc.setdefault((variant.method, tuple(variant.overrides)), {})
+        if seed in done:
+            return done[seed]
+        done[seed] = None
+        self.protocol(seed)
+        dataset, args, label, cache = self.dataset, self.args, variant.label, self.caches[seed]
+        stream_args = self.seed_args(seed)
         try:
             res, cfg = run_method(variant, dataset, args, stream_args, cache)
-        except Exception:
-            if "info" not in cache:
-                raise                           # the stream could not be built: the whole dataset fails
+        except (Exception, SystemExit):            # SystemExit: an exit inside the method's main()
+            if cache.get("stream_error"):
+                raise
             traceback.print_exc()
-            print(f"!!!! {label} failed on {dataset}, moving to the next run", flush=True)
-            failed.append(label)
-            continue
-        timing[label] = res["timing"]
+            where = f"{dataset} (stream seed {seed})" if self.multi else dataset
+            print(f"!!!! {label} failed on {where}, moving to the next run", flush=True)
+            self.failed.append(f"{label} (stream seed {seed})" if self.multi else label)
+            return None
+        self.timing[seed][label] = res["timing"]
 
-        # ---- [debug] print the stream once, to check order and length in the log ----
-        if not shown:
-            shown, info = True, cache["info"]
+        # ---- [debug] print the stream once per seed, to check order and length in the log ----
+        if seed not in self.shown:
+            self.shown.add(seed)
+            info = cache["info"]
             print(f"stream: {describe(info.segments)}; order: "
                   f"{' -> '.join(s.domain for s in info.segments[:15])}{' ...' if len(info.segments) > 15 else ''}")
         # ---- [/debug] ----
@@ -580,26 +659,156 @@ def run_dataset(dataset, variants, args, stream_args, date):
               f"{res['timing']['ms_per_image']:.2f} ms/image ----", flush=True)
         if args.log_path:
             with open(os.path.join(args.log_path, "results.jsonl"), "a") as f:
-                f.write(json.dumps({"date": date, "dataset": dataset, "method": variant.method,
+                f.write(json.dumps({"date": self.date, "dataset": dataset, "method": variant.method,
                                     "variant": label,
                                     "overrides": [f"{k}={format_value(v)}" for k, v in variant.overrides],
                                     "backbone": args.backbone, "stream": stream_args, "config": cfg,
-                                    **res}) + "\n")
+                                    **({"greedy": greedy} if greedy else {}), **res}) + "\n")
+        done[seed] = res["accuracy"]
+        return res["accuracy"]
 
-    # wall time per run and its ratio to clip on the same stream, in this process (same GPU)
-    clip_ms = timing["clip"]["ms_per_image"] if "clip" in timing else None
-    for t in timing.values():
-        t["vs_clip"] = t["ms_per_image"] / clip_ms if clip_ms else None
-    print(f"{dataset} timing: {timing}", flush=True)
-    return failed
+    def release(self, seed):
+        """Drop the stream of a finished seed (one stream in memory at a time)."""
+        self.caches[seed] = {}
+
+    def print_timing(self):
+        """Wall time per run and its ratio to clip on the same stream, in this process (same GPU)."""
+        for seed, timing in self.timing.items():
+            if not timing and self.multi:
+                continue                             # a seed with no successful run
+            clip_ms = timing["clip"]["ms_per_image"] if "clip" in timing else None
+            for t in timing.values():
+                t["vs_clip"] = t["ms_per_image"] / clip_ms if clip_ms else None
+            where = f"{self.dataset} timing (stream seed {seed})" if self.multi else f"{self.dataset} timing"
+            print(f"{where}: {timing}", flush=True)
+
+
+def seed_row(name, scores, seeds, failed_word):
+    """'  name: mean xx.xx | per seed {0: xx.xx, ...}', or the seeds where it failed."""
+    failed = [s for s in seeds if scores.get(s) is None]
+    if failed:
+        return f"  {name}: {failed_word}, failed on stream seed(s) {failed}"
+    return (f"  {name}: mean {np.mean([scores[s] for s in seeds]):.2f} | per seed "
+            f"{ {s: round(scores[s], 2) for s in seeds} }")
+
+
+def greedy_pick(current, scores, seeds):
+    """current: the current value of the key; scores: {value: {seed: accuracy, None = failed}}, the
+    current value included -> (winner, {value: seed wins}). A value that failed on a seed is excluded;
+    winner = highest mean over the seeds, ties keep the current value (then the first in grid order).
+    Seed wins (report only): per seed, the best non-excluded value(s) get one win each."""
+    ok = {v: sc for v, sc in scores.items() if all(sc.get(s) is not None for s in seeds)}
+    means = {v: float(np.mean([sc[s] for s in seeds])) for v, sc in ok.items()}
+    winner = current if current in means else None
+    for v, mean in means.items():
+        if winner is None or mean > means[winner]:
+            winner = v
+    wins = {v: sum(ok[v][s] == max(sc[s] for sc in ok.values()) for s in seeds) for v in ok}
+    return (current if winner is None else winner), wins
+
+
+def run_oat(runs, variants, grids, center, seeds):
+    """One-at-a-time: every variant on every seed (seed after seed, one stream in memory at a time).
+    With several seeds, a table per grid key (log only, no choice): mean over the seeds of the center
+    and of each value."""
+    for seed in seeds:
+        for variant in variants:
+            runs.run(variant, seed)
+        runs.release(seed)
+    if len(seeds) < 2:
+        return
+    for m in dict.fromkeys(v.method for v in variants if v.overrides):
+        for key, values in grids[m].items():
+            if values:
+                print(f"oat {runs.dataset} {m} {key} (stream seeds {seeds}):")
+                print(seed_row(f"{key}={format_value(center[m][key])} (center)",
+                               runs.scores(Variant(m, m, [])), seeds, "incomplete"))
+                for v in values:
+                    print(seed_row(f"{key}={format_value(v)}", runs.scores(grid_variant(m, {key: v})),
+                                   seeds, "incomplete"), flush=True)
+
+
+def run_greedy(runs, methods, grids, yaml_block, center, seeds):
+    """Coordinate descent over each method's --grid keys, in command-line order: the plain runs (the
+    centers) on every seed, then per method and key, every value of the key on every seed with the
+    earlier keys at their winners; winner = highest mean accuracy over the seeds, scored against the
+    current run (reused, never rerun); ties keep the current value. A failed candidate is excluded; a
+    failed center skips that method's greedy."""
+    for seed in seeds:
+        for m in methods:
+            runs.run(Variant(m, m, []), seed, greedy={"step": 0, "role": "center"} if m in grids else None)
+    for m in [m for m in methods if m in grids]:
+        name = f"greedy {runs.dataset} {m}"
+        failed = [s for s in seeds if runs.scores(Variant(m, m, [])).get(s) is None]
+        if failed:
+            print(f"{name}: center run failed on stream seed(s) {failed}: greedy skipped", flush=True)
+            runs.failed.append(f"{m} greedy (center failed)")
+            continue
+        fixed = {}                                   # key -> winner, only the keys away from the center
+        for step, (key, values) in enumerate(grids[m].items(), 1):
+            current = center[m][key]
+            if not values:
+                print(f"{name} {key}: only the center value {format_value(current)}, kept", flush=True)
+                continue
+            for seed in seeds:
+                for v in values:
+                    runs.run(grid_variant(m, {**fixed, key: v}), seed,
+                             greedy={"step": step, "key": key, "value": v, "fixed": dict(fixed), "role": "candidate"})
+            now = grid_variant(m, fixed)
+            scores = {current: runs.scores(now), **{v: runs.scores(grid_variant(m, {**fixed, key: v})) for v in values}}
+            winner, wins = greedy_pick(current, scores, seeds)
+            print(f"{name} {key} (key {step}/{len(grids[m])}, current {format_value(current)} = run {now.label}, "
+                  f"stream seeds {seeds}):")
+            for v, sc in scores.items():
+                tag = f"{key}={format_value(v)}" + (" (current)" if v == current else "")
+                row = seed_row(tag, sc, seeds, "excluded")
+                print(row + (f" | seed wins {wins[v]}" if v in wins else ""))
+            if winner != current:
+                fixed[key] = winner
+            print(f"{name} {key}: {'chose' if winner != current else 'kept'} {format_value(winner)} "
+                  f"(run {grid_variant(m, fixed).label})", flush=True)
+        # the chosen set is the last current run: it ran on every seed
+        chosen = grid_variant(m, fixed)
+        chosen_values = {k: fixed.get(k, v) for k, v in center[m].items()}
+        mean = np.mean([runs.scores(chosen)[s] for s in seeds])
+        print(f"{name}: chosen {' '.join(f'{k}={format_value(v)}' for k, v in chosen_values.items())} = run "
+              f"{chosen.label}, mean {mean:.2f} over stream seeds {seeds}")
+        # relative to retention.yaml as written: the --set a test job needs (without the calibration --set)
+        diff = [f"retention.{m}.{k}={format_value(v)}" for k, v in chosen_values.items() if v != yaml_block[m][k]]
+        print(f"{name}: to test it: {'--set ' + ' '.join(diff) if diff else 'retention.yaml as is (no --set)'}",
+              flush=True)
+
+
+def run_dataset(dataset, methods, grids, plan, args, stream_args, seeds, date):
+    """All runs on one dataset: CTTA, once per stream seed (greedy or one-at-a-time grid); CoOp/OOD,
+    the plain methods once. A failed run is reported and skipped (returned in the list of failed
+    labels); a stream that cannot be built is raised."""
+    yaml_block, center, variants = plan
+    seeds_here = seeds if dataset in CTTA_DATASETS else seeds[:1]
+    runs = DatasetRuns(dataset, args, stream_args, seeds_here, date)
+    print(f"\n######## dataset: {dataset} ########")
+    print(f"protocol: {protocol_string(dataset, runs.seed_args(seeds_here[0]), args.window)}", flush=True)
+    if len(seeds_here) < len(seeds):
+        print(f"{dataset}: single-domain dataset, --stream-seed {seeds} not applied (one run per method, "
+              f"TDA's order)", flush=True)
+    if len(dataset_variants(dataset, variants)) < len(variants):
+        print(f"{dataset}: single-domain dataset, --grid not applied (plain methods only)", flush=True)
+    if args.grid_mode == "greedy" and grids and dataset in CTTA_DATASETS:
+        run_greedy(runs, methods, grids, yaml_block, center, seeds_here)
+    else:
+        run_oat(runs, dataset_variants(dataset, variants), grids, center, seeds_here)
+    runs.print_timing()
+    return runs.failed
 
 
 def main():
     args = get_arguments()
     datasets = args.datasets.split("/") if args.datasets else []
     methods = args.methods.split(",")
+    seeds = parse_seeds(args.stream_seed)
+    # the stream arguments of the first seed; a run on seed s uses dict(stream_args, seed=s)
     stream_args = dict(protocol=args.protocol, n_per_domain=args.n_per_domain, severity=args.severity,
-                       rounds=args.rounds, order=args.order, fresh=not args.no_fresh, seed=args.stream_seed,
+                       rounds=args.rounds, order=args.order, fresh=not args.no_fresh, seed=seeds[0],
                        corruptions=args.corruptions.split(",") if args.corruptions else None,
                        offset=args.offset)
 
@@ -612,21 +821,24 @@ def main():
             raise SystemExit(f"unknown {name} {unknown}, choose from {valid}")
         if len(set(given)) != len(given):
             raise SystemExit(f"duplicate {name}: {given}")
-    # dota.py accepts only ViT-B/16 (its argparse exit would not be caught as a failed dataset)
+    # dota.py accepts only ViT-B/16 (its argparse exit would fail every DOTA run, after hours of the others)
     if args.backbone != "ViT-B/16" and set(methods) & set(DOTA_METHODS):
         raise SystemExit(f"{[m for m in methods if m in DOTA_METHODS]} need --backbone ViT-B/16 (dota.py accepts only it)")
     if args.acc_every < 0:
         raise SystemExit("--acc-every must be >= 0")
     # every (corruption, severity) the stream visits must be on disk with enough images (gradual: all
-    # severities; --offset in range): fail now, not after hours on the previous datasets
+    # severities; --offset in range), for every stream seed (the rows taken depend on the permutation):
+    # fail now, not after hours on the previous datasets
     warnings = []
     for d in [d for d in datasets if d in CTTA_DATASETS]:
-        try:
-            warnings += check_stream(d, args.data_root, stream_args)
-        except (ValueError, FileNotFoundError) as e:
-            raise SystemExit(f"{d}: {e}")
-    variants, notes = expand_variants(methods, args.grid, args)
-    notes = warnings + notes
+        for seed in seeds:
+            try:
+                warnings += check_stream(d, args.data_root, dict(stream_args, seed=seed))
+            except (ValueError, FileNotFoundError) as e:
+                raise SystemExit(f"{d} (stream seed {seed}): {e}" if len(seeds) > 1 else f"{d}: {e}")
+    yaml_block, center, grids, notes = parse_grids(methods, args.grid, args)
+    variants = expand_variants(methods, grids)
+    notes = list(dict.fromkeys(warnings)) + notes      # the warnings do not depend on the seed
     # ---- [/check] ----
 
     date = datetime.now().strftime("%b%d_%H-%M-%S")
@@ -638,22 +850,37 @@ def main():
     # handler that an imported library may have installed (it would make this call the no-op instead)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
                         handlers=[logging.StreamHandler(sys.stdout)], force=True)
-    print(f"datasets: {datasets} | methods: {methods}", flush=True)
+    ctta = any(d in CTTA_DATASETS for d in datasets)
+    greedy = args.grid_mode == "greedy" and bool(grids) and ctta
+    print(f"datasets: {datasets} | methods: {methods}" + (f" | stream seeds: {seeds}" if len(seeds) > 1 else "")
+          + (" | grid mode: greedy" if greedy else ""), flush=True)
     for note in notes:
         print(note)
     planned = [v for v in variants if any(v in dataset_variants(d, variants) for d in datasets)]
     if len(planned) < len(variants):
         print("no CTTA dataset in --datasets: --grid not applied (plain methods only)")
-    for v in planned:
+    for v in ([Variant(m, m, []) for m in methods] if greedy else planned):
         print(f"  {v.label}: {' '.join(f'{k}={format_value(x)}' for k, x in v.overrides) or 'yaml + --set'}")
-    runs = {d: len(dataset_variants(d, variants)) for d in datasets}
-    print(f"plan: {runs} runs per dataset = {sum(runs.values())} passes", flush=True)
+    if greedy:
+        for m in [m for m in methods if m in grids]:
+            keys = " then ".join(f"{k}=[{','.join(map(format_value, vs)) or 'center only'}]" for k, vs in grids[m].items())
+            at = " ".join(f"{k}={format_value(center[m][k])}" for k in grids[m])
+            print(f"  {m} greedy: {keys} (center {at}; earlier keys at their winners, labels known on the fly)")
+    # same count in both modes: when a key is swept, its current value is the center (never rerun)
+    runs = {d: len(dataset_variants(d, variants)) * (len(seeds) if d in CTTA_DATASETS else 1) for d in datasets}
+    per_seed = (f"{len(methods)} plain + {len(variants) - len(methods)} greedy candidates" if greedy
+                else f"{len(variants)} runs")
+    print(f"plan: {runs} runs per dataset = {sum(runs.values())} passes"
+          + (f" (CTTA datasets: {len(seeds)} stream seed(s) {seeds} x {per_seed})"
+             if ctta and (len(seeds) > 1 or greedy) else ""), flush=True)
 
     # a failing run, or dataset (stream not built), is reported and skipped; exit with an error at the end
     failed = []
     for dataset in datasets:
         try:
-            failed += [f"{label} on {dataset}" for label in run_dataset(dataset, variants, args, stream_args, date)]
+            failed += [f"{label} on {dataset}" for label in
+                       run_dataset(dataset, methods, grids, (yaml_block, center, variants), args, stream_args,
+                                   seeds, date)]
         except Exception:
             traceback.print_exc()
             print(f"!!!! {dataset} failed, moving to the next dataset", flush=True)

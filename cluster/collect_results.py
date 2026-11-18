@@ -1,9 +1,11 @@
 """Build results/summary.csv from every results/<method>_<jobID>.out.
 
 One row per (job, dataset), same columns for TDA and DOTA. drift-adapter jobs give one
-row per (job, method) with method `drift-<method>` (a --grid run: `drift-<label>`, e.g.
-`drift-tda-decay[lam0=0.0001]`) and the extra `protocol` / `recovery` columns (empty for the other
-methods); their other metrics stay in the .out as diagnostics. The .out files are the
+row per (job, dataset, stream, run) with method `drift-<method>` (a --grid run: `drift-<label>`, e.g.
+`drift-tda-decay[lam0=0.0001]`, greedy: `drift-tda-adaptive[kappa=0.2,delta=0.02]`) and the extra
+`protocol` / `recovery` columns (empty for the other methods); a job with several stream seeds
+(`--stream-seed 0,1,2`) gives one row per seed, told apart by `protocol` (`seed=<s>`). Their other
+metrics stay in the .out as diagnostics. The .out files are the
 only source of truth; this file can be regenerated at any time (stdlib only, runs on the Mac too):
 
     python cluster/collect_results.py
@@ -79,10 +81,11 @@ def parse_dota(lines):
 def parse_drift(lines):
     """drift-adapter (drift_adapter_runner.py): several methods on one stream, one row per method.
 
-    'protocol: ...' once at the top; per method '==== method: <m>', TDA's own config print, then
-    '<ds> results (<m>): {accuracy, recovery}'. The 'clip' method gives clip_same_stream to all rows,
-    the 'dota' method dota_same_stream (DOTA logs its config after the same 'Running dataset
-    configurations' line, with a timestamp before the dict).
+    'protocol: ...' at the top of each dataset, again whenever the stream seed changes (a row takes
+    the latest one); per method '==== method: <m>', TDA's own config print, then
+    '<ds> results (<m>): {accuracy, recovery}'. The 'clip' method gives clip_same_stream to the rows of
+    the same stream, the 'dota' method dota_same_stream (DOTA logs its config after the same 'Running
+    dataset configurations' line, with a timestamp before the dict).
     """
     rows, protocol, method, config = [], '', None, None
     for i, line in enumerate(lines):
@@ -105,12 +108,13 @@ PARSERS = {'tda': parse_tda, 'dota': parse_dota, 'drift_adapter': parse_drift}
 
 
 def same_stream(rows):
-    """clip_same_stream / dota_same_stream of drift rows, as in parse_drift."""
+    """clip_same_stream / dota_same_stream of drift rows: the clip / dota run on the same stream (same
+    dataset and protocol, which includes the stream seed) of the same job."""
     for ref in ('clip', 'dota'):
-        acc = {r['dataset']: r['accuracy'] for r in rows if r['method'] == f'drift-{ref}'}
+        acc = {(r['dataset'], r['protocol']): r['accuracy'] for r in rows if r['method'] == f'drift-{ref}'}
         for r in rows:
-            if r['dataset'] in acc and r['method'] != f'drift-{ref}':
-                r[f'{ref}_same_stream'] = acc[r['dataset']]
+            if (r['dataset'], r['protocol']) in acc and r['method'] != f'drift-{ref}':
+                r[f'{ref}_same_stream'] = acc[(r['dataset'], r['protocol'])]
     return rows
 
 

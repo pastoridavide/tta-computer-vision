@@ -70,7 +70,8 @@ other old block names fail with a hint.
 
 **None of the stream arguments apply to CoOp/OOD datasets** (`--protocol`, `--severity`,
 `--n-per-domain`, `--rounds`, `--order`, `--no-fresh`, `--corruptions`, `--stream-seed`, `--offset`
-are ignored; `--grid` is not applied, plain methods only). Their `protocol:` line reads
+are ignored; `--grid` is not applied, plain methods only; several `--stream-seed` values: one run
+per method). Their `protocol:` line reads
 `single (TDA order, seed 1)` and `recovery` is `None`. Both kinds can be mixed in one job
 (`--datasets cifar10c/eurosat`). CoOp/OOD layout: `tda/docs/DATASETS.md`.
 
@@ -136,7 +137,9 @@ pixelate jpeg_compression`. A **segment** is one visit to a domain = (corruption
 Consequences:
 
 - Same `--stream-seed` (and same other stream arguments) = the same images in the same order, in
-  every job. `--stream-seed 0/1/2` give three independent streams for a mean ± std.
+  every job. `--stream-seed 0,1,2` runs the whole job on three independent streams (one after the
+  other, in one job) for a mean ± std; each seed's stream is exactly the one a single-seed job
+  `--stream-seed s` would get.
 - `--order random` consumes `rng` before the permutation is drawn, so it also changes which images are
   used, not only the corruption order.
 - `--n-per-domain 0` (default) = the whole split (CIFAR-C 10,000, ImageNet-C 50,000); with
@@ -157,7 +160,9 @@ at least the rows the stream takes from it (gradual: all severities), and `--off
 Errors read `<ds>: corruptions not on disk: [...]`, `<ds>: snow@5 has N images on disk, the stream
 needs M`, `<ds>: offset K + R round(s) x n images = ... > size images in the split: ...`.
 
-The stream is built once per dataset and shared by all methods of the job; the methods see only the
+The stream is built once per dataset and stream seed and shared by all runs of the job on that seed
+(OAT: seed after seed, one stream in memory at a time; greedy keeps the streams of all seeds of the
+dataset, since it comes back to each seed at every key); the methods see only the
 images, one at a time (batch size 1, no shuffling: the order is the experiment). Domain names and
 boundaries are used only for the metrics.
 
@@ -178,10 +183,11 @@ boundaries are used only for the metrics.
 | `--order` | `standard` | CTTA | `standard`, `random` (seeded by `--stream-seed`) or a comma-separated list |
 | `--no-fresh` | off | CTTA | every round reuses the same images (reshuffled) |
 | `--corruptions` | all 15 | CTTA | comma-separated subset (kept in CoTTA order unless `--order` says otherwise) |
-| `--stream-seed` | `0` | CTTA | seed of the stream (permutation, visit shuffles, random order); TDA's / DOTA's own seed stays 1 |
+| `--stream-seed` | `0` | CTTA | seed(s) of the stream (permutation, visit shuffles, random order), comma-separated: `0,1,2` = every run once per seed, on that seed's stream; one value = one stream, as before. Integers `>= 0`, no duplicates. CoOp/OOD datasets run once (note printed). TDA's / DOTA's own seed stays 1 |
 | `--offset` | `0` | CTTA | first row of the permutation used; `> 0` never wraps |
 | `--set K=V [K=V ...]` | none | all | override any config key for the whole job (§4). Give all pairs after **one** `--set`: a second `--set` replaces the first |
-| `--grid METHOD 'key=[v1,...]' [...]` | none | CTTA | one-at-a-time sweep of our retention keys (§4); repeatable |
+| `--grid METHOD 'key=[v1,...]' [...]` | none | CTTA | sweep of our retention keys (§4); repeatable; key order = command-line order |
+| `--grid-mode` | `greedy` | CTTA | `greedy` = coordinate descent over the `--grid` keys, by mean accuracy over the stream seeds; `oat` = one at a time around the center (the only mode before 2026-11-18: add `--grid-mode oat` to reproduce older grid jobs). Same number of runs in both modes |
 | `--window` | `200` | all | steps after each domain switch averaged into `recovery` |
 | `--diag-every` | `100` | all | measure `stale_cache` every N steps |
 | `--acc-every` | `500` | all | `acc_series` window; `0` = off; `< 0` fails |
@@ -214,7 +220,8 @@ Time unit = one test image of the stream (global step `t`, not per class). Ignor
 | `tda-adaptive.momentum` | `0.9` | `[0, 1)` | EMA weight of the old recent-feature of a class (higher = slower drift estimate); updated when class `c` is offered to the cache |
 | `dota-decay.memory` | `5000` | finite, `> 1` | effective memory in images, `gamma = 1 - 1/memory`; old images weigh `gamma^age` (`gamma = 1` would be exactly DOTA) |
 
-These are untuned starting points; they are also the **center** of every `--grid`.
+These are untuned starting points; they are also the **center** of every `--grid` (and the
+starting point of the greedy search).
 
 ### How a config is assembled
 
@@ -237,10 +244,10 @@ plus `policy` and `memory` for `dota-decay`. The effective config is printed by 
   (retention.yaml + --set): kappa=-1.0 must be a finite number >= 0`.
 - A `--set` on a retention key **moves the grid center**.
 
-### `--grid` (one-at-a-time sweep)
+### `--grid` (greedy by default, or one at a time)
 
 ```bash
---grid METHOD 'key=[v1,v2,...]' ['key2=[...]'] [--grid METHOD2 ...]
+--grid METHOD 'key=[v1,v2,...]' ['key2=[...]'] [--grid METHOD2 ...] [--grid-mode greedy|oat]
 ```
 
 | Method | Sweepable keys |
@@ -249,41 +256,101 @@ plus `policy` and `memory` for `dota-decay`. The effective config is printed by 
 | `tda-adaptive` | `lam0`, `kappa`, `delta`, `momentum` |
 | `dota-decay` | `memory` |
 
-Rules (all checked before CLIP loads):
+Rules common to both modes (all checked before CLIP loads):
 
 - Only these methods and keys (the paper parameters never); the method must be in `--methods` (its
-  plain run is the **center** = `retention.yaml` after `--set`).
-- **One at a time (OAT)**: each value runs once with all other keys at the center. Several keys of
-  one method **add up** (2 + 3 values = 5 extra runs), never a product. A key given twice for the
-  same method fails.
+  plain run is the **center** = `retention.yaml` after `--set`). A key given twice for the same
+  method fails.
+- **Key order = command-line order**, also across repeated `--grid` of one method
+  (`--grid tda-adaptive 'delta=[...]' --grid tda-adaptive 'kappa=[...]'` sweeps `delta` first).
+  It matters for greedy only.
 - A value **equal to the center is dropped** (a note says it is already the plain run); duplicates
   are merged (`2e3` and `2000` are the same value).
 - Every value must be a finite number in the key's valid range: `--grid tda-adaptive: momentum=1.0
   must be a finite number in [0, 1)`. Not a list → `expected key=[v1,v2,...] (no spaces; quote it)`.
 - **Quote the tokens** in bash/zsh: `[...]` is a glob (zsh fails with `no matches found`, bash may
   expand it to a file name). Inside the quotes spaces are allowed.
-- **Labels**: `<method>[<key>=<value>]` in canonical form: integral values without `.0`
-  (`memory=[2e3]` → `dota-decay[memory=2000]`), otherwise Python's float repr (`1e-4` →
-  `tda-decay[lam0=0.0001]`, `3e-3` → `0.003`, `1e-5` → `1e-05`). The label appears in the output and
-  in `summary.csv` as `drift-<label>`.
+- **Labels**: `<method>[<key>=<value>,...]` = every key whose value differs from the center, in
+  `--grid` key order, canonical numbers: integral values without `.0` (`memory=[2e3]` →
+  `dota-decay[memory=2000]`), otherwise Python's float repr (`1e-4` → `tda-decay[lam0=0.0001]`,
+  `3e-3` → `0.003`, `1e-5` → `1e-05`). So a label is the full difference from the center in both
+  modes: `tda-adaptive[kappa=0.2]` is the same config in an OAT and a greedy job with the same center
+  (the `config` column records it). The label appears in the output and in `summary.csv` as
+  `drift-<label>`.
 - **CTTA only**: a CoOp/OOD dataset in the same job runs the plain methods (`<ds>: single-domain
   dataset, --grid not applied`); with no CTTA dataset at all the whole grid is skipped.
-- Runs per dataset, in order: for each method of `--methods`, its plain run, then its grid values.
-- **Cost**: every grid value is one more full pass of its method (CLIP forward included), as long as
-  the plain method. The `plan:` line gives the total before CLIP loads: check it against `--time`.
-- **Failure isolation**: a run that fails prints its traceback and `!!!! <label> failed on <ds>,
-  moving to the next run`; the other runs go on, and the job exits with `failed: [...]` at the end.
+- **Cost**: every grid value is one more full pass of its method per stream seed (CLIP forward
+  included), as long as the plain method. Both modes make the same number of runs:
+  `seeds × (methods + non-center grid values)` per CTTA dataset. The `plan:` line gives the total
+  before CLIP loads: check it against `--time` (§6).
+- **Failure isolation**: a run that fails (an exception or an exit inside the method's `main()`)
+  prints its traceback and `!!!! <label> failed on <ds>[ (stream seed s)], moving to the next run`;
+  the other runs go on, and the job exits with `failed: [...]` at the end. A stream that cannot be
+  built fails the whole dataset.
+
+#### `--grid-mode greedy` (default): coordinate descent
+
+Per CTTA dataset and per method, independently:
+
+1. The plain run of every method of `--methods` (the centers; `clip`, `tda`, `dota` too) on every
+   stream seed, seed after seed.
+2. For each key of the method, in `--grid` order: every value of the key runs on every seed, with
+   the keys already swept at their winners and the later keys at the center. The current value of
+   the key (always the center: a key is swept once) is not run again: its scores are those of the
+   current run (the center, or the run of the earlier winners).
+3. Score = **mean accuracy over the stream seeds**. Winner = the highest mean; **ties keep the
+   current value** (between candidates: the first in grid order). No tolerance and no majority
+   rule: a gain of 0.01 points moves the value. The chosen value is always a grid value or the
+   center, never an average. "Seed wins" (per seed, the best value(s)) are printed for information
+   only.
+4. A candidate that failed on any seed is **excluded** (the others still compete). If the center run
+   of a method failed on any seed, that method's greedy is **skipped** on that dataset
+   (`greedy <ds> <m>: center run failed on stream seed(s) [...]: greedy skipped`, and `<m> greedy
+   (center failed)` in `failed: [...]`). A key whose values all equal the center keeps it.
+
+The report (log only, lines starting with `greedy `) gives each key's table, the choice, the chosen
+set of every key of the method, and the `--set` for a test job, relative to `retention.yaml` as
+written:
+
+```
+greedy imagenetc tda-adaptive kappa (key 1/2, current 0.1 = run tda-adaptive, stream seeds [0, 1, 2]):
+  kappa=0.1 (current): mean 24.30 | per seed {0: 24.25, 1: 24.31, 2: 24.34} | seed wins 1
+  kappa=0.05: mean 24.11 | per seed {0: 24.02, 1: 24.2, 2: 24.11} | seed wins 0
+  kappa=0.2: mean 24.41 | per seed {0: 24.4, 1: 24.5, 2: 24.33} | seed wins 2
+greedy imagenetc tda-adaptive kappa: chose 0.2 (run tda-adaptive[kappa=0.2])
+greedy imagenetc tda-adaptive delta (key 2/2, current 0.05 = run tda-adaptive[kappa=0.2], stream seeds [0, 1, 2]):
+  ...
+greedy imagenetc tda-adaptive delta: kept 0.05 (run tda-adaptive[kappa=0.2])
+greedy imagenetc tda-adaptive: chosen lam0=0.0001 kappa=0.2 delta=0.05 momentum=0.9 = run tda-adaptive[kappa=0.2], mean 24.41 over stream seeds [0, 1, 2]
+greedy imagenetc tda-adaptive: to test it: --set retention.tda-adaptive.kappa=0.2
+```
+
+Greedy is one pass of coordinate descent: the result depends on the key order and is a local
+optimum along the explored axes (§8). Recommended order for `tda-adaptive`: `kappa`, `delta`,
+`lam0`, `momentum` (main effect first); keep the same order across jobs.
+
+#### `--grid-mode oat`: one at a time
+
+Each value runs once (per seed) with all other keys at the center; several keys of one method **add
+up** (2 + 3 values = 5 extra runs), never a product. Runs per seed, in order: for each method of
+`--methods`, its plain run, then its grid values. No choice is made; with several stream seeds an
+`oat <ds> <m> <key>` table gives each value's mean over the seeds (`incomplete` if it failed on a
+seed). With one seed and no `--grid` the two modes are identical.
 
 ### Worked examples (runs per dataset)
 
 | Arguments | Runs |
 |---|---|
 | default methods, no grid | 6 |
-| `--methods clip,tda,tda-decay,tda-adaptive --grid tda-decay 'lam0=[1e-4,3e-3]' --grid tda-adaptive 'kappa=[0.05,0.2]'` | 4 + 2 + 2 = **8** |
-| default methods + `--grid tda-adaptive 'kappa=[0.05,0.1,0.2]' 'delta=[0.02,0.1]'` (`0.1` = center, dropped) | 6 + 2 + 2 = **10** |
+| `--methods clip,tda,tda-decay,tda-adaptive --grid tda-decay 'lam0=[1e-4,3e-3]' --grid tda-adaptive 'kappa=[0.05,0.2]'` | 4 + 2 + 2 = **8** (both modes) |
+| default methods + `--grid tda-adaptive 'kappa=[0.05,0.1,0.2]' 'delta=[0.02,0.1]'` (`0.1` = center, dropped) | 6 + 2 + 2 = **10**; greedy labels of the `delta` runs carry the `kappa` winner (`tda-adaptive[kappa=0.2,delta=0.02]`, or `tda-adaptive[delta=0.02]` if the center won) |
 | default methods + `--grid dota-decay 'memory=[2e3,2000,1000]'` (`2e3` = `2000`) | 6 + 2 = **8**, labels `dota-decay[memory=2000]`, `dota-decay[memory=1000]` |
 | `--methods tda,tda-decay --set retention.tda-decay.lam0=3e-3 --grid tda-decay 'lam0=[1e-3,3e-3,1e-2]'` (center moved to `3e-3`) | 2 + 2 = **4**: `tda-decay` (lam0 = 0.003), `tda-decay[lam0=0.001]`, `tda-decay[lam0=0.01]` |
 | `--datasets cifar10c/eurosat`, default methods + `--grid tda-decay 'lam0=[1e-4,3e-3]'` | `plan: {'cifar10c': 8, 'eurosat': 6} runs per dataset = 14 passes` |
+| `--datasets imagenetc --methods tda-adaptive --stream-seed 0,1,2 --grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]'` | 3 × (1 + 2 + 2) = **15** passes ≈ 5 h at 5,000 × 15 (≈ 20 min per pass) |
+| `--datasets imagenetc --methods tda-adaptive --stream-seed 0,1,2 --grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]' 'lam0=[3e-5,3e-4]' 'momentum=[0.8,0.95]'` | 3 × (1 + 8) = **27** passes ≈ 9 h: too close to the script's 10 h, raise `#SBATCH --time` |
+| `--datasets imagenetc --methods dota-decay --stream-seed 0,1,2 --grid dota-decay 'memory=[1000,2000,10000,20000]'` | 3 × (1 + 4) = **15** passes ≈ 7 h (≈ 28 min per DOTA pass) |
+| `--datasets cifar10c/eurosat --stream-seed 0,1,2`, default methods | `plan: {'cifar10c': 18, 'eurosat': 6} runs per dataset = 24 passes` (eurosat once) |
 
 ## 5. Recommended workflows
 
@@ -293,26 +360,36 @@ the baselines (`tda`, `dota`) in the same job as the variants; `summary.csv` giv
 
 ### Calibration → test
 
-1. **Calibrate** on one whole CTTA dataset, one grid job per stream seed:
+1. **Calibrate** on ImageNet-C, **one job per method**, greedy over the method's keys, on three
+   stream seeds in the same job (the script's default `--n-per-domain 5000` = 75,000 images per
+   pass):
    ```bash
-   for s in 0 1 2; do
-     sbatch cluster/run_drift_adapter.sh --datasets cifar10c --stream-seed $s \
-         --grid tda-decay 'lam0=[1e-4,3e-4,3e-3]' \
-         --grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]' \
-         --grid dota-decay 'memory=[1000,2000,10000]'
-   done
+   sbatch cluster/run_drift_adapter.sh --datasets imagenetc --methods tda-adaptive --stream-seed 0,1,2 \
+       --grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]'
+   sbatch cluster/run_drift_adapter.sh --datasets imagenetc --methods tda-decay --stream-seed 0,1,2 \
+       --grid tda-decay 'lam0=[1e-4,3e-4,3e-3]'
+   sbatch cluster/run_drift_adapter.sh --datasets imagenetc --methods dota-decay --stream-seed 0,1,2 \
+       --grid dota-decay 'memory=[1000,2000,10000]'
    ```
-   (6 + 3 + 4 + 3 = 16 runs per job.) QOS `stud` runs at most 2 jobs at once and accepts 4 submitted.
-2. **Pick** each value by the **mean accuracy over the seeds** (not the best single seed).
+   Cost: one ImageNet-C pass ≈ 20 min for the TDA family (≈ 28 min DOTA, 7.5 min `clip`), times the
+   `plan:` count (15, 12 and 12 passes here: ≈ 5 h, 4 h, 5.6 h). The script asks 10 h; QOS `stud`
+   allows up to 1 day: for a longer plan raise `#SBATCH --time` in the script. QOS `stud` runs at most
+   2 jobs at once and accepts 4 submitted. `clip` is not needed for calibration (add it to get
+   `clip_same_stream`, 3 × 7.5 min).
+2. **Pick**: the `greedy <ds> <m>: chosen ...` line of each job (mean accuracy over the 3 seeds, never
+   the best single seed); the next line gives the `--set` for the test jobs.
 3. **Test** without `--grid` on the other datasets, passing the chosen values with `--set`, with
-   `clip`, `tda`, `dota` in the same job (default methods), again with `--stream-seed 0/1/2`:
+   `clip`, `tda`, `dota` in the same job (default methods), again with `--stream-seed 0,1,2`:
    ```bash
-   sbatch cluster/run_drift_adapter.sh --datasets cifar100c/imagenetc --stream-seed 0 \
+   sbatch cluster/run_drift_adapter.sh --datasets cifar10c/cifar100c --stream-seed 0,1,2 \
        --set retention.tda-adaptive.kappa=0.2 retention.tda-decay.lam0=3e-4 retention.dota-decay.memory=2000
    ```
-4. Report **mean ± std over the 3 seeds** per method; report the calibration dataset separately
-   (it is tuned on test). Between calibration and test only the chosen values travel, never
-   accuracies from different jobs.
+4. Report **mean ± std over the 3 seeds** per method. ImageNet-C is then **excluded from the test
+   tables** (it is tuned on its own test stream), or tested on rows the calibration did not see:
+   same seeds with `--offset 5000` (disjoint rows of each seed's permutation; disjointness holds
+   seed by seed only). Between calibration and test only the chosen values travel, never
+   accuracies from different jobs. The calibration ran on `continual`; the same values are used
+   on recurring / gradual tests.
 
 ### Reproducing Sara's gradual experiment (`results/archive/gradual_cifar.csv`)
 
@@ -331,6 +408,9 @@ sbatch cluster/run_drift_adapter.sh --datasets cifar10c/cifar100c --protocol gra
 # cluster: a few minutes, every method plus one grid run
 sbatch cluster/run_drift_adapter.sh --datasets cifar10c --n-per-domain 100 \
     --corruptions gaussian_noise,snow,fog --grid tda-decay 'lam0=[1e-4]'
+# two stream seeds and a greedy grid over two keys: 2 x (2 + 3) = 10 passes
+sbatch cluster/run_drift_adapter.sh --datasets cifar10c --n-per-domain 100 --corruptions gaussian_noise,snow \
+    --methods clip,tda-adaptive --stream-seed 0,1 --grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02]'
 # a recurring stream and a CoOp/OOD dataset in one job
 sbatch cluster/run_drift_adapter.sh --datasets cifar10c/eurosat --protocol recurring --rounds 2 \
     --n-per-domain 200 --corruptions gaussian_noise,snow --methods clip,tda,tda-adaptive
@@ -364,7 +444,9 @@ sbatch cluster/run_drift_adapter.sh [drift_adapter_runner.py arguments]
 - Times (continual, 75,000 images per run): CIFAR-C ~8-9 min per TDA-family run (clip included),
   ~12-14 min per DOTA run; ImageNet-C ~7.5 min `clip`, ~20 min per TDA run, ~28 min per DOTA run.
   All 6 methods on the 3 datasets: ~4 h; `--protocol recurring --rounds 3 --n-per-domain 2000`
-  (90,000 images): ~4.8 h. Time scales with the images per run and the number of runs in `plan:`.
+  (90,000 images): ~4.8 h. Time scales with the images per run and the number of runs in `plan:`
+  (× the stream seeds). A calibration job (§5) is `plan:` × ≈ 20 min on ImageNet-C: keep it under the
+  script's 10 h or raise `#SBATCH --time` (QOS max 1 day).
 - Output: `results/drift_adapter_<jobID>.out` (header with date, node, commit, args, GPU; then all of
   stdout) and `.err` (progress bars, warnings, tracebacks). Commit only `results/` from the cluster.
 
@@ -385,7 +467,7 @@ cd drift-adapter
 python drift_adapter_runner.py --datasets cifar10c/cifar100c --protocol recurring --rounds 3 \
     --n-per-domain 2000 --data-root <DATA>/ --log-path ./log \
     [--methods clip,tda,tda-adaptive] [--set retention.tda-adaptive.kappa=0.2] \
-    [--grid tda-decay 'lam0=[1e-4,3e-3]'] [--stream-seed 1]
+    [--grid tda-decay 'lam0=[1e-4,3e-3]'] [--grid-mode oat] [--stream-seed 0,1,2]
 ```
 
 `WANDB_MODE=disabled` is set by the runner. DataLoader workers: `$SLURM_CPUS_PER_TASK`, else 8.
@@ -396,11 +478,12 @@ python drift_adapter_runner.py --datasets cifar10c/cifar100c --protocol recurrin
 
 ```
 datasets: ['cifar10c'] | methods: ['clip', 'tda', 'tda-decay', ...]          <- once, before CLIP
+                                  [| stream seeds: [0, 1, 2]] [| grid mode: greedy]
 warning: cifar10c: rounds [2] reuse images of an earlier round (...)         <- only when rounds wrap
 --grid tda-adaptive kappa=0.1: equal to the center, already the plain tda-adaptive run
   clip: yaml + --set                                                          <- one line per planned run
-  tda-decay[lam0=0.0001]: retention.tda-decay.lam0=0.0001
-plan: {'cifar10c': 7} runs per dataset = 7 passes
+  tda-decay[lam0=0.0001]: retention.tda-decay.lam0=0.0001                     <- oat (greedy: one line per
+plan: {'cifar10c': 7} runs per dataset = 7 passes                                 method and its keys)
 
 ######## dataset: cifar10c ########
 protocol: recurring rounds=3 n=2000 severity=5 order=standard seed=0 window=200
@@ -416,6 +499,16 @@ cifar10c diagnostics (tda): {'per_round': [...], 'per_segment': [...], ...}
 cifar10c timing: {'clip': {'seconds': ..., 'ms_per_image': ..., 'vs_clip': 1.0}, 'tda': {...}, ...}
 ```
 
+- **Several stream seeds**: the plan line ends with `(CTTA datasets: 3 stream seed(s) [0, 1, 2] x
+  ...)`; a new `protocol:` line (with `seed=<s>`) is printed whenever the next run is on another
+  seed, so every result line belongs to the latest `protocol:` above it (that is how
+  `collect_results.py` reads it); `stream:` once per seed; `<ds> timing (stream seed s): {...}`
+  per seed; failures read `!!!! <label> failed on <ds> (stream seed s), ...`. A CoOp/OOD dataset
+  prints `<ds>: single-domain dataset, --stream-seed [...] not applied` and runs once. With one seed
+  every line is as before.
+- **Greedy**: the `greedy ...` report (§4) after each key and method; **oat** with several seeds:
+  the `oat <ds> <m> <key>` tables after the dataset. Both are log only.
+
 - `protocol:` = `<protocol> [rounds=R] n=<n|all> severity=<s>|severities=1,2,3,4,5,4,3,2,1
   order=<order> seed=<seed> window=<w> [offset=K] [no-fresh] [corruptions=a,b]` (`rounds` omitted
   for continual; `offset`, `no-fresh`, `corruptions` only when set). CoOp/OOD: `single (TDA order,
@@ -424,8 +517,9 @@ cifar10c timing: {'clip': {'seconds': ..., 'ms_per_image': ..., 'vs_clip': 1.0},
   `Last 1000 samples' accuracies ...` every 1000 images, the final `{'overall_fusion_accuracy': ...}`).
 - The final `---- <m> accuracy on <ds> <protocol> stream` line prints `--protocol` even for a
   CoOp/OOD dataset (its stream is the single segment anyway).
-- Failures: `!!!! <label> failed on <ds>, moving to the next run` (one run), `!!!! <ds> failed,
-  moving to the next dataset` (stream could not be built), and `failed: [...]` as the exit message.
+- Failures: `!!!! <label> failed on <ds>, moving to the next run` (one run, also an exit inside its
+  `main()`), `!!!! <ds> failed, moving to the next dataset` (a stream could not be built), and
+  `failed: [...]` as the exit message.
 
 ### `<ds> results (<m>)` (→ `summary.csv`)
 
@@ -447,16 +541,18 @@ cifar10c timing: {'clip': {'seconds': ..., 'ms_per_image': ..., 'vs_clip': 1.0},
 | `timing` | all | `seconds` and `ms_per_image` from the hand-over of the stream to the end of `main()` (text classifier + per-image loop; CLIP loading and stream building excluded; `torch.cuda.synchronize()` before each clock read) |
 
 `<ds> timing:` (once per dataset, after all runs) repeats every run's `timing` and adds `vs_clip` =
-ratio to the `clip` run of the same dataset in this job (`None` without `clip`). `vs_clip` is not in
+ratio to the `clip` run of the same dataset and stream seed in this job (`None` without `clip`). `vs_clip` is not in
 the diagnostics line nor in `results.jsonl`.
 
 ### `results.jsonl` and `.log` (only with `--log-path`)
 
 `<log-path>/<ds1>_<ds2>_..._<protocol>_<date>.log` is a copy of stdout. `<log-path>/results.jsonl`
 gets one line per run: `date`, `dataset`, `method`, `variant` (the label), `overrides`
-(`["retention.tda-decay.lam0=0.0001"]` for a grid run), `backbone`, `stream` (the stream arguments,
-also written for CoOp/OOD where they are ignored), `config` (the effective config), plus `accuracy`,
-`recovery` and the diagnostics. The cluster script and the notebooks pass `--log-path ''`: no
+(`["retention.tda-decay.lam0=0.0001"]` for a grid run), `backbone`, `stream` (the stream arguments
+of that run, `seed` = its stream seed; also written for CoOp/OOD where they are ignored), `config`
+(the effective config), plus `accuracy`, `recovery` and the diagnostics. Greedy grid jobs add
+`greedy` to the runs of a swept method: `{"step": 0, "role": "center"}` or `{"step": i, "key": k,
+"value": v, "fixed": {earlier winners}, "role": "candidate"}`; the choice itself is in stdout only. The cluster script and the notebooks pass `--log-path ''`: no
 `.log`, no `results.jsonl`.
 
 ### `results/summary.csv`
@@ -464,8 +560,10 @@ also written for CoOp/OOD where they are ignored), `config` (the effective confi
 Regenerate with `python cluster/collect_results.py` (stdlib, runs on the Mac; never edit by hand).
 Columns: `job_id, method, date, node, commit, args, dataset, accuracy, clip_same_stream,
 dota_same_stream, config, protocol, recovery`. drift jobs give one row per (job, dataset, run), method
-`drift-<label>` (e.g. `drift-tda-adaptive`, `drift-tda-decay[lam0=0.0001]`); `clip_same_stream` /
-`dota_same_stream` = accuracy of the `clip` / `dota` run on the same dataset in the same job. Header
+`drift-<label>` (e.g. `drift-tda-adaptive`, `drift-tda-decay[lam0=0.0001]`, greedy
+`drift-tda-adaptive[kappa=0.2,delta=0.02]`); with several stream seeds, one row per seed, told apart
+by `protocol` (`seed=<s>`). `clip_same_stream` / `dota_same_stream` = accuracy of the `clip` / `dota`
+run on the same stream (same dataset and `protocol`, so the same seed) in the same job. Header
 fields come from the first 12 lines of the `.out`. Diagnostics stay in the `.out`.
 
 ### `results/archive/`
@@ -485,7 +583,18 @@ when a job is submitted, fill it when its results are pulled, then rerun `collec
 ## 8. Caveats
 
 - **Tuning on test.** There is no separate validation split: the calibration dataset's numbers are
-  tuned on its own test stream. Report them separately and evaluate on the other datasets.
+  tuned on its own test stream. Report them separately (or test it with `--offset`, §5) and
+  evaluate on the other datasets. The greedy winner's calibration mean is optimistic (a maximum
+  over candidates).
+- **Greedy is order-dependent.** One pass of coordinate descent: the keys of `tda-adaptive`
+  interact (`kappa` scales the excess over `delta`, `lam0` is the floor of the same clock), so
+  another key order can choose another set. Keep the order fixed across jobs (§4).
+- **Small differences move greedy.** Candidates run on the same streams (paired), but strict `>`
+  on the mean has no tolerance: a 0.01-point gain changes the value and the start of the next
+  keys. Read the per-seed values and seed wins before trusting a tiny gain.
+- **Transfer across datasets.** Retention values are in images: values chosen on ImageNet-C
+  (1,000 classes, 5 images per class per domain at 5,000) may not transfer to CIFAR-10-C (10
+  classes); `dota-decay.memory` and the per-class clocks are the most exposed.
 - **Node noise.** On the same node results are identical; across GPU nodes they differ slightly
   (CLIP by hundredths of a point, TDA once by ~0.5). Compare methods within one job (the
   `*_same_stream` columns); across jobs only via the chosen values, never raw accuracies.

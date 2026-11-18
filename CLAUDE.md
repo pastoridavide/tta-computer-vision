@@ -18,8 +18,10 @@ and the original DOTA (imported from `dota/`) with our forgetting variant (`dota
 (CIFAR-10-C, CIFAR-100-C, ImageNet-C; continual / recurring / gradual) and on the single-domain
 CoOp/OOD datasets of TDA/DOTA (TDA's own loader, one segment). Methods: `clip, tda, tda-decay,
 tda-adaptive, dota, dota-decay` (renamed from `decay`/`adaptive` and `fifo`/`oracle`/`dota-oracle`
-removed on 2026-11-17; old `.out` keep the old names). `--grid` sweeps our retention parameters
-one at a time (OAT) in one job. **Classification only**:
+removed on 2026-11-17; old `.out` keep the old names). `--grid` tunes our retention parameters in
+one job: greedy coordinate descent by default (keys in command-line order, mean accuracy over the
+stream seeds of `--stream-seed 0,1,2`), `--grid-mode oat` = one at a time (the only mode before
+2026-11-18). **Classification only**:
 the segmentation framing of the group proposal (Cityscapes→ACDC, SegFormer) was dropped on 2026-11-10 because TDA would have to be redesigned for dense prediction.
 
 ## Structure
@@ -39,7 +41,8 @@ drift-adapter/ our study: TDA/DOTA memory retention on CTTA streams (+ CoOp/OOD)
 cluster/       Slurm job scripts (run_tda.sh, run_dota.sh, run_drift_adapter.sh) + conda environment.yml
 results/       standard output of every cluster job: only <method>_<jobID>.out/.err (committed from
                the cluster). summary.csv = one row per job x dataset (drift jobs: per job x method,
-               method `drift-<m>`, a --grid run `drift-<m>[key=value]`, plus columns `protocol` and
+               method `drift-<m>`, a --grid run `drift-<m>[key=value]` (greedy: `[k1=v1,k2=v2]`; one
+               row per stream seed, told apart by `protocol`), plus columns `protocol` and
                `recovery`), regenerated from the .out files and from results/archive/ (results made
                outside cluster jobs: Colab benchmark_results.json, the gradual_cifar.csv of the old
                separate gradual runner; see its README.md; job_id = archive path) with
@@ -170,16 +173,22 @@ Do not try to deduplicate the shared code across folders.
      5,000 images per domain, all methods clip/tda/tda-decay/tda-adaptive/dota/dota-decay
      in sequence on each dataset's stream; 6 CPUs, 10 h; ~4 h measured for the 6 methods on the 3
      datasets, ~4.8 h for recurring ×3 with 2,000 per domain; each `--grid` value = one more pass of its
-     method, check the `plan:` line). Args after the script override
+     method per stream seed, check the `plan:` line). Args after the script override
      the defaults (`--datasets cifar10c --protocol recurring --rounds 5 --methods tda,tda-adaptive
      --set retention.tda-adaptive.kappa=0.2`; DOTA: `--set dota.rho=0.01 retention.dota-decay.memory=2000`;
-     sweep: `--grid tda-decay 'lam0=[1e-4,3e-3]' --grid tda-adaptive 'kappa=[0.05,0.2]'`, only on our
-     retention keys and CTTA datasets, center = retention.yaml after `--set`; streams: `--stream-seed 0/1/2`
-     for mean ± std, `--offset K`). A run (method or grid value) that fails is skipped (traceback in `.err`),
-     the others still run. Runs with `--log-path ''`:
+     streams: `--stream-seed 0,1,2` = every run once per seed in the same job (CTTA only; one value = as
+     before), `--offset K`; grid: `--grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]'`, only on our
+     retention keys and CTTA datasets, center = retention.yaml after `--set`, greedy coordinate descent by
+     default (keys in command-line order, winner = highest mean accuracy over the seeds, ties keep the
+     current value; report lines `greedy ...` with the `--set` for the test jobs), `--grid-mode oat` = one at a
+     time; same pass count in both modes, `seeds × (methods + non-center values)`). Calibration = one method
+     per job on `--datasets imagenetc --stream-seed 0,1,2` (5,000 per domain): ~20 min per ImageNet-C TDA
+     pass (~28 DOTA), script limit 10 h (raise `#SBATCH --time`, QOS max 1 day); ImageNet-C is then left out
+     of the test tables or tested with `--offset 5000`. A run (method or grid value, per seed) that fails is
+     skipped (traceback in `.err`), the others still run. Runs with `--log-path ''`:
      all output in `results/drift_adapter_<jobID>.out`. Per run: `<ds> results (<m>): {accuracy, recovery}`
-     → summary.csv via collect_results.py (with the `protocol: ...` line, the `clip` method as
-     `clip_same_stream` and the `dota` method as `dota_same_stream`); `<ds> diagnostics (<m>):
+     → summary.csv via collect_results.py (with the latest `protocol: ...` line, printed again when the
+     stream seed changes; the `clip` / `dota` run of the same stream as `clip_same_stream` / `dota_same_stream`); `<ds> diagnostics (<m>):
      {per_round, per_segment, acc_series, stale_cache[, retention][, trust_weight, c_fit_mean], timing}`
      and `<ds> timing: {...}` (ms per image, ratio to clip) stay in the .out only. DOTA's log lines (timestamped) go to stdout too, no log file.
      drift-adapter on ImageNet-C needs `pyarrow` (in `environment.yml`, installed on the cluster: 8.0.0). Datasets on the cluster are downloaded by hand by the user
@@ -197,7 +206,7 @@ mkdir -p log && python dota.py --config configs/vit --log-path ./log \
 cd drift-adapter  # CTTA streams or CoOp/OOD datasets; runs tda_runner / drift_tda_methods / dota .main() per method, same stream
 python drift_adapter_runner.py --datasets cifar10c/cifar100c --protocol recurring --rounds 3 --n-per-domain 2000 \
     --data-root <DATA>/ --log-path ./log [--methods clip,tda,tda-adaptive --set retention.tda-adaptive.kappa=0.2] \
-    [--grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]'] [--stream-seed 1] [--offset 0] [--acc-every 500]
+    [--grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]'] [--grid-mode oat] [--stream-seed 0,1,2] [--offset 0] [--acc-every 500]
 ```
 
 Dataset keys: OOD `I/A/V/R/S`; Cross-Domain `caltech101 dtd eurosat fgvc food101 oxford_flowers

@@ -21,7 +21,8 @@ distribution keeps changing (it also accepts the single-domain CoOp/OOD datasets
 It compares TDA's entropy-based cache with caches that forget (`tda-decay`: fixed decay;
 `tda-adaptive`: our drift-driven decay) at the same memory budget, and DOTA's cumulative class
 Gaussians with a DOTA that forgets (`dota-decay`: fixed decay). Our retention parameters can be
-swept one at a time in a single job (`--grid`). TDA and DOTA run from the original
+tuned in a single job (`--grid`: greedy coordinate descent by mean accuracy over several stream
+seeds, `--stream-seed 0,1,2`, or one at a time). TDA and DOTA run from the original
 `tda/tda_runner.py` and `dota/dota.py` (only the data loader and config are swapped); our TDA
 variants are a copy of `tda_runner.py` with a different retention rule, our DOTA variants a subclass
 of DOTA's model. See `drift-adapter/README.md`.

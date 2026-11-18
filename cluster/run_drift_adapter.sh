@@ -8,16 +8,20 @@
 #   sbatch cluster/run_drift_adapter.sh --datasets cifar10c               # one dataset only
 #   sbatch cluster/run_drift_adapter.sh --methods tda,tda-adaptive --set retention.tda-adaptive.kappa=0.2
 #   sbatch cluster/run_drift_adapter.sh --methods dota,dota-decay --set retention.dota-decay.memory=2000
-#   sbatch cluster/run_drift_adapter.sh --datasets cifar10c --stream-seed 1 \
-#       --grid tda-decay 'lam0=[1e-4,3e-4,3e-3]' --grid tda-adaptive 'kappa=[0.05,0.2]'   # OAT sweep
+#   sbatch cluster/run_drift_adapter.sh --datasets cifar10c --stream-seed 0,1,2   # every run once per seed (3x time)
+#   sbatch cluster/run_drift_adapter.sh --datasets imagenetc --methods tda-adaptive --stream-seed 0,1,2 \
+#       --grid tda-adaptive 'kappa=[0.05,0.2]' 'delta=[0.02,0.1]'      # greedy calibration: 3 x 5 = 15 passes
+#   sbatch cluster/run_drift_adapter.sh --datasets cifar10c --grid-mode oat \
+#       --grid tda-decay 'lam0=[1e-4,3e-4,3e-3]' --grid tda-adaptive 'kappa=[0.05,0.2]'   # one at a time
 # Extra arguments go to drift_adapter_runner.py and override the defaults below (last value wins).
 # Default: 5,000 images per domain (CoTTA's ImageNet-C size; CIFAR-C has 10,000, ImageNet-C 50,000).
 # Time, from jobs 755663 and 760641-760644 (tqdm rates in the .err): continual = 75,000 images per
 # method and dataset. CIFAR-C: ~8-9 min per TDA-family method (clip included), ~12-14 min per DOTA
 # method; ImageNet-C: ~7.5 min clip, ~20 min per TDA method, ~28 min per DOTA method. All 6 methods
 # on the 3 datasets: ~4 h. recurring --rounds 3 --n-per-domain 2000 (90,000 per method): ~4.8 h.
-# Every --grid value is one more full pass of its method (same time as the method above): check that
-# the plan printed at the top of the .out fits in --time.
+# Every --grid value is one more full pass of its method per stream seed (same time as the method
+# above; ImageNet-C TDA pass ~20 min): check that the plan printed at the top of the .out fits in
+# --time (10 h here; QOS stud allows up to 1 day: raise #SBATCH --time for longer plans).
 #SBATCH --job-name=drift_adapter
 #SBATCH --account=3222225
 #SBATCH --partition=stud
