@@ -484,6 +484,52 @@ CLIP. Neither the planner nor reporter downloads data or submits jobs.
 `test_calibration_report.py` checks this workflow with CPU sampling and simulated inference;
 it does not run experiments or require CUDA. No changes to the original `tda/` or `dota/` code.
 
+### Frozen CIFAR-C test after ImageNet-C calibration
+
+`test_run.txt` contains copy-and-paste `sbatch` commands, in the same format as
+`calibration_jobs.txt`. It uses the existing `cluster/run_drift_adapter.sh`, without a grid.
+Run commands from the repository root and change the allocation (`--account=3222225`) as needed.
+The launcher expects conda environment `tta` and data in `../dataset/` relative to
+`drift-adapter`; append `--data-root /absolute/path/to/datasets` if necessary.
+Use the same commit, dependencies, weights and loader settings across accounts.
+Submit at most four pending/running jobs per user, rather than executing the whole TXT.
+
+- Datasets: CIFAR-10-C and CIFAR-100-C; seeds 0,1,2,3,4.
+- Protocols: continual at severity 5, and reduced gradual 1,3,5,3,1; one round,
+  standard corruption order, 5,000 images per segment.
+- Every job runs `clip,tda,tda-decay,tda-adaptive,dota,dota-decay` on the identical stream.
+  Each dataset/seed uses the same original image IDs across methods and both protocols;
+  different seeds sample different subsets/orders, which can overlap.
+- Frozen settings: `tda-decay.lam0=0.0001`; `tda-adaptive.delta=0.2`, with
+  `lam0=0.0001`, `kappa=0.1`, `momentum=0.9`; `dota-decay.memory=20000`.
+  Cache capacities stay at 3 positive / 2 negative entries per class; no rescaling.
+- There are 20 jobs (one dataset/protocol/seed each), 120 method passes, and 27 million
+  image presentations overall. Continual has 75,000 presentations per pass; gradual 375,000.
+
+Keep the standard `.out` and `.err` logs. Once available, pass **only these test logs** to:
+
+```bash
+python drift-adapter/evaluation_report.py <test .out paths> --output outputs/test_cifar/report.json
+```
+
+Use `--datasets cifar10c` or `--datasets cifar100c` for a report on one completed dataset.
+The standard-library report requires the updated runner's structured records, including
+metric settings and diagnostics. It checks the frozen parameters, cache capacities, complete
+five-seed coverage, same-job baseline pairing, matching stream/sample hashes, unchanged paper
+configurations, and expected stream lengths. Missing runs produce an incomplete report and a
+nonzero exit status; duplicate or mismatched runs are rejected. No winner is selected.
+
+Outputs are JSON with full records/provenance/diagnostics, a Markdown table, summary CSV,
+per-run CSV, segment CSV (including retention diagnostics), and accuracy-window CSV.
+Summaries include accuracy, Recovery@200, seconds, ms/image, paired accuracy/recovery
+differences versus CLIP/TDA/DOTA, timing ratios, stale-cache fraction, trust weight and
+discounted class counts where applicable. Means and sample standard deviations use five
+stream seeds. Combined accuracy and recovery weight protocols equally; combined seconds sum
+both streams, and combined ms/image uses their total presentation count. Missing diagnostics
+remain blank/null. Timing retains calibration's scope and first-method GPU warm-up caveat.
+
+CPU validation (no CLIP, datasets or GPU): `python drift-adapter/test_evaluation_report.py`.
+
 ### Reproducing Sara's gradual experiment (`results/archive/gradual_cifar.csv`)
 
 ```bash

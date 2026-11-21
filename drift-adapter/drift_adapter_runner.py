@@ -673,7 +673,10 @@ class DatasetRuns:
               "variant": label, "backbone": args.backbone, "stream": stream_args, "config": cfg,
               "sample_sha256": manifest["sample_sha256"], "stream_sha256": manifest["stream_sha256"],
               "original_count": manifest["original_count"], "presentations": manifest["presentations"],
-              "accuracy": res["accuracy"], "recovery": res["recovery"], "timing": res["timing"]}), flush=True)
+              "accuracy": res["accuracy"], "recovery": res["recovery"], "timing": res["timing"],
+              "metric_settings": {"window": args.window, "diag_every": getattr(args, "diag_every", 100),
+                                  "acc_every": getattr(args, "acc_every", 500)},
+              "diagnostics": {k: res[k] for k in DIAGNOSTICS if k in res and k != "timing"}}), flush=True)
         print(f"---- {label} accuracy on {dataset} {args.protocol} stream: {res['accuracy']:.2f} | "
               f"recovery@{args.window}: {rec} | per round: {[round(a, 2) for a in res['per_round']]} | "
               f"{res['timing']['ms_per_image']:.2f} ms/image ----", flush=True)
