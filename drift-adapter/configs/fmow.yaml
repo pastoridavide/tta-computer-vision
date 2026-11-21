@@ -1,0 +1,31 @@
+# fMoW (Wild-Time mode 2, years 2002 -> 2017; BayesTTA protocol): TDA cache and DOTA.
+# Cache values are TDA's EuroSAT ones (tda/configs/eurosat.yaml), DOTA values are DOTA's EuroSAT
+# ones (dota/configs/vit/eurosat.yaml): EuroSAT is the only satellite dataset with configs.
+# The retention policies are in retention.yaml (shared by every dataset).
+
+# --- Positive cache (TDA) ---
+positive:
+  enabled: True
+  shot_capacity: 3
+  alpha: 4.0
+  beta: 8.0
+
+# --- Negative cache (TDA) ---
+negative:
+  enabled: True
+  shot_capacity: 2
+  alpha: 0.117
+  beta: 1.0
+  entropy_threshold:
+    lower: 0.2
+    upper: 0.5
+  mask_threshold:
+    lower: 0.03
+    upper: 1.0
+
+# --- DOTA (dota.py; read by the DOTA family only) ---
+dota:
+  epsilon: 0.0001               # shrinkage towards the identity when inverting the covariance
+  sigma: 0.002                  # initial covariance sigma * I
+  eta: 3                        # max weight of DOTA's logits in the fusion
+  rho: 0.05                     # the weight grows as rho * mean class count

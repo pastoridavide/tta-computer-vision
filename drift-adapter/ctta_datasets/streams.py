@@ -1,7 +1,8 @@
 """Test streams with distribution shifts.
 
 A stream is a list of segments. A segment is one visit to a domain, i.e. a (corruption, severity)
-pair, and holds the row indices of the images shown during that visit, already in display order.
+pair (fMoW: a year, no severity), and holds the row indices of the images shown during that visit,
+already in display order.
 The adaptation methods only see the images one by one: segment boundaries are used only for the
 metrics.
 
@@ -15,6 +16,7 @@ Protocols (standard in continual test-time adaptation):
              severities on disk.
 """
 from dataclasses import dataclass
+from typing import Optional
 
 import numpy as np
 
@@ -25,19 +27,20 @@ GRADUAL_SEVERITIES = {9: [1, 2, 3, 4, 5, 4, 3, 2, 1], 5: [1, 3, 5, 3, 1]}   # by
 
 @dataclass
 class Segment:
-    corruption: str
-    severity: int
+    corruption: str                 # fMoW: the year
+    severity: Optional[int]         # None on datasets without severities (fMoW)
     indices: np.ndarray   # rows of the (corruption, severity) split, in display order
     round: int = 0
 
     @property
     def domain(self):
-        return f"{self.corruption}@{self.severity}"
+        return self.corruption if self.severity is None else f"{self.corruption}@{self.severity}"
 
 
-def corruption_order(available, order, rng):
-    """`standard` = CoTTA order restricted to what is on disk; `random` = seeded permutation."""
-    seq = [c for c in CORRUPTIONS if c in available]
+def corruption_order(available, order, rng, standard=CORRUPTIONS):
+    """`standard` = CoTTA order (fMoW: the years in order) restricted to what is on disk; `random` =
+    seeded permutation."""
+    seq = [c for c in standard if c in available]
     if order == "standard":
         return seq
     if order == "random":
@@ -64,7 +67,8 @@ def build_stream(dataset, protocol, n_per_domain, severity=5, rounds=1, order="s
                  fresh=True, seed=0, corruptions=None, offset=0, gradual_steps=9):
     rng = np.random.default_rng(seed)
     available = corruptions or dataset.corruptions
-    seq = corruption_order(available, order, rng)
+    shared = getattr(dataset, "shared_rows", True)    # getattr: the fakes of test_calibration_report lack it
+    seq = corruption_order(available, order, rng, CORRUPTIONS if shared else dataset.corruptions)
 
     if protocol == "continual":
         visits = [(c, severity, 0) for c in seq]
@@ -80,6 +84,9 @@ def build_stream(dataset, protocol, n_per_domain, severity=5, rounds=1, order="s
         visits = [(c, s, r) for r in range(rounds) for c in seq for s in severities]
     else:
         raise ValueError(f"unknown protocol {protocol!r}")
+
+    if not shared:
+        return per_domain_segments(dataset, visits, n_per_domain, fresh, rng)
 
     # The same clean image has the same row index in every corruption split, so one permutation
     # of the rows is shared by all domains (as in CoTTA). Round r takes chunk r of it when `fresh`.
@@ -102,6 +109,24 @@ def build_stream(dataset, protocol, n_per_domain, severity=5, rounds=1, order="s
         idx = perm[offset + chunk * n:offset + (chunk + 1) * n].copy()
         rng.shuffle(idx)            # different display order at every visit
         segments.append(Segment(c, s, idx, r))
+    return segments
+
+
+def per_domain_segments(dataset, visits, n_per_domain, fresh, rng):
+    """Domains with their own images (fMoW years, `shared_rows = False`): size, permutation and
+    --n-per-domain cap of each domain, drawn in order of first visit; round r takes chunk r of that
+    domain's permutation when `fresh` (wrapping around as above). --offset is not used. The segments
+    have severity None (the domain is the year)."""
+    keys = dict.fromkeys((c, s) for c, s, _ in visits)
+    perms = {k: rng.permutation(dataset.size(*k)) for k in keys}
+    segments = []
+    for c, s, r in visits:
+        perm = perms[(c, s)]
+        n = min(n_per_domain, len(perm)) if n_per_domain else len(perm)
+        chunk = (r % max(1, len(perm) // n)) if fresh else 0
+        idx = perm[chunk * n:(chunk + 1) * n].copy()
+        rng.shuffle(idx)            # different display order at every visit
+        segments.append(Segment(c, None, idx, r))
     return segments
 
 

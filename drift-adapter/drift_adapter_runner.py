@@ -1,6 +1,9 @@
 """Run TDA, DOTA and our forgetting variants of both on continual test-time adaptation (CTTA) streams,
 and on the single-domain CoOp/OOD benchmarks of TDA/DOTA (one segment).
 
+CTTA streams: CIFAR-10-C, CIFAR-100-C, ImageNet-C (corruptions as domains) and fMoW (the years
+2002..2017 as domains, as in BayesTTA: `--datasets fmow --protocol continual --n-per-domain 0`).
+
     cd drift-adapter
     python drift_adapter_runner.py --datasets cifar10c/cifar100c/imagenetc --protocol recurring --rounds 3 \
         --n-per-domain 2000 --methods clip,tda,tda-decay,tda-adaptive,dota,dota-decay \
@@ -52,7 +55,7 @@ read its counts at the end).
 Output: stdout (on the cluster: results/drift_adapter_<jobID>.out) and, if --log-path is set, a copy in
 <log-path>/<name>.log plus one line per run in <log-path>/results.jsonl.
 Per run (<m> = method or grid label): '<ds> results (<m>): {accuracy, recovery}' (read by
-cluster/collect_results.py into summary.csv, with the latest 'protocol: ...' line, printed again when
+the local docs/results_report/collect_results.py into summary.csv, with the latest 'protocol: ...' line, printed again when
 the stream seed changes) and '<ds> diagnostics (<m>): {...}' (log only); per dataset (and stream
 seed), '<ds> timing: {...}' (log only); the 'greedy ...' / 'oat ...' reports (log only).
 """
@@ -100,7 +103,7 @@ import torch.backends.cudnn as cudnn  # noqa: E402
 TDA_METHODS = ["clip", "tda", "tda-decay", "tda-adaptive"]
 DOTA_METHODS = ["dota", "dota-decay"]
 METHODS = TDA_METHODS + DOTA_METHODS
-CTTA_DATASETS = ["cifar10c", "cifar100c", "imagenetc"]
+CTTA_DATASETS = ["cifar10c", "cifar100c", "imagenetc", "fmow"]
 # single-domain benchmarks, names of tda/utils.build_test_data_loader (one segment, TDA's own loader)
 COOP_DATASETS = ["I", "A", "V", "R", "S", "caltech101", "dtd", "eurosat", "fgvc", "food101",
                  "oxford_flowers", "oxford_pets", "stanford_cars", "sun397", "ucf101"]
@@ -141,7 +144,8 @@ def get_arguments():
     p.add_argument("--severity", type=int, default=5, help="continual / recurring; ignored by gradual")
     p.add_argument("--gradual-steps", type=int, default=9, choices=sorted(GRADUAL_SEVERITIES),
                    help="gradual: 9 = severities 1,2,3,4,5,4,3,2,1 (CoTTA), 5 = 1,3,5,3,1")
-    p.add_argument("--n-per-domain", type=int, default=0, help="images per visit (0 = whole split)")
+    p.add_argument("--n-per-domain", type=int, default=0,
+                   help="images per visit (0 = whole split; fmow: cap per year, 0 = every image of the year)")
     p.add_argument("--rounds", type=int, default=1)
     p.add_argument("--order", default="standard", help="standard | random | comma-separated corruptions")
     p.add_argument("--no-fresh", action="store_true", help="recurring rounds reuse the same images")
@@ -300,9 +304,9 @@ def protocol_string(dataset, stream_args, window):
         parts.append(f"rounds={a['rounds']}")
     severity = ("severities=" + ",".join(map(str, GRADUAL_SEVERITIES[a["gradual_steps"]])) if a["protocol"] == "gradual"
                 else f"severity={a['severity']}")
-    parts += [f"n={a['n_per_domain'] or 'all'}", severity, f"order={a['order']}",
-              f"seed={a['seed']}", f"window={window}"]
-    if a["offset"]:
+    parts += [f"n={a['n_per_domain'] or 'all'}"] + ([] if dataset == "fmow" else [severity])   # fmow: no severities
+    parts += [f"order={a['order']}", f"seed={a['seed']}", f"window={window}"]
+    if a["offset"] and dataset != "fmow":           # fmow ignores --offset
         parts.append(f"offset={a['offset']}")       # only when set: rows of older jobs stay comparable
     if not a["fresh"]:
         parts.append("no-fresh")
@@ -651,8 +655,11 @@ class DatasetRuns:
             print(f"stream: {describe(info.segments)}; order: "
                   f"{' -> '.join(s.domain for s in info.segments[:15])}{' ...' if len(info.segments) > 15 else ''}")
             cache["manifest"] = stream_manifest(info.segments)
+            # fmow: counts and hashes only (its ~140,000 original indices would be ~1 MB per line)
             print("stream manifest: " + json.dumps({"dataset": dataset, "stream": stream_args,
-                                                    **cache["manifest"]}), flush=True)
+                                                    **{k: v for k, v in cache["manifest"].items()
+                                                       if not (dataset == "fmow" and k == "original_indices")}}),
+                  flush=True)
         # ---- [/debug] ----
 
         rec =f"{res['recovery']:.2f}" if res["recovery"] is not None else "-"

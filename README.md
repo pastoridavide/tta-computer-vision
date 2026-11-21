@@ -16,8 +16,8 @@ Both papers are in `docs/paper/`.
 ## drift-adapter
 
 `drift-adapter/` tests TDA and DOTA on **continual test-time adaptation** streams (CIFAR-10-C,
-CIFAR-100-C, ImageNet-C with continual, recurring and gradual domain orders), where the test
-distribution keeps changing (it also accepts the single-domain CoOp/OOD datasets of TDA/DOTA).
+CIFAR-100-C, ImageNet-C with continual, recurring and gradual domain orders, and fMoW with the
+years 2002 → 2017 as domains, as in BayesTTA), where the test distribution keeps changing (it also accepts the single-domain CoOp/OOD datasets of TDA/DOTA).
 It compares TDA's entropy-based cache with caches that forget (`tda-decay`: fixed decay;
 `tda-adaptive`: our drift-driven decay) at the same memory budget, and DOTA's cumulative class
 Gaussians with a DOTA that forgets (`dota-decay`: fixed decay). Our retention parameters can be
@@ -64,7 +64,7 @@ Experiments need a CUDA GPU, so nothing runs locally. There are two ways to run:
 `notebooks/test_kaggle.ipynb` and compose the `RUNS` dict in the first cell: one entry per method
 (`tda`, `dota`, `drift`), each with its `datasets` and, for drift, extra `args`. The notebook clones this repo, installs the dependencies, downloads all the needed
 datasets once, runs the methods one after the other and writes one `results/<method>_<id>.out/.err`
-per method, summarised by `cluster/collect_results.py`. A `GITHUB_TOKEN` secret (read-only) is
+per method (result tables are rebuilt locally from the downloaded files). A `GITHUB_TOKEN` secret (read-only) is
 needed only if the repo is private, an `HF_TOKEN` only for ImageNet.
 
 **2. Bocconi HPC cluster (full runs).** No notebooks: we copy only the method folder we need to the
@@ -89,7 +89,9 @@ python drift_adapter_runner.py --datasets cifar10c/cifar100c --protocol continua
 ```
 
 Dataset names: `I`, `A`, `V`, `R`, `S` (OOD benchmark) and `caltech101`, `dtd`, `eurosat`, `fgvc`,
-`food101`, `oxford_flowers`, `oxford_pets`, `stanford_cars`, `sun397`, `ucf101` (Cross-Domain).
+`food101`, `oxford_flowers`, `oxford_pets`, `stanford_cars`, `sun397`, `ucf101` (Cross-Domain);
+drift-adapter also takes the stream datasets `cifar10c`, `cifar100c`, `imagenetc`, `fmow`
+(download and layout in `drift-adapter/README.md`).
 
 ### Datasets
 

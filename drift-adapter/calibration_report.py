@@ -31,13 +31,14 @@ def canonical(value):
 
 
 def stream_manifest(segments):
-    """Record original row IDs and a hash of every corruption/severity/row in display order."""
+    """Record original row IDs and a hash of every corruption/severity/row in display order.
+    Segments without severity (fMoW: each year has its own images) identify an image by (year, row)."""
     digest = hashlib.sha256()
     original_ids = set()
     presentations = 0
     for segment in segments:
         ids = [int(i) for i in segment.indices]
-        original_ids.update(ids)
+        original_ids.update(ids if segment.severity is not None else ((segment.corruption, i) for i in ids))
         presentations += len(ids)
         digest.update(canonical([segment.corruption, segment.severity, segment.round, len(ids)]).encode())
         for index in ids:

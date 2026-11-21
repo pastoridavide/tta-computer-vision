@@ -21,15 +21,38 @@ lanciato, **perché**, **con quale codice e quali variabili**, e cosa è uscito.
 
 - Ogni job produce **solo** `results/<metodo>_<jobID>.out` (header + risultati) e `.err`
   (barre di avanzamento, warning, errori). Uguale per TDA, DOTA e drift-adapter.
-- `results/summary.csv` è il riepilogo di tutti i job, **generato** dai `.out` con
-  `python cluster/collect_results.py` (gira anche sul Mac). Una riga per job × dataset (drift-adapter:
+- **Cartelle.** I job scrivono in `results/` (`#SBATCH --output`). Quando sono finiti si spostano dal
+  Mac con `git mv`: in `drift-adapter/calibration/imagenetc/<metodo>/calibration_output/` i job di
+  `drift-adapter/calibration_jobs.txt` (da 773769; `baseline/` = i job clip/tda/dota; i log di Anna
+  tengono il nome `tda_adaptive_<jobID>`),
+  in `results/archive/` quelli precedenti (fino a 761780) con il loro `summary.csv`. **Mai spostare i
+  file di un job ancora in corso**: il `git pull` sul cluster scollegherebbe il file su cui scrive.
+  La cartella non cambia la tabella in cui finisce un job.
+- `results/archive/summary.csv` (prima `results/summary.csv`) è il riepilogo dei job, **generato** dai `.out` con
+  `python docs/results_report/collect_results.py` (pipeline locale sul Mac, fuori da git). Una riga per job × dataset (drift-adapter:
   job × dataset × metodo, metodo `drift-<m>`), colonne:
   `job_id, method, date, node, commit, args, dataset, accuracy, clip_same_stream,
   dota_same_stream, config, protocol, recovery`. Le colonne `*_same_stream` valgono solo per drift-adapter
   (i metodi `clip` e `dota` dello stesso job); `protocol` e `recovery` solo per drift-adapter. Non si modifica a mano: si rigenera.
+- Dal 2026-11-20 `archive/summary.csv` contiene solo le run **precedenti alla calibrazione**. I job drift-adapter
+  con righe `run record:` nel `.out` (runner dal commit 3420cac: i job di `drift-adapter/calibration_jobs.txt`
+  e i successivi) finiscono, sempre via `collect_results.py`, in tre tabelle dettagliate in
+  `docs/results_report/` (solo locali, fuori da git):
+  - `runs.csv`: una riga per run (job × dataset × protocollo × seed × variante). Stream (seed, protocollo,
+    `sample_sha256`, `stream_sha256`, immagini), parametri provati (`lam0`, `kappa`, `delta`, `momentum`,
+    `memory`, `center` = valore di retention.yaml), `accuracy`, `recovery`, `per_round`, `stale_cache`,
+    `trust_weight`, `c_fit_mean`, statistiche di retention (cache positiva/negativa), `seconds`,
+    `ms_per_image`, `time_vs_clip`, config completa. Più clip/tda/dota **dello stesso stream**
+    (`<b>_accuracy`, `<b>_recovery`, `delta_vs_<b>`), presi dallo stesso job se c'è, altrimenti da un
+    altro: `<b>_job` dice quale, `<b>_same_node` se il nodo è lo stesso (tra nodi c'è rumore).
+  - `runs_segments.csv`: una riga per run × segmento (corruzione@severità, round), con accuratezza e
+    retention del segmento.
+  - `runs_series.csv`: una riga per run × punto di `acc_series` (accuratezza per blocchi di immagini,
+    `--acc-every`, default 500).
 - Dopo `collect_results.py`, rigenerare anche la dashboard (`docs/results_report/`, solo locale):
   `python docs/results_report/build_results_report.py` → `results_dashboard.html/.pdf/.tex` e
-  `results_catalog.csv`.
+  `results_catalog.csv`; l'HTML viene copiato in `drift-adapter/calibration/imagenetc/results_dashboard.html`,
+  l'unica tabella dei risultati committata insieme a `archive/summary.csv`.
 - Questo file (`JOBS.md`) si modifica solo dal Mac. Dal cluster si committano solo `.out`/`.err`
   (`git add results`), così non ci sono conflitti.
 
@@ -37,6 +60,7 @@ lanciato, **perché**, **con quale codice e quali variabili**, e cosa è uscito.
 
 | Job ID | Data | Metodo | Commit | Variante | Dataset | Stato |
 |---|---|---|---|---|---|---|
+| 773760–778899 | 2026-11-18/20 | drift-adapter | 3420cac / 1067343 / 2652053 | calibrazione ImageNet-C (`calibration_jobs.txt`), 18 job su tre account | imagenetc | completata (vedi blocco) |
 | 761780 | 2026-11-13 | drift-adapter | e1fffbc | `clip,dota,dota-decay`, single-domain | 10 CoOp/OOD | completato (gnode01) |
 | 761779 | 2026-11-13 | drift-adapter | e1fffbc | `tda,fifo,decay,adaptive`, single-domain | 10 CoOp/OOD | completato (gnode01) |
 | 760644 | 2026-11-13 | drift-adapter | 4e09ebd | famiglia DOTA, recurring ×3, 2000/dominio | imagenetc | completato (gnode01) |
@@ -60,12 +84,82 @@ ufficiale; tra nodi diversi gli scarti arrivano a 0.4 e cambia perfino CLIP zero
 non-determinismo hardware/driver tra nodi, non il nostro codice (l'ipotesi fp16 vs fp32 era
 sbagliata; verificato su job ora in `legacy`). Conseguenza: confrontare metodi
 **solo sullo stesso job** (le colonne `*_same_stream`) o sullo stesso nodo; differenze < 0.5 tra
-job diversi non sono significative.
+job diversi non sono significative. Un ambiente diverso (conda env / copia dei dati di un altro
+account) sposta tutto di circa 1 pp anche sugli stessi stream: vedi la calibrazione qui sotto.
 
 **Metodi rinominati (2026-11-17).** `decay` → `tda-decay`, `adaptive` → `tda-adaptive`; `fifo`,
 `oracle` e `dota-oracle` tolti dalla pipeline. I `.out` dei job qui sotto restano invariati con i nomi
 vecchi; `collect_results.py` scrive `drift-decay`/`drift-adaptive` come `drift-tda-decay`/`drift-tda-adaptive`
 in `summary.csv`, mentre le righe `drift-fifo`/`drift-oracle`/`drift-dota-oracle` restano come storico.
+
+---
+
+## 773760–778899 — calibrazione ImageNet-C (`drift-adapter/calibration_jobs.txt`)
+
+- **Comandi:** le righe di `drift-adapter/calibration_jobs.txt` (non i 30 job di `calibration_plan.py`):
+  ImageNet-C, stream seed 0–4, 5000 immagini per segmento, continual (severità 5) e gradual
+  `--gradual-steps 5` (1,3,5,3,1), un parametro per metodo con `--grid-mode oat`, job raggruppati per
+  protocollo e seed, clip/tda/dota in job baseline separati sugli stessi stream. Tre account:
+  Davide (tda-decay + baseline), Anna (tda-adaptive), Sara (dota-decay).
+- **Log:** `drift-adapter/calibration/imagenetc/<metodo>/calibration_output/` (`tda-decay`, `tda-adaptive`,
+  `dota-decay`, `baseline`); tabelle `docs/results_report/runs*.csv` (locali), dashboard
+  `drift-adapter/calibration/imagenetc/results_dashboard.html`. I riepiloghi
+  `CALIBRATION_SUMMARY.md` / `calibration_*.csv` delle cartelle sono delle colleghe (loro script, non nel repo).
+- **Job:**
+
+  | Job | Chi | Commit | Nodo | Protocollo | Seed | Metodi / griglia | Esito |
+  |---|---|---|---|---|---|---|---|
+  | 773769 | Davide | 3420cac | gnode04 | continual | 0–4 | tda-decay lam0 [1e-4…1e-2] | 25/25 |
+  | 773771 | Davide | 3420cac | gnode02 | gradual | 0,1 | tda-decay | 10/10 |
+  | 773774 | Davide | 3420cac | gnode04 | gradual | 2,3 | tda-decay | 10/10 |
+  | 773770 | Davide | 3420cac | gnode04 | gradual | 4 | clip, tda, tda-decay | 7/7 |
+  | 774724 | Davide | 3420cac | gnode02 | continual | 0–4 | baseline clip, tda, dota | 15/15 |
+  | 775525 | Davide | 3420cac | gnode02 | gradual | 0–4 | baseline clip, tda, dota | 14/15 (manca dota seed 4: limite di tempo) |
+  | 778899 | Davide | 2652053 | gnode02 | gradual | 4 | baseline clip, tda, dota | 3/3 (completa 775525) |
+  | 774600 | Anna | 1067343 | gnode01 | continual | 0–4 | clip, tda, tda-adaptive delta [0.01…0.2] | 35/35 |
+  | 773760 | Anna | 1067343 | gnode03 | gradual | 2,3 | tda-adaptive | 5/10 (RAM esaurita durante il seed 3) |
+  | 775211, 775840 | Anna | 1067343 | ? | gradual | 3 | tda-adaptive, rilancio con `workers=0` | 1 + 4 |
+  | 776616, 776617 | Anna | 1067343 | gnode01 | gradual | 0 / 1 | tda-adaptive, rilancio `workers=0` | 5 + 5 |
+  | 778330 | Anna | 1067343 | gnode01 | gradual | 4 | tda-adaptive, loader "bounded" | 5/5 |
+  | 775880 | Sara | 1067343 | gnode02 | continual | 0–4 | clip, tda, dota-decay memory [1000…20000] | 35/35 |
+  | 775881 | Sara | 1067343 | gnode03 | gradual | 0,1 | dota-decay | 10/10 |
+  | 775882 | Sara | 1067343 | gnode02 | gradual | 2,3 | dota-decay | 10/10 |
+  | 775883 | Sara | 1067343 | gnode03 | gradual | 4 | dota-decay | 5/5 |
+
+  I rilanci di Anna usano i suoi script (`cluster/calibration/tda-adaptive/`, sbatch dei rilanci non
+  committati) e hanno header incompleti (775211 senza header, 775840 senza data/nodo). Sara cita anche
+  dei tentativi falliti 775675–775678, senza log. Il codice in `drift-adapter/` è lo stesso nei tre commit.
+- **Controlli:** `sample_sha256` / `stream_sha256` uguali per lo stesso (protocollo, seed) in tutti i job.
+  Nel nostro ambiente CLIP/TDA coincidono tra job di Davide e Sara sullo stesso nodo. **L'ambiente di
+  Anna** (suo conda env e sua copia dei dati) dà CLIP/TDA ≈ +0.9 pp sugli stessi stream e CLIP ≈ 4×
+  più lento: i suoi numeri vanno confrontati solo tra loro (le colonne `delta_vs_*` di runs.csv per le
+  sue run gradual usano le nostre baseline e non sono valide).
+- **Risultati** (media dei 5 seed per protocollo, %; criterio = media dei due protocolli):
+
+  | | continual | gradual | media |
+  |---|---|---|---|
+  | clip (774724 / 775525+778899) | 26.68 | 47.52 | 37.10 |
+  | tda (idem) | 27.57 | 48.52 | 38.05 |
+  | dota (idem) | 27.69 | 50.80 | 39.25 |
+  | tda-decay lam0=1e-4 (migliore) | 27.62 | 48.64 | 38.13 |
+  | tda-decay lam0=1e-3 (default) | 27.41 | 48.25 | 37.83 |
+  | dota-decay memory=20000 (migliore) | 28.01 | 50.77 | 39.39 |
+  | dota-decay memory=10000 | 28.05 | 50.47 | 39.26 |
+  | dota-decay memory=5000 (default) | 27.83 | 49.79 | 38.81 |
+  | tda-adaptive delta=0.2 (migliore, ambiente di Anna) | 28.49 | 49.30 | 38.90 |
+  | tda-adaptive delta=0.05 (default, ambiente di Anna) | 28.42 | 49.22 | 38.82 |
+  | *riferimento Anna: tda continual* | *28.47* | — | — |
+
+- **Lettura:**
+  - I migliori sono tutti **sul bordo della griglia** (lam0 minimo, memory e delta massimi): la
+    curva dice "dimenticare meno", e il valore ottimo potrebbe stare fuori griglia.
+  - **tda-decay** supera tda di poco (+0.08 in media) solo con lam0=1e-4; il default 1e-3 è sotto tda.
+  - **dota-decay** batte dota in continual (+0.3) ma non in gradual (50.77 contro 50.80).
+  - **tda-adaptive**: ranking piatto (0.1 e 0.2 a pari merito) e non confrontabile con tda/tda-decay
+    del nostro ambiente; nel suo ambiente in continual è pari al suo tda (28.49 contro 28.47, il default
+    0.05 sotto: 28.42).
+- **Aperto:** griglie da allargare o valore di bordo; tda-adaptive da rifare nel nostro ambiente o
+  baseline nel suo; selezione da `runs.csv` (dashboard) invece di `calibration_report.py`.
 
 ---
 

@@ -3,9 +3,9 @@
 
 The notebooks are pure triggers: they download the datasets, write a run header into
 `results/<method>_<RUN_ID>.out`, launch the method's entry point in one process (IPython `!`,
-output copied to the .out/.err with tee) and leave the
-parsing to `cluster/collect_results.py`. They contain no method logic. The two notebooks differ
-only in WORK_DIR, the GPU help text and secret access.
+output copied to the .out/.err with tee); the result tables are rebuilt later, outside the
+notebook, from the downloaded .out files. They contain no method logic. The two notebooks differ
+only in WORK_DIR, DATA_DIR, the GPU help text and secret access.
 
     python notebooks/generate_notebooks.py
 """
@@ -42,6 +42,7 @@ PLATFORMS = {
         "title": "Google Colab",
         "node": "colab",
         "work_dir": "/content",
+        "data_dir": "/content/data",
         "gpu_help": "Runtime → Cambia tipo di runtime → **GPU (T4)**.",
         "secret_code": """try:
     from google.colab import userdata
@@ -62,6 +63,8 @@ def get_secret(name):
         "title": "Kaggle",
         "node": "kaggle",
         "work_dir": "/kaggle/working",
+        # scratch of the session: /kaggle/working keeps only ~20 GB (fMoW alone is ~15 GB)
+        "data_dir": "/kaggle/temp/data",
         "gpu_help": "Settings → **Accelerator: GPU T4 x2** e **Internet: On**.",
         "secret_code": """try:
     from kaggle_secrets import UserSecretsClient
@@ -90,7 +93,7 @@ i loro dataset ed eventuali argomenti. Il notebook scarica una volta sola tutti 
 necessari, poi esegue i metodi uno dopo l'altro: per ognuno scrive in
 `results/<metodo>_<RUN_ID>.out` un'intestazione (`date`, `node`, `commit`, `datasets`/`args`, GPU),
 lancia lo script del metodo e manda stdout nel `.out` e stderr nel `.err` (oltre che nella cella).
-Il riepilogo finale lo produce lo script di riepilogo del repo.
+Le tabelle dei risultati si rigenerano poi in locale dai `.out` scaricati.
 
 | metodo | script lanciato | dataset di default |
 |---|---|---|
@@ -140,13 +143,21 @@ viene scaricato una volta sola: lo spazio su disco è quello dell'unione dei dat
 
 Dataset di default: tda/dota `caltech101/dtd/eurosat/ucf101` (≈ 16.000 immagini, ≈ 1 GB).
 
-**drift_adapter** (severity 5, 15 corruzioni)
+**drift_adapter** (corruzioni: severity 5, 15 corruzioni; fMoW: 16 anni 2002 → 2017)
 
 | nome | dataset | immagini per metodo (protocollo `continual` di default) | disco |
 |---|---|---:|---:|
 | `cifar10c` | CIFAR-10-C | 150.000 (15 × 10.000) | ≈ 2,3 GB |
 | `cifar100c` | CIFAR-100-C | 150.000 (15 × 10.000) | ≈ 2,3 GB |
 | `imagenetc` | ImageNet-C | 750.000 (15 × 50.000) | ≈ 10,6 GB |
+| `fmow` | fMoW (Wild-Time, anni come domini) | 141.696 (tutte le immagini di ogni anno) | ≈ 15 GB (stima) |
+
+fMoW: su Kaggle conviene aggiungere come input un proprio Kaggle Dataset privato con
+`fmow_v1.1/fmow.pkl` e `fmow_v1.1/images/` (vedi `drift-adapter/README.md`): viene solo collegato,
+niente download e niente cancellazione a fine run. Altrimenti (Colab, o Kaggle senza input) il
+notebook scarica il pickle di Wild-Time da Google Drive e legge in streaming il tar WILDS (≈ 54 GB
+di download, senza salvarlo), estraendo solo i PNG che servono. `['--n-per-domain', '200']` limita
+ogni anno a 200 immagini (smoke test); `gradual` non si applica (niente severity).
 
 Di default drift_adapter esegue 6 metodi sullo stesso stream: famiglia TDA (`clip, tda, tda-decay,
 tda-adaptive`) e famiglia DOTA (`dota, dota-decay`, solo ViT-B/16, il backbone usato dal notebook).
@@ -186,7 +197,7 @@ BRANCH = 'main'
 NODE = '{node}'  # riga "node:" dell'intestazione
 WORK_DIR = '{work_dir}'
 REPO_DIR = f'{{WORK_DIR}}/tta-computer-vision'
-DATA_DIR = f'{{WORK_DIR}}/data'
+DATA_DIR = '{data_dir}'
 HF_CACHE_DIR = f'{{WORK_DIR}}/hf_dataset_cache'
 
 # Dataset di default di ogni metodo: usati quando 'datasets' manca o è None.
@@ -199,7 +210,7 @@ DEFAULT_DATASETS = {{
 # Chiavi accettate dai loader: TDA/DOTA (CoOp + OOD); drift-adapter accetta anche le CTTA.
 BENCHMARK_DATASETS = ['caltech101', 'dtd', 'eurosat', 'fgvc', 'food101', 'oxford_flowers',
                       'oxford_pets', 'stanford_cars', 'sun397', 'ucf101', 'I', 'A', 'V', 'R', 'S']
-DRIFT_DATASETS = ['cifar10c', 'cifar100c', 'imagenetc']
+DRIFT_DATASETS = ['cifar10c', 'cifar100c', 'imagenetc', 'fmow']
 
 
 def uses_flag(args, flag):
@@ -268,8 +279,6 @@ if GITHUB_TOKEN:
     url = REPO_URL.replace('https://', f'https://{{GITHUB_TOKEN}}@')
 
 if os.path.isdir(REPO_DIR):
-    # collect_results.py (cella 7) riscrive results/summary.csv, che è tracciato da git.
-    subprocess.run(['git', '-C', REPO_DIR, 'checkout', '--', 'results/summary.csv'], check=True)
     subprocess.run(['git', '-C', REPO_DIR, 'pull', '--ff-only'], check=True)
 else:
     subprocess.run(['git', 'clone', '--depth', '1', '-b', BRANCH, url, REPO_DIR], check=True)
@@ -286,7 +295,7 @@ import sys
 # Il PyTorch della piattaforma resta quello preinstallato; numpy fissato a 1.26.4.
 NUMPY = 'numpy==1.26.4' if sys.version_info < (3, 13) else 'numpy<2.5'
 PACKAGES = [NUMPY, 'scipy', 'scikit-learn', 'pyarrow', 'ftfy', 'regex', 'tqdm', 'pyyaml',
-            'sortedcontainers', 'wandb', 'gdown', 'huggingface_hub', 'datasets', 'pandas']
+            'sortedcontainers', 'wandb', 'gdown', 'huggingface_hub', 'datasets']
 if 'numpy' in sys.modules:
     print('ATTENZIONE: numpy era già importato nel kernel; dopo questa cella riavvia la sessione '
           'e riesegui il notebook dall\\'inizio.')
@@ -296,6 +305,7 @@ subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', *PACKAGES], check=
 
 DOWNLOADS = r'''
 import os
+import re
 import shutil
 import tarfile
 import urllib.request
@@ -336,6 +346,12 @@ CORRUPTIONS = [  # le 15 di drift-adapter/ctta_datasets/corruptions.py
     'snow', 'frost', 'fog',
     'brightness', 'contrast', 'elastic_transform', 'pixelate', 'jpeg_compression',
 ]
+
+# fMoW: pickle Wild-Time da Google Drive, PNG di WILDS fmow_v1.1 dal tar su Hugging Face
+FMOW_PKL_ID = '1s_xtf2M5EC7vIFhNv_OulxZkNvrVwIm3'
+FMOW_TAR_URL = ('https://huggingface.co/datasets/pangwei/wilds-fmow/resolve/'
+                '401e7c233898df2005ad4c680720407912f30854/fmow_v1.1.tar.gz')
+FMOW_PNG = re.compile(r'(?:^|/)images/rgb_img_(\d+)\.png$')
 
 if 'I' in DATASETS:
     try:
@@ -482,6 +498,69 @@ def ensure_imagenet_c():
     return target
 
 
+def _kaggle_input(*parts):
+    # primo <cartella>/<parts> sotto /kaggle/input (le cartelle images/ non vengono esplorate)
+    for folder, dirs, _ in os.walk('/kaggle/input'):
+        dirs[:] = sorted(d for d in dirs if d != 'images')
+        if Path(folder, *parts).is_file():
+            return Path(folder, *parts)
+
+
+def _fmow_ids(pkl):
+    # id WILDS di Wild-Time mode 2, tutti gli anni (il pickle lo valida il runner, prima di CLIP)
+    import pickle
+    with open(pkl, 'rb') as f:
+        data = pickle.load(f)
+    return {int(i) for year in range(16) for i in data[year][2]['image_idxs']}
+
+
+def ensure_fmow():
+    # Input Kaggle con fmow_v1.1/ completo: solo collegato. Altrimenti fmow.pkl da Google Drive (o
+    # da un input Kaggle) e i PNG di mode 2 letti in streaming dal tar WILDS (≈ 54 GB, mai salvato).
+    # Ogni PNG passa da .part + os.replace (tarfile solleva ReadError su un membro troncato): tutti
+    # i PNG presenti = completo; rilanciare la cella riprende.
+    target = Path(DATA_DIR, 'fmow_v1.1')
+    mounted = _kaggle_input('fmow_v1.1', 'fmow.pkl')
+    if mounted and all(Path(mounted.parent, 'images', f'rgb_img_{i}.png').is_file() for i in _fmow_ids(mounted)):
+        if not target.is_dir():
+            target.symlink_to(mounted.parent, target_is_directory=True)
+        print(f'fmow: dataset montato {mounted.parent}, collegato in {target}')
+        return target
+    images, pkl = target / 'images', target / 'fmow.pkl'
+    images.mkdir(parents=True, exist_ok=True)
+    if not pkl.is_file():
+        import gdown
+        try:
+            gdown.download(id=FMOW_PKL_ID, output=f'{pkl}.part', quiet=True)
+            os.replace(f'{pkl}.part', pkl)
+        except Exception as exc:
+            copy = _kaggle_input('fmow.pkl')
+            if not copy:
+                raise RuntimeError(f'fmow: Google Drive non dà fmow.pkl ({exc!r}): aggiungilo come input '
+                                   f'Kaggle o copialo in {pkl}, poi rilancia') from exc
+            shutil.copyfile(copy, pkl)
+    missing = {i for i in _fmow_ids(pkl) if not (images / f'rgb_img_{i}.png').is_file()}
+    if missing:
+        print(f'fmow: {len(missing)} PNG da estrarre in streaming dal tar WILDS...')
+        with urllib.request.urlopen(FMOW_TAR_URL) as response, tarfile.open(fileobj=response, mode='r|gz') as tar:
+            for member in tar:
+                match = FMOW_PNG.search(member.name)
+                if not (member.isreg() and match and int(match.group(1)) in missing):
+                    continue
+                i = int(match.group(1))           # percorso costruito dall'id: niente path traversal
+                part = images / f'rgb_img_{i}.png.part'
+                with tar.extractfile(member) as src, open(part, 'wb') as out:
+                    shutil.copyfileobj(src, out)
+                os.replace(part, images / f'rgb_img_{i}.png')
+                missing.discard(i)
+                if not missing:
+                    break                         # tutto estratto: il resto del tar non serve
+    if missing:
+        raise RuntimeError(f'fmow: {len(missing)} PNG non estratti: rilancia la cella (riprende)')
+    print(f'fmow: pronto in {target}')
+    return target
+
+
 # dataset -> (funzione di download, cartella estratta da cancellare a fine run)
 DOWNLOADS = {
     'I': (ensure_imagenet, 'imagenet'),
@@ -490,6 +569,7 @@ DOWNLOADS = {
     **{name: (partial(ensure_cifar_c, name), folder)
        for name, (_, folder) in CIFAR_C_SOURCES.items()},
     'imagenetc': (ensure_imagenet_c, 'imagenet-c'),
+    'fmow': (ensure_fmow, 'fmow_v1.1'),
 }
 missing = set(DATASETS) - DOWNLOADS.keys()
 assert not missing, f'Dataset senza download configurato: {sorted(missing)}'
@@ -498,7 +578,10 @@ assert not missing, f'Dataset senza download configurato: {sorted(missing)}'
 def cleanup_data():
     for dataset in DATASETS:
         target = Path(DATA_DIR, DOWNLOADS[dataset][1])
-        if target.is_dir():
+        if target.is_symlink():   # dataset montato (input Kaggle): si toglie solo il collegamento
+            target.unlink()
+            print(f'{dataset}: collegamento rimosso ({target}), dati montati intatti')
+        elif target.is_dir():
             shutil.rmtree(target)
             print(f'{dataset}: dati estratti rimossi ({target})')
     shutil.rmtree(HF_CACHE_DIR, ignore_errors=True)
@@ -518,7 +601,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-# Nuova run a ogni esecuzione: <metodo>_<14 cifre> è il nome che collect_results.py riconosce.
+# Nuova run a ogni esecuzione: <metodo>_<14 cifre>, come <metodo>_<jobID> dei job del cluster.
 RUN_ID = datetime.now().strftime('%Y%m%d%H%M%S')
 DATA_ROOT = f'{DATA_DIR}/'
 # Ereditate dai processi dei metodi. WANDB_MODE: tda_runner chiama sempre wandb.log;
@@ -552,7 +635,7 @@ def build_command(method, datasets, args):
 
 
 def header_for(method, datasets, args):
-    # Intestazione letta da collect_results.py (prime 12 righe).
+    # Intestazione come nei job del cluster (prime 12 righe).
     date_line = subprocess.run(['date'], capture_output=True, text=True).stdout.strip()
     commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=REPO_DIR,
                             capture_output=True, text=True).stdout.strip()
@@ -593,27 +676,11 @@ finally:
 print('\nEsito:')
 for method, _, _ in PLAN:
     print(f'  {method:12} {STATUS.get(method, "non eseguito")}')
-'''
-
-
-SUMMARY = r'''
-import subprocess
-import sys
-from pathlib import Path
-import pandas as pd
-from IPython.display import display
-
-subprocess.run([sys.executable, 'cluster/collect_results.py'], cwd=REPO_DIR, check=True)
-summary = pd.read_csv(Path(REPO_DIR, 'results', 'summary.csv'), dtype=str, keep_default_na=False)
-rows = summary[summary['job_id'] == RUN_ID]
-if rows.empty:
-    print(f'Nessuna accuracy per {RUN_ID}: controlla i .err')
-else:
-    display(rows)
 print('File da scaricare (vanno in results/):')
 for out_path in OUT_PATHS:
     print(f'  {out_path}\n  {out_path.with_suffix(".err")}')
 '''
+
 
 
 def build_notebook(platform: str) -> dict:
@@ -622,7 +689,7 @@ def build_notebook(platform: str) -> dict:
         markdown(INTRO.format(title=p["title"], gpu_help=p["gpu_help"])),
         markdown(DATASET_TABLE),
         code(CONFIG),
-        code(SETTINGS.format(node=p["node"], work_dir=p["work_dir"])),
+        code(SETTINGS.format(node=p["node"], work_dir=p["work_dir"], data_dir=p["data_dir"])),
         markdown("## 2. Controllo GPU"),
         code(GPU_CHECK),
         markdown(
@@ -652,7 +719,9 @@ Scarica tutti i dataset di `RUNS`, nel layout atteso dai loader del repo. TDA/DO
 CoOp del mirror Hugging Face `koorye` (gli archivi in più parti sono concatenati e poi estratti)
 e la validation di ImageNet da `ILSVRC/imagenet-1k`. drift-adapter: CIFAR-10-C e CIFAR-100-C da
 Zenodo (estratti durante il download, senza le 4 corruzioni extra) e ImageNet-C severity 5 dal
-mirror Hugging Face `WNJXYK/TTA-ImageNet-C` (un parquet per corruzione).
+mirror Hugging Face `WNJXYK/TTA-ImageNet-C` (un parquet per corruzione). fMoW: un Kaggle Dataset
+montato con `fmow_v1.1/` completo viene solo collegato; altrimenti `fmow.pkl` di Wild-Time da Google
+Drive e i PNG letti in streaming dal tar WILDS (solo quelli che servono, con ripresa).
 Un dataset già presente non viene riscaricato; un'estrazione fallita cancella la sua cartella.
 """
         ),
@@ -663,19 +732,11 @@ Un dataset già presente non viene riscaricato; un'estrazione fallita cancella l
 
 Per ogni metodo scrive l'intestazione nel `.out` e lancia il suo script: l'output si vede qui in
 diretta e finisce anche nel `.out` (stdout) e nel `.err` (stderr). Alla fine, anche in caso di
-errore o interruzione, i dati estratti e la cache Hugging Face vengono cancellati.
+errore o interruzione, i dati estratti e la cache Hugging Face vengono cancellati. In fondo stampa
+i percorsi dei `.out`/`.err` da scaricare.
 """
         ),
         code(RUN),
-        markdown(
-            """
-## 7. Riepilogo
-
-Lo script di riepilogo del repo rigenera `results/summary.csv` da tutti i `.out`; qui sotto
-le righe di questa run.
-"""
-        ),
-        code(SUMMARY),
     ]
 
     return {

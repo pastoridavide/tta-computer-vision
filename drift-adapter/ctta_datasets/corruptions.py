@@ -1,7 +1,9 @@
-"""Readers for the corruption benchmarks: CIFAR-10-C, CIFAR-100-C and ImageNet-C.
+"""Readers for the corruption benchmarks: CIFAR-10-C, CIFAR-100-C and ImageNet-C (fMoW, a stream of
+years with the same interface, is in fmow.py).
 
 Each reader exposes the same interface:
     classnames, templates      for the CLIP zero-shot classifier
+    shared_rows                True: row i is the same clean image in every split (streams.py)
     corruptions                the corruptions found on disk (subset of CORRUPTIONS)
     severities                 the severities found on disk
     size(corruption, severity) number of images in that split
@@ -98,6 +100,8 @@ class BytesStore(ImageStore):
 class CifarC:
     """CIFAR-10-C / CIFAR-100-C: one uint8 array (5 * N, 32, 32, 3) per corruption, severity 1..5 in blocks."""
 
+    shared_rows = True      # row i = the same clean image in every split (streams.py: one permutation)
+
     def __init__(self, root, num_classes):
         folder = "CIFAR-10-C" if num_classes == 10 else "CIFAR-100-C"
         self.dir = os.path.join(root, folder)
@@ -140,6 +144,8 @@ class ImageNetC:
     The `label` column is the index of the WordNet id in sorted order, which matches the order of
     TDA's `imagenet_classes` (checked on the dataset card on 2026-11-11: label 0 = n01440764 = tench).
     """
+
+    shared_rows = True
 
     def __init__(self, root):
         self.dir = os.path.join(root, "imagenet-c", "data")
@@ -191,4 +197,7 @@ def build_corruption_dataset(name, root):
         return CifarC(root, 100)
     if name == "imagenetc":
         return ImageNetC(root)
-    raise ValueError(f"unknown dataset {name!r}: use cifar10c, cifar100c or imagenetc")
+    if name == "fmow":
+        from .fmow import FMoW      # local import: fmow.py imports ImageStore from this module
+        return FMoW(root)
+    raise ValueError(f"unknown dataset {name!r}: use cifar10c, cifar100c, imagenetc or fmow")
