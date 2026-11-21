@@ -16,6 +16,9 @@ Protocols (standard in continual test-time adaptation):
              severities on disk.
 """
 from dataclasses import dataclass
+import hashlib
+import json
+import struct
 from typing import Optional
 
 import numpy as np
@@ -67,7 +70,7 @@ def build_stream(dataset, protocol, n_per_domain, severity=5, rounds=1, order="s
                  fresh=True, seed=0, corruptions=None, offset=0, gradual_steps=9):
     rng = np.random.default_rng(seed)
     available = corruptions or dataset.corruptions
-    shared = getattr(dataset, "shared_rows", True)    # getattr: the fakes of test_calibration_report lack it
+    shared = dataset.shared_rows
     seq = corruption_order(available, order, rng, CORRUPTIONS if shared else dataset.corruptions)
 
     if protocol == "continual":
@@ -134,3 +137,26 @@ def describe(segments):
     n = sum(len(s.indices) for s in segments)
     domains = len({s.domain for s in segments})
     return f"{len(segments)} segments, {domains} distinct domains, {n} images"
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def stream_manifest(segments):
+    """Record original row IDs and a hash of every corruption/severity/row in display order.
+    Segments without severity (fMoW: each year has its own images) identify an image by (year, row)."""
+    digest = hashlib.sha256()
+    original_ids = set()
+    presentations = 0
+    for segment in segments:
+        ids = [int(i) for i in segment.indices]
+        original_ids.update(ids if segment.severity is not None else ((segment.corruption, i) for i in ids))
+        presentations += len(ids)
+        digest.update(canonical([segment.corruption, segment.severity, segment.round, len(ids)]).encode())
+        for index in ids:
+            digest.update(struct.pack("<q", index))
+    original_ids = sorted(original_ids)
+    return {"original_indices": original_ids, "original_count": len(original_ids),
+            "sample_sha256": hashlib.sha256(canonical(original_ids).encode()).hexdigest(),
+            "stream_sha256": digest.hexdigest(), "presentations": presentations}

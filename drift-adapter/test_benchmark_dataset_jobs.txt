@@ -16,11 +16,11 @@
 # Niente seed: su CoOp/OOD gli argomenti di stream sono ignorati, l'ordine e quello del loader di TDA
 # (seed 1), ogni dataset gira una volta. Senza cambio di dominio e un controllo negativo.
 #
-# SPAZIO: quota 50 GB per account, di cui ~10 GB conda env tta + ~0.35 GB pesi CLIP -> ~39 GB per i dati.
+# SPAZIO: quota 50 GB per account, di cui ~10 GB conda env + ~0.35 GB pesi CLIP -> ~39 GB per i dati.
 # Conviene estrarre in streaming (senza salvare l'archivio). SUN397 e 39 GB in tutto ma il loader legge
 # solo le immagini di test dello split ufficiale: tenere solo quelle (~7.2 GB). Stanford Cars: basta cars_test/.
 #
-# Prima, su ogni account: git pull in ~/cv-project; env tta (cluster/environment.yml); pesi CLIP
+# Prima, su ogni account: git pull in ~/cv-project (stesso ambiente dei job di calibrazione); pesi CLIP
 # ViT-B-16.pt in ~/.cache/clip/; lquota. Lanciare gli sbatch da ~/cv-project. Max 4 job inviati e 2 in
 # esecuzione per account.
 #

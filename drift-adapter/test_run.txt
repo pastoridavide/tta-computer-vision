@@ -14,7 +14,6 @@
 # Runtime model: ~1 h per continual dataset/seed; ~5 h per gradual dataset/seed (all methods).
 # Estimates exclude queue waits and are not guarantees. Every job has a 24 h limit.
 # Standard logs remain results/drift_adapter_<jobID>.out/.err. Keep both.
-# After completion: python drift-adapter/evaluation_report.py <ONLY this plan's .out paths> --output outputs/test_cifar/report.json
 
 # ONE ACCOUNT: submit ALL FOUR commands once while no other jobs occupy your four-job quota.
 # Two start when resources are available; the other two remain queued and start automatically.

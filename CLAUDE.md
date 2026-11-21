@@ -38,10 +38,8 @@ drift-adapter/ our study: TDA/DOTA memory retention on CTTA streams (+ CoOp/OOD)
                retention policies, drift_dota_methods.py = DotaDecay (subclass of dota.DOTA).
                Config = configs/<ds>.yaml (CTTA) or tda/configs + dota/configs/vit (CoOp/OOD, the
                `dota` block composed by the runner), plus configs/retention.yaml for every dataset.
-               calibration_jobs.txt = the sbatch commands of the calibration actually run.
-               calibration_plan.py / calibration_report.py / test_calibration_report.py (written by
-               a colleague) = an earlier calibration plan that was not executed as such; keep them:
-               the runner imports stream_manifest (sample/stream hashes) from calibration_report.py.
+               calibration_jobs.txt = the sbatch commands of the calibration actually run;
+               test_*.txt = sbatch commands of the test jobs (with the calibrated values).
                calibration/<dataset>/<method>/calibration_output/ = logs of the finished calibration
                jobs (`baseline` = the clip/tda/dota jobs); calibration/imagenetc/results_dashboard.html =
                copy of the local dashboard (see results/), the only result table in git.
@@ -206,8 +204,8 @@ Do not try to deduplicate the shared code across folders.
      Calibration: ImageNet-C, five stream seeds, continual + gradual (severities 1,3,5,3,1, so
      severities 1 and 3 must be on disk too), one retention parameter per method swept with
      `--grid-mode oat`, the clip/tda/dota baselines in separate jobs on the same streams; jobs split
-     across the colleagues' accounts. The commands and grids are in drift-adapter/calibration_jobs.txt
-     (not in calibration_plan.py), the selection is the equal mean of the two protocols' seed means
+     across the colleagues' accounts. The commands and grids are in drift-adapter/calibration_jobs.txt,
+     the selection is the equal mean of the two protocols' seed means
      (drift-adapter/README.md §5). ImageNet-C calibration scores stay out of final test tables.
      A run (method or grid value, per seed) that fails is
      skipped (traceback in `.err`), the others still run. Runs with `--log-path ''`:

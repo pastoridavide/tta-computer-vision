@@ -72,8 +72,6 @@ from datetime import datetime
 
 import numpy as np
 
-from calibration_report import stream_manifest
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 TDA_DIR = os.path.normpath(os.path.join(HERE, "..", "tda"))
 DOTA_DIR = os.path.normpath(os.path.join(HERE, "..", "dota"))
@@ -81,7 +79,7 @@ sys.path.insert(0, TDA_DIR)          # clip, utils, datasets, tda_runner -> tda/
 os.environ.setdefault("WANDB_MODE", "disabled")   # tda_runner always calls wandb.log
 
 from ctta_datasets import StreamInfo, build_stream_loader, check_stream, describe  # noqa: E402
-from ctta_datasets.streams import GRADUAL_SEVERITIES, Segment  # noqa: E402
+from ctta_datasets.streams import GRADUAL_SEVERITIES, Segment, stream_manifest  # noqa: E402
 
 import tda_runner  # noqa: E402
 import drift_tda_methods  # noqa: E402
@@ -662,7 +660,7 @@ class DatasetRuns:
                   flush=True)
         # ---- [/debug] ----
 
-        rec =f"{res['recovery']:.2f}" if res["recovery"] is not None else "-"
+        rec = f"{res['recovery']:.2f}" if res["recovery"] is not None else "-"
         # results -> summary.csv (collect_results.py); diagnostics stay in the log
         print(f"{dataset} results ({label}): "
               f"{ {'accuracy': res['accuracy'], 'recovery': res['recovery']} }")
@@ -674,8 +672,7 @@ class DatasetRuns:
               "sample_sha256": manifest["sample_sha256"], "stream_sha256": manifest["stream_sha256"],
               "original_count": manifest["original_count"], "presentations": manifest["presentations"],
               "accuracy": res["accuracy"], "recovery": res["recovery"], "timing": res["timing"],
-              "metric_settings": {"window": args.window, "diag_every": getattr(args, "diag_every", 100),
-                                  "acc_every": getattr(args, "acc_every", 500)},
+              "metric_settings": {"window": args.window, "diag_every": args.diag_every, "acc_every": args.acc_every},
               "diagnostics": {k: res[k] for k in DIAGNOSTICS if k in res and k != "timing"}}), flush=True)
         print(f"---- {label} accuracy on {dataset} {args.protocol} stream: {res['accuracy']:.2f} | "
               f"recovery@{args.window}: {rec} | per round: {[round(a, 2) for a in res['per_round']]} | "
