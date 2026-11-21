@@ -19,12 +19,4 @@ Da integrare: baseline DOTA continual e CLIP/TDA/DOTA gradual condivise.
 
 ## Nomi dei log
 
-I log sono pubblicati come drift_adapter_<JobID>.out/.err. Il contenuto originale e il JobID sono conservati. Gli script archiviati mantengono i percorsi usati durante i run.
-
-| Prefisso originale | Prefisso pubblicato |
-|---|---|
-| adaptive_s0_776616 | drift_adapter_776616 |
-| adaptive_s1_776617 | drift_adapter_776617 |
-| adaptive_s3_775840 | drift_adapter_775840 |
-| adaptive_s4_778330 | drift_adapter_778330 |
-| memcheck_775211 | drift_adapter_775211 |
+I sette job della calibrazione B sono pubblicati come results/tda_adaptive_<JobID>.out/.err. Contenuto dei log e JobID originali sono conservati. I riferimenti source_log nei riepiloghi sono aggiornati. Gli script archiviati mantengono i percorsi storici dei run.
