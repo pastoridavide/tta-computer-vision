@@ -1,0 +1,124 @@
+# Test sui 15 dataset del paper TDA (Karmanov et al., CVPR 2024, §4.1), divisi su 3 account.
+#   OOD benchmark:          ImageNet (I) + ImageNet-A, -V2, -R, -Sketch (A V R S)
+#   Cross-domain benchmark: Aircraft (fgvc), Caltech101, Cars (stanford_cars), DTD, EuroSAT,
+#                           Flower102 (oxford_flowers), Food101, Pets (oxford_pets), SUN397, UCF101
+#
+# Dati = quelli ufficiali indicati da TDA in tda/docs/DATASETS.md (formato CoOp: immagini + split fissi
+# split_zhou_*.json di CoOp + classnames.txt di CLIP per le varianti di ImageNet). Layout e nomi delle
+# cartelle sotto ~/cv-project/dataset/ (lo script passa --data-root ../dataset/): vedi DATASETS.md.
+# Mirror comodo con lo stesso layout CoOp gia pronto (verificato): Hugging Face koorye/<repo>, archivi in
+# piu parti (aa, ab, ...) da concatenare prima di estrarre. Gli split ufficiali sono i link Google Drive
+# di DATASETS.md. Per ogni dataset: nome nel codice, riferimento del paper, sorgente ufficiale, mirror,
+# cartella attesa, immagini di test (split ufficiale), spazio.
+#
+# Parametri scelti dalla calibrazione ImageNet-C: tda-decay lam0=0.0001, tda-adaptive delta=0.2,
+# dota-decay memory=20000 (il resto = retention.yaml). Config di paper = tda/configs + dota/configs/vit.
+# Niente seed: su CoOp/OOD gli argomenti di stream sono ignorati, l'ordine e quello del loader di TDA
+# (seed 1), ogni dataset gira una volta. Senza cambio di dominio e un controllo negativo.
+#
+# SPAZIO: quota 50 GB per account, di cui ~10 GB conda env tta + ~0.35 GB pesi CLIP -> ~39 GB per i dati.
+# Conviene estrarre in streaming (senza salvare l'archivio). SUN397 e 39 GB in tutto ma il loader legge
+# solo le immagini di test dello split ufficiale: tenere solo quelle (~7.2 GB). Stanford Cars: basta cars_test/.
+#
+# Prima, su ogni account: git pull in ~/cv-project; env tta (cluster/environment.yml); pesi CLIP
+# ViT-B-16.pt in ~/.cache/clip/; lquota. Lanciare gli sbatch da ~/cv-project. Max 4 job inviati e 2 in
+# esecuzione per account.
+#
+# Stime da 761779/761780 (gnode01), per metodo: cross-domain ~0.2-0.9 min ciascuno, food101 3.4 min
+# (dota 5.2); OOD con AugMix (64 viste per immagine, ogni metodo, anche clip): A ~19 min, R ~84 min.
+# Mai misurati, scalati per numero di immagini: stanford_cars ~1 min, sun397 ~2.5 min (dota 3.5),
+# V ~28 min, I ~140 min, S ~143 min per metodo. "Peggio" = x1.6 (nodo/account piu lento).
+# Totale ~42 h GPU, 6 job, ~14 h per account; i 2 job di un account possono girare insieme (~9.5 h).
+# I e S con tutti e 6 i metodi farebbero ~14 h (peggio ~22.5 h): divisi per famiglia; tda-* contro tda
+# e dota-decay contro dota restano nello stesso job, stesso account (stesso ambiente).
+
+
+# =====================================================================================================
+# ===== Account A (3222225): ImageNet-Sketch (S), ~8.6 GB, ~14.3 h (la combinazione piu lunga) =====
+# =====================================================================================================
+# DA SCARICARE:
+#   S  ImageNet-Sketch [Wang et al., NeurIPS 2019, "Learning Robust Global Representations by
+#      Penalizing Local Predictive Power"]
+#      ufficiale: https://github.com/HaohanWang/ImageNet-Sketch   mirror: koorye/ImageNet-Sketch (parti aa-ad)
+#      cartella: imagenet-sketch/images/<wnid>/ + imagenet-sketch/classnames.txt (classnames.txt di
+#      ImageNet da DATASETS.md); test 50,889 immagini, 1000 classi; ~8.6 GB
+# RUN:
+# S, clip + famiglia TDA, ~9.5 h (peggio ~15.3 h)
+sbatch --account=3222225 --time=24:00:00 cluster/run_drift_adapter.sh --datasets S --methods clip,tda,tda-decay,tda-adaptive --set retention.tda-decay.lam0=0.0001 retention.tda-adaptive.delta=0.2
+# S, famiglia DOTA, ~4.8 h (peggio ~7.6 h)
+sbatch --account=3222225 --time=24:00:00 cluster/run_drift_adapter.sh --datasets S --methods dota,dota-decay --set retention.dota-decay.memory=20000
+
+
+# =====================================================================================================
+# ===== Account B: ImageNet (I), ~6.7 GB, ~14 h =====
+# =====================================================================================================
+# DA SCARICARE:
+#   I  ImageNet ILSVRC-2012, solo il validation set [Deng et al., CVPR 2009]
+#      ufficiale: https://image-net.org (ILSVRC2012_img_val.tar + ILSVRC2012_devkit_t12.tar.gz)
+#      mirror: Hugging Face ILSVRC/imagenet-1k (gated, serve un token con accesso), split validation
+#      (koorye non ha ImageNet)
+#      cartella: imagenet/images/val/<wnid>/*.JPEG + imagenet/classnames.txt (link in DATASETS.md);
+#      il loader di TDA usa torchvision.datasets.ImageNet: vuole anche imagenet/images/meta.bin (lo crea
+#      torchvision dal devkit se il devkit e in imagenet/images/); test 50,000 immagini, 1000 classi; ~6.7 GB
+# RUN:
+# I, clip + famiglia TDA, ~9.3 h (peggio ~15 h)
+sbatch --account=<MATRICOLA_B> --time=24:00:00 cluster/run_drift_adapter.sh --datasets I --methods clip,tda,tda-decay,tda-adaptive --set retention.tda-decay.lam0=0.0001 retention.tda-adaptive.delta=0.2
+# I, famiglia DOTA, ~4.7 h (peggio ~7.5 h)
+sbatch --account=<MATRICOLA_B> --time=24:00:00 cluster/run_drift_adapter.sh --datasets I --methods dota,dota-decay --set retention.dota-decay.memory=20000
+
+
+# =====================================================================================================
+# ===== Account C: 10 cross-domain + A, V, R, ~22 GB, ~14.2 h =====
+# =====================================================================================================
+# DA SCARICARE (split_zhou_*.json = split ufficiale CoOp, link Google Drive in DATASETS.md):
+#   caltech101      Caltech101 [Fei-Fei et al., CVPRW 2004]
+#                   ufficiale: 101_ObjectCategories.tar.gz (Caltech) + split_zhou_Caltech101.json
+#                   mirror: koorye/Caltech-101 -> caltech-101/; test 2,465, 100 classi; 0.14 GB
+#   dtd             Describable Textures Dataset [Cimpoi et al., CVPR 2014]
+#                   ufficiale: dtd-r1.0.1.tar.gz (VGG Oxford) + split_zhou_DescribableTextures.json
+#                   mirror: koorye/Describable-Textures-Dataset -> dtd/; test 1,692, 47 classi; 0.63 GB
+#   eurosat         EuroSAT RGB [Helber et al., IEEE JSTARS 2019]
+#                   ufficiale: EuroSAT.zip (DFKI) + split_zhou_EuroSAT.json
+#                   mirror: koorye/EuroSAT -> eurosat/; test 8,100, 10 classi; 0.09 GB
+#   fgvc            FGVC-Aircraft 2013b, variant [Maji et al., arXiv 2013]
+#                   ufficiale: fgvc-aircraft-2013b.tar.gz (VGG Oxford), solo data/ rinominata
+#                   (split = i suoi images_variant_test.txt) - mirror: koorye/FGVC-Aircraft (aa, ab)
+#                   -> fgvc_aircraft/; test 3,333, 100 classi; 2.8 GB
+#   food101         Food-101 [Bossard et al., ECCV 2014]
+#                   ufficiale: food-101.tar.gz (ETH Zurich) + split_zhou_Food101.json
+#                   mirror: koorye/Food-101 (aa, ab, ac) -> food-101/; test 30,300, 101 classi; 5.0 GB
+#   oxford_flowers  Oxford Flowers-102 [Nilsback & Zisserman, ICVGIP 2008]
+#                   ufficiale: 102flowers.tgz + imagelabels.mat (VGG Oxford) + cat_to_name.json
+#                   + split_zhou_OxfordFlowers.json - mirror: koorye/Oxford-Flowers -> oxford_flowers/;
+#                   test 2,463, 102 classi; 0.35 GB
+#   oxford_pets     Oxford-IIIT Pets [Parkhi et al., CVPR 2012]
+#                   ufficiale: images.tar.gz + annotations.tar.gz (VGG Oxford) + split_zhou_OxfordPets.json
+#                   mirror: koorye/Oxford-Pets -> oxford_pets/; test 3,669, 37 classi; 0.81 GB
+#   stanford_cars   Stanford Cars [Krause et al., ICCVW 2013]
+#                   ufficiale: cars_test.tgz + cars_test_annos_withlabels.mat (Stanford) + devkit
+#                   + split_zhou_StanfordCars.json - mirror: koorye/Stanford-Cars -> stanford_cars/
+#                   (serve solo cars_test/ + lo split); test 8,041, 196 classi; ~1 GB
+#   sun397          SUN397 [Xiao et al., CVPR 2010]
+#                   ufficiale: SUN397.tar.gz + Partitions.zip (Princeton) + split_zhou_SUN397.json
+#                   mirror: koorye/SUN397 (19 parti aa-as, 39.2 GB) -> sun397/SUN397/; test 19,850,
+#                   397 classi; ATTENZIONE SPAZIO: estrarre solo le immagini di split['test'] (~7.2 GB)
+#   ucf101          UCF101, frame centrali [Soomro et al., arXiv 2012]
+#                   ufficiale: UCF-101-midframes.zip (CoOp, Google Drive) + split_zhou_UCF101.json
+#                   mirror: koorye/UCF101 -> ucf101/; test 3,783, 101 classi; 0.13 GB
+#   A               ImageNet-A [Hendrycks et al., CVPR 2021, "Natural Adversarial Examples"]
+#                   ufficiale: https://github.com/hendrycks/natural-adv-examples
+#                   mirror: koorye/ImageNet-Adversarial -> imagenet-adversarial/imagenet-a/ + classnames.txt;
+#                   test 7,500, 200 classi; 0.68 GB
+#   V               ImageNet-V2 matched-frequency [Recht et al., ICML 2019]
+#                   ufficiale: imagenetv2-matched-frequency.tar.gz (github.com/modestyachts/ImageNetV2)
+#                   mirror: koorye/ImageNet-V2, file imagenetv2.tar.gz -> imagenetv2/imagenetv2-matched-
+#                   frequency-format-val/ + classnames.txt; test 10,000, 1000 classi; 1.24 GB
+#   R               ImageNet-R [Hendrycks et al., ICCV 2021, "The Many Faces of Robustness"]
+#                   ufficiale: https://github.com/hendrycks/imagenet-r
+#                   mirror: koorye/ImageNet-Rendition -> imagenet-rendition/imagenet-r/ + classnames.txt;
+#                   test 30,000, 200 classi; 2.09 GB
+# RUN:
+# 10 cross-domain + A + V, ~5.8 h (peggio ~9.3 h)
+sbatch --account=<MATRICOLA_C> --time=24:00:00 cluster/run_drift_adapter.sh --datasets caltech101/dtd/eurosat/fgvc/food101/oxford_flowers/oxford_pets/stanford_cars/sun397/ucf101/A/V --set retention.tda-decay.lam0=0.0001 retention.tda-adaptive.delta=0.2 retention.dota-decay.memory=20000
+# R, ~8.4 h (peggio ~13.4 h)
+sbatch --account=<MATRICOLA_C> --time=24:00:00 cluster/run_drift_adapter.sh --datasets R --set retention.tda-decay.lam0=0.0001 retention.tda-adaptive.delta=0.2 retention.dota-decay.memory=20000
