@@ -1,0 +1,229 @@
+date:     Sat Nov 21 08:56:57 PM UTC 2026
+node:     kaggle
+commit:   8adf68e
+args:     --n-per-domain 200 --set retention.tda-decay.lam0=0.0001 retention.tda-adaptive.delta=0.2 retention.dota-decay.memory=20000
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+
+datasets: ['fmow'] | methods: ['clip', 'tda', 'tda-decay', 'tda-adaptive', 'dota', 'dota-decay']
+  clip: yaml + --set
+  tda: yaml + --set
+  tda-decay: yaml + --set
+  tda-adaptive: yaml + --set
+  dota: yaml + --set
+  dota-decay: yaml + --set
+plan: {'fmow': 6} runs per dataset = 6 passes
+
+######## dataset: fmow ########
+protocol: continual n=200 order=standard seed=0 window=200
+
+==== method: clip (tda_runner.main) ====
+Processing fmow dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+[segment 1/16] 2002 round 0: accuracy 16.50
+[segment 2/16] 2003 round 0: accuracy 14.50
+[segment 3/16] 2004 round 0: accuracy 11.00
+[segment 4/16] 2005 round 0: accuracy 15.50
+[segment 5/16] 2006 round 0: accuracy 17.00
+---- TDA's test accuracy: 14.89. ----
+
+[segment 6/16] 2007 round 0: accuracy 21.00
+[segment 7/16] 2008 round 0: accuracy 18.50
+[segment 8/16] 2009 round 0: accuracy 19.00
+[segment 9/16] 2010 round 0: accuracy 26.00
+[segment 10/16] 2011 round 0: accuracy 23.00
+---- TDA's test accuracy: 18.24. ----
+
+[segment 11/16] 2012 round 0: accuracy 22.00
+[segment 12/16] 2013 round 0: accuracy 24.50
+[segment 13/16] 2014 round 0: accuracy 23.50
+[segment 14/16] 2015 round 0: accuracy 14.50
+[segment 15/16] 2016 round 0: accuracy 24.50
+---- TDA's test accuracy: 19.39. ----
+
+[segment 16/16] 2017 round 0: accuracy 18.50
+---- TDA's test accuracy: 19.34. ----
+
+stream: 16 segments, 16 distinct domains, 3200 images; order: 2002 -> 2003 -> 2004 -> 2005 -> 2006 -> 2007 -> 2008 -> 2009 -> 2010 -> 2011 -> 2012 -> 2013 -> 2014 -> 2015 -> 2016 ...
+stream manifest: {"dataset": "fmow", "stream": {"protocol": "continual", "n_per_domain": 200, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 0, "corruptions": null, "offset": 0, "gradual_steps": 9}, "original_count": 3200, "sample_sha256": "17d994fb79605edc451a7e78fe5b16ed7c5ee142083e21799ac37a70a7a20fcc", "stream_sha256": "482678b169dadd877b6a6548a93748df1b3942068203f0eebbd587c77a563a21", "presentations": 3200}
+fmow results (clip): {'accuracy': 19.34375, 'recovery': 19.53333333333333}
+fmow diagnostics (clip): {'per_round': [19.34375], 'per_segment': [16.5, 14.499999999999998, 11.0, 15.5, 17.0, 21.0, 18.5, 19.0, 26.0, 23.0, 22.0, 24.5, 23.5, 14.499999999999998, 24.5, 18.5], 'acc_series': [15.4, 14.399999999999999, 19.2, 23.799999999999997, 22.6, 21.0, 18.5], 'stale_cache': None, 'timing': {'seconds': 85.45220682500002, 'ms_per_image': 26.703814632812506}}
+run record: {"dataset": "fmow", "method": "clip", "variant": "clip", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 200, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 0, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"positive": {"enabled": false, "shot_capacity": 3, "alpha": 4.0, "beta": 8.0}, "negative": {"enabled": false, "shot_capacity": 2, "alpha": 0.117, "beta": 1.0, "entropy_threshold": {"lower": 0.2, "upper": 0.5}, "mask_threshold": {"lower": 0.03, "upper": 1.0}}}, "sample_sha256": "17d994fb79605edc451a7e78fe5b16ed7c5ee142083e21799ac37a70a7a20fcc", "stream_sha256": "482678b169dadd877b6a6548a93748df1b3942068203f0eebbd587c77a563a21", "original_count": 3200, "presentations": 3200, "accuracy": 19.34375, "recovery": 19.53333333333333, "timing": {"seconds": 85.45220682500002, "ms_per_image": 26.703814632812506}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [19.34375], "per_segment": [16.5, 14.499999999999998, 11.0, 15.5, 17.0, 21.0, 18.5, 19.0, 26.0, 23.0, 22.0, 24.5, 23.5, 14.499999999999998, 24.5, 18.5], "acc_series": [15.4, 14.399999999999999, 19.2, 23.799999999999997, 22.6, 21.0, 18.5], "stale_cache": null}}
+---- clip accuracy on fmow continual stream: 19.34 | recovery@200: 19.53 | per round: [19.34] | 26.70 ms/image ----
+
+==== method: tda (tda_runner.main) ====
+Processing fmow dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+[segment 1/16] 2002 round 0: accuracy 19.50
+[segment 2/16] 2003 round 0: accuracy 14.00
+[segment 3/16] 2004 round 0: accuracy 13.00
+[segment 4/16] 2005 round 0: accuracy 15.00
+[segment 5/16] 2006 round 0: accuracy 16.50
+---- TDA's test accuracy: 15.58. ----
+
+[segment 6/16] 2007 round 0: accuracy 18.50
+[segment 7/16] 2008 round 0: accuracy 18.00
+[segment 8/16] 2009 round 0: accuracy 19.50
+[segment 9/16] 2010 round 0: accuracy 27.50
+[segment 10/16] 2011 round 0: accuracy 21.50
+---- TDA's test accuracy: 18.29. ----
+
+[segment 11/16] 2012 round 0: accuracy 22.50
+[segment 12/16] 2013 round 0: accuracy 21.00
+[segment 13/16] 2014 round 0: accuracy 25.50
+[segment 14/16] 2015 round 0: accuracy 17.00
+[segment 15/16] 2016 round 0: accuracy 25.50
+---- TDA's test accuracy: 19.63. ----
+
+[segment 16/16] 2017 round 0: accuracy 23.00
+---- TDA's test accuracy: 19.84. ----
+
+fmow results (tda): {'accuracy': 19.84375, 'recovery': 19.866666666666667}
+fmow diagnostics (tda): {'per_round': [19.84375], 'per_segment': [19.5, 14.000000000000002, 13.0, 15.0, 16.5, 18.5, 18.0, 19.5, 27.500000000000004, 21.5, 22.5, 21.0, 25.5, 17.0, 25.5, 23.0], 'acc_series': [17.0, 14.2, 17.4, 24.6, 21.6, 23.0, 23.0], 'stale_cache': 0.8819161470291399, 'timing': {'seconds': 42.95946128500003, 'ms_per_image': 13.42483165156251}}
+run record: {"dataset": "fmow", "method": "tda", "variant": "tda", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 200, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 0, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"positive": {"enabled": true, "shot_capacity": 3, "alpha": 4.0, "beta": 8.0}, "negative": {"enabled": true, "shot_capacity": 2, "alpha": 0.117, "beta": 1.0, "entropy_threshold": {"lower": 0.2, "upper": 0.5}, "mask_threshold": {"lower": 0.03, "upper": 1.0}}}, "sample_sha256": "17d994fb79605edc451a7e78fe5b16ed7c5ee142083e21799ac37a70a7a20fcc", "stream_sha256": "482678b169dadd877b6a6548a93748df1b3942068203f0eebbd587c77a563a21", "original_count": 3200, "presentations": 3200, "accuracy": 19.84375, "recovery": 19.866666666666667, "timing": {"seconds": 42.95946128500003, "ms_per_image": 13.42483165156251}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [19.84375], "per_segment": [19.5, 14.000000000000002, 13.0, 15.0, 16.5, 18.5, 18.0, 19.5, 27.500000000000004, 21.5, 22.5, 21.0, 25.5, 17.0, 25.5, 23.0], "acc_series": [17.0, 14.2, 17.4, 24.6, 21.6, 23.0, 23.0], "stale_cache": 0.8819161470291399}}
+---- tda accuracy on fmow continual stream: 19.84 | recovery@200: 19.87 | per round: [19.84] | 13.42 ms/image ----
+
+==== method: tda-decay (drift_tda_methods.main) ====
+Processing fmow dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'tda-decay': {'lam0': 0.0001}, 'tda-adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.2, 'momentum': 0.9}, 'dota-decay': {'memory': 20000}, 'policy': 'tda-decay'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+[segment 1/16] 2002 round 0: accuracy 19.50
+[segment 2/16] 2003 round 0: accuracy 14.00
+[segment 3/16] 2004 round 0: accuracy 13.50
+[segment 4/16] 2005 round 0: accuracy 16.50
+[segment 5/16] 2006 round 0: accuracy 14.50
+---- TDA's test accuracy: 15.58. ----
+
+[segment 6/16] 2007 round 0: accuracy 18.50
+[segment 7/16] 2008 round 0: accuracy 18.50
+[segment 8/16] 2009 round 0: accuracy 21.00
+[segment 9/16] 2010 round 0: accuracy 27.50
+[segment 10/16] 2011 round 0: accuracy 22.50
+---- TDA's test accuracy: 18.59. ----
+
+[segment 11/16] 2012 round 0: accuracy 21.50
+[segment 12/16] 2013 round 0: accuracy 21.00
+[segment 13/16] 2014 round 0: accuracy 27.00
+[segment 14/16] 2015 round 0: accuracy 19.50
+[segment 15/16] 2016 round 0: accuracy 24.50
+---- TDA's test accuracy: 19.96. ----
+
+[segment 16/16] 2017 round 0: accuracy 20.00
+---- TDA's test accuracy: 19.97. ----
+
+fmow results (tda-decay): {'accuracy': 19.96875, 'recovery': 20.000000000000004}
+fmow diagnostics (tda-decay): {'per_round': [19.96875], 'per_segment': [19.5, 14.000000000000002, 13.5, 16.5, 14.499999999999998, 18.5, 18.5, 21.0, 27.500000000000004, 22.5, 21.5, 21.0, 27.0, 19.5, 24.5, 20.0], 'acc_series': [17.0, 14.2, 18.2, 25.0, 21.2, 24.2, 20.0], 'stale_cache': 0.8642087622667642, 'retention': [{'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 138, 'mean_discrepancy': None, 'mean_rate': 9.99999999999998e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 122, 'mean_discrepancy': None, 'mean_rate': 9.999999999999986e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 122, 'mean_discrepancy': None, 'mean_rate': 9.999999999999986e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 123, 'mean_discrepancy': None, 'mean_rate': 9.999999999999984e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 131, 'mean_discrepancy': None, 'mean_rate': 9.999999999999982e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 141, 'mean_discrepancy': None, 'mean_rate': 9.999999999999979e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 131, 'mean_discrepancy': None, 'mean_rate': 9.999999999999982e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 131, 'mean_discrepancy': None, 'mean_rate': 9.999999999999982e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 146, 'mean_discrepancy': None, 'mean_rate': 9.999999999999977e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 145, 'mean_discrepancy': None, 'mean_rate': 9.999999999999977e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 122, 'mean_discrepancy': None, 'mean_rate': 9.999999999999986e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 142, 'mean_discrepancy': None, 'mean_rate': 9.999999999999979e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 143, 'mean_discrepancy': None, 'mean_rate': 9.999999999999979e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 150, 'mean_discrepancy': None, 'mean_rate': 9.999999999999976e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 139, 'mean_discrepancy': None, 'mean_rate': 9.999999999999979e-05, 'frac_above_delta': None}}, {'positive': {'updates': 200, 'mean_discrepancy': None, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': None}, 'negative': {'updates': 141, 'mean_discrepancy': None, 'mean_rate': 9.999999999999979e-05, 'frac_above_delta': None}}], 'timing': {'seconds': 42.69409984399999, 'ms_per_image': 13.34190620125}}
+run record: {"dataset": "fmow", "method": "tda-decay", "variant": "tda-decay", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 200, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 0, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"positive": {"enabled": true, "shot_capacity": 3, "alpha": 4.0, "beta": 8.0}, "negative": {"enabled": true, "shot_capacity": 2, "alpha": 0.117, "beta": 1.0, "entropy_threshold": {"lower": 0.2, "upper": 0.5}, "mask_threshold": {"lower": 0.03, "upper": 1.0}}, "retention": {"tda-decay": {"lam0": 0.0001}, "tda-adaptive": {"lam0": 0.0001, "kappa": 0.1, "delta": 0.2, "momentum": 0.9}, "dota-decay": {"memory": 20000}, "policy": "tda-decay"}}, "sample_sha256": "17d994fb79605edc451a7e78fe5b16ed7c5ee142083e21799ac37a70a7a20fcc", "stream_sha256": "482678b169dadd877b6a6548a93748df1b3942068203f0eebbd587c77a563a21", "original_count": 3200, "presentations": 3200, "accuracy": 19.96875, "recovery": 20.000000000000004, "timing": {"seconds": 42.69409984399999, "ms_per_image": 13.34190620125}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [19.96875], "per_segment": [19.5, 14.000000000000002, 13.5, 16.5, 14.499999999999998, 18.5, 18.5, 21.0, 27.500000000000004, 22.5, 21.5, 21.0, 27.0, 19.5, 24.5, 20.0], "acc_series": [17.0, 14.2, 18.2, 25.0, 21.2, 24.2, 20.0], "stale_cache": 0.8642087622667642, "retention": [{"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 138, "mean_discrepancy": null, "mean_rate": 9.99999999999998e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 122, "mean_discrepancy": null, "mean_rate": 9.999999999999986e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 122, "mean_discrepancy": null, "mean_rate": 9.999999999999986e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 123, "mean_discrepancy": null, "mean_rate": 9.999999999999984e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 131, "mean_discrepancy": null, "mean_rate": 9.999999999999982e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 141, "mean_discrepancy": null, "mean_rate": 9.999999999999979e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 131, "mean_discrepancy": null, "mean_rate": 9.999999999999982e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 131, "mean_discrepancy": null, "mean_rate": 9.999999999999982e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 146, "mean_discrepancy": null, "mean_rate": 9.999999999999977e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 145, "mean_discrepancy": null, "mean_rate": 9.999999999999977e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 122, "mean_discrepancy": null, "mean_rate": 9.999999999999986e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 142, "mean_discrepancy": null, "mean_rate": 9.999999999999979e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 143, "mean_discrepancy": null, "mean_rate": 9.999999999999979e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 150, "mean_discrepancy": null, "mean_rate": 9.999999999999976e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 139, "mean_discrepancy": null, "mean_rate": 9.999999999999979e-05, "frac_above_delta": null}}, {"positive": {"updates": 200, "mean_discrepancy": null, "mean_rate": 9.999999999999967e-05, "frac_above_delta": null}, "negative": {"updates": 141, "mean_discrepancy": null, "mean_rate": 9.999999999999979e-05, "frac_above_delta": null}}]}}
+---- tda-decay accuracy on fmow continual stream: 19.97 | recovery@200: 20.00 | per round: [19.97] | 13.34 ms/image ----
+
+==== method: tda-adaptive (drift_tda_methods.main) ====
+Processing fmow dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'tda-decay': {'lam0': 0.0001}, 'tda-adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.2, 'momentum': 0.9}, 'dota-decay': {'memory': 20000}, 'policy': 'tda-adaptive'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+[segment 1/16] 2002 round 0: accuracy 19.50
+[segment 2/16] 2003 round 0: accuracy 14.00
+[segment 3/16] 2004 round 0: accuracy 13.50
+[segment 4/16] 2005 round 0: accuracy 16.50
+[segment 5/16] 2006 round 0: accuracy 14.50
+---- TDA's test accuracy: 15.58. ----
+
+[segment 6/16] 2007 round 0: accuracy 18.50
+[segment 7/16] 2008 round 0: accuracy 18.50
+[segment 8/16] 2009 round 0: accuracy 21.00
+[segment 9/16] 2010 round 0: accuracy 27.50
+[segment 10/16] 2011 round 0: accuracy 22.50
+---- TDA's test accuracy: 18.59. ----
+
+[segment 11/16] 2012 round 0: accuracy 21.50
+[segment 12/16] 2013 round 0: accuracy 21.00
+[segment 13/16] 2014 round 0: accuracy 27.00
+[segment 14/16] 2015 round 0: accuracy 19.50
+[segment 15/16] 2016 round 0: accuracy 24.50
+---- TDA's test accuracy: 19.96. ----
+
+[segment 16/16] 2017 round 0: accuracy 20.00
+---- TDA's test accuracy: 19.97. ----
+
+fmow results (tda-adaptive): {'accuracy': 19.96875, 'recovery': 20.000000000000004}
+fmow diagnostics (tda-adaptive): {'per_round': [19.96875], 'per_segment': [19.5, 14.000000000000002, 13.5, 16.5, 14.499999999999998, 18.5, 18.5, 21.0, 27.500000000000004, 22.5, 21.5, 21.0, 27.0, 19.5, 24.5, 20.0], 'acc_series': [17.0, 14.2, 18.2, 25.0, 21.2, 24.2, 20.0], 'stale_cache': 0.8642087622667642, 'retention': [{'positive': {'updates': 200, 'mean_discrepancy': 0.024098977148532867, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 138, 'mean_discrepancy': 0.022878194632737534, 'mean_rate': 9.99999999999998e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.032570731341838834, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 122, 'mean_discrepancy': 0.0450170313725706, 'mean_rate': 9.999999999999986e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.03483529686927796, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 122, 'mean_discrepancy': 0.046835799686244274, 'mean_rate': 9.999999999999986e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.04197266340255737, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 123, 'mean_discrepancy': 0.045849960509354505, 'mean_rate': 9.999999999999984e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.039495370388031005, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 131, 'mean_discrepancy': 0.04759755980877476, 'mean_rate': 9.999999999999982e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.04071344673633576, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 141, 'mean_discrepancy': 0.050365864807832325, 'mean_rate': 9.999999999999979e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.04432042926549912, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 131, 'mean_discrepancy': 0.052823907091417384, 'mean_rate': 9.999999999999982e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.0474958461523056, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 131, 'mean_discrepancy': 0.056660809134709014, 'mean_rate': 9.999999999999982e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.044809534549713134, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 146, 'mean_discrepancy': 0.05152765161370578, 'mean_rate': 9.999999999999977e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.050366285741329196, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 145, 'mean_discrepancy': 0.05853007250818713, 'mean_rate': 9.999999999999977e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.04578505903482437, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 122, 'mean_discrepancy': 0.05426571261687357, 'mean_rate': 9.999999999999986e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.04693558245897293, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 142, 'mean_discrepancy': 0.05110554124268008, 'mean_rate': 9.999999999999979e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.04375070482492447, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 143, 'mean_discrepancy': 0.05339705318837733, 'mean_rate': 9.999999999999979e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.048502085506916044, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 150, 'mean_discrepancy': 0.057824644645055136, 'mean_rate': 9.999999999999976e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.04411723881959915, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 139, 'mean_discrepancy': 0.05285128372178661, 'mean_rate': 9.999999999999979e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 200, 'mean_discrepancy': 0.05130499571561813, 'mean_rate': 9.999999999999967e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 141, 'mean_discrepancy': 0.06200700744669488, 'mean_rate': 9.999999999999979e-05, 'frac_above_delta': 0.0}}], 'timing': {'seconds': 44.92588881500001, 'ms_per_image': 14.039340254687502}}
+run record: {"dataset": "fmow", "method": "tda-adaptive", "variant": "tda-adaptive", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 200, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 0, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"positive": {"enabled": true, "shot_capacity": 3, "alpha": 4.0, "beta": 8.0}, "negative": {"enabled": true, "shot_capacity": 2, "alpha": 0.117, "beta": 1.0, "entropy_threshold": {"lower": 0.2, "upper": 0.5}, "mask_threshold": {"lower": 0.03, "upper": 1.0}}, "retention": {"tda-decay": {"lam0": 0.0001}, "tda-adaptive": {"lam0": 0.0001, "kappa": 0.1, "delta": 0.2, "momentum": 0.9}, "dota-decay": {"memory": 20000}, "policy": "tda-adaptive"}}, "sample_sha256": "17d994fb79605edc451a7e78fe5b16ed7c5ee142083e21799ac37a70a7a20fcc", "stream_sha256": "482678b169dadd877b6a6548a93748df1b3942068203f0eebbd587c77a563a21", "original_count": 3200, "presentations": 3200, "accuracy": 19.96875, "recovery": 20.000000000000004, "timing": {"seconds": 44.92588881500001, "ms_per_image": 14.039340254687502}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [19.96875], "per_segment": [19.5, 14.000000000000002, 13.5, 16.5, 14.499999999999998, 18.5, 18.5, 21.0, 27.500000000000004, 22.5, 21.5, 21.0, 27.0, 19.5, 24.5, 20.0], "acc_series": [17.0, 14.2, 18.2, 25.0, 21.2, 24.2, 20.0], "stale_cache": 0.8642087622667642, "retention": [{"positive": {"updates": 200, "mean_discrepancy": 0.024098977148532867, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 138, "mean_discrepancy": 0.022878194632737534, "mean_rate": 9.99999999999998e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.032570731341838834, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 122, "mean_discrepancy": 0.0450170313725706, "mean_rate": 9.999999999999986e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.03483529686927796, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 122, "mean_discrepancy": 0.046835799686244274, "mean_rate": 9.999999999999986e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.04197266340255737, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 123, "mean_discrepancy": 0.045849960509354505, "mean_rate": 9.999999999999984e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.039495370388031005, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 131, "mean_discrepancy": 0.04759755980877476, "mean_rate": 9.999999999999982e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.04071344673633576, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 141, "mean_discrepancy": 0.050365864807832325, "mean_rate": 9.999999999999979e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.04432042926549912, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 131, "mean_discrepancy": 0.052823907091417384, "mean_rate": 9.999999999999982e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.0474958461523056, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 131, "mean_discrepancy": 0.056660809134709014, "mean_rate": 9.999999999999982e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.044809534549713134, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 146, "mean_discrepancy": 0.05152765161370578, "mean_rate": 9.999999999999977e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.050366285741329196, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 145, "mean_discrepancy": 0.05853007250818713, "mean_rate": 9.999999999999977e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.04578505903482437, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 122, "mean_discrepancy": 0.05426571261687357, "mean_rate": 9.999999999999986e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.04693558245897293, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 142, "mean_discrepancy": 0.05110554124268008, "mean_rate": 9.999999999999979e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.04375070482492447, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 143, "mean_discrepancy": 0.05339705318837733, "mean_rate": 9.999999999999979e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.048502085506916044, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 150, "mean_discrepancy": 0.057824644645055136, "mean_rate": 9.999999999999976e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.04411723881959915, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 139, "mean_discrepancy": 0.05285128372178661, "mean_rate": 9.999999999999979e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 200, "mean_discrepancy": 0.05130499571561813, "mean_rate": 9.999999999999967e-05, "frac_above_delta": 0.0}, "negative": {"updates": 141, "mean_discrepancy": 0.06200700744669488, "mean_rate": 9.999999999999979e-05, "frac_above_delta": 0.0}}]}}
+---- tda-adaptive accuracy on fmow continual stream: 19.97 | recovery@200: 20.00 | per round: [19.97] | 14.04 ms/image ----
+
+==== method: dota (dota.main) ====
+2026-11-21 21:01:05,415 Processing fmow dataset.
+2026-11-21 21:01:05,420 
+Running dataset configurations:
+2026-11-21 21:01:05,420 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 3, 'rho': 0.05}
+[segment 1/16] 2002 round 0: accuracy 18.50
+[segment 2/16] 2003 round 0: accuracy 13.00
+[segment 3/16] 2004 round 0: accuracy 12.50
+[segment 4/16] 2005 round 0: accuracy 19.00
+[segment 5/16] 2006 round 0: accuracy 17.50
+2026-11-21 21:01:23,574 Last 1000 samples' accuracies - Fusion: 16.10% | Overall accuracies - Fusion: 16.10% 
+[segment 6/16] 2007 round 0: accuracy 22.00
+[segment 7/16] 2008 round 0: accuracy 19.50
+[segment 8/16] 2009 round 0: accuracy 21.50
+[segment 9/16] 2010 round 0: accuracy 25.00
+[segment 10/16] 2011 round 0: accuracy 25.50
+2026-11-21 21:01:40,761 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 19.40% 
+[segment 11/16] 2012 round 0: accuracy 23.00
+[segment 12/16] 2013 round 0: accuracy 23.50
+[segment 13/16] 2014 round 0: accuracy 27.50
+[segment 14/16] 2015 round 0: accuracy 21.50
+[segment 15/16] 2016 round 0: accuracy 25.50
+2026-11-21 21:01:57,919 Last 1000 samples' accuracies - Fusion: 24.20% | Overall accuracies - Fusion: 21.00% 
+[segment 16/16] 2017 round 0: accuracy 22.00
+2026-11-21 21:02:01,416 {'overall_fusion_accuracy': 21.0625, 'recent_fusion_accuracy': 24.0}
+fmow results (dota): {'accuracy': 21.0625, 'recovery': 21.23333333333333}
+fmow diagnostics (dota): {'per_round': [21.0625], 'per_segment': [18.5, 13.0, 12.5, 19.0, 17.5, 22.0, 19.5, 21.5, 25.0, 25.5, 23.0, 23.5, 27.500000000000004, 21.5, 25.5, 22.0], 'acc_series': [15.8, 16.400000000000002, 20.599999999999998, 24.8, 23.200000000000003, 25.2, 22.0], 'stale_cache': None, 'trust_weight': 2.630644989013672, 'timing': {'seconds': 55.99798985199993, 'ms_per_image': 17.49937182874998}}
+run record: {"dataset": "fmow", "method": "dota", "variant": "dota", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 200, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 0, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"epsilon": 0.0001, "sigma": 0.002, "eta": 3, "rho": 0.05}, "sample_sha256": "17d994fb79605edc451a7e78fe5b16ed7c5ee142083e21799ac37a70a7a20fcc", "stream_sha256": "482678b169dadd877b6a6548a93748df1b3942068203f0eebbd587c77a563a21", "original_count": 3200, "presentations": 3200, "accuracy": 21.0625, "recovery": 21.23333333333333, "timing": {"seconds": 55.99798985199993, "ms_per_image": 17.49937182874998}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [21.0625], "per_segment": [18.5, 13.0, 12.5, 19.0, 17.5, 22.0, 19.5, 21.5, 25.0, 25.5, 23.0, 23.5, 27.500000000000004, 21.5, 25.5, 22.0], "acc_series": [15.8, 16.400000000000002, 20.599999999999998, 24.8, 23.200000000000003, 25.2, 22.0], "stale_cache": null, "trust_weight": 2.630644989013672}}
+---- dota accuracy on fmow continual stream: 21.06 | recovery@200: 21.23 | per round: [21.06] | 17.50 ms/image ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-21 21:02:04,684 Processing fmow dataset.
+2026-11-21 21:02:04,688 
+Running dataset configurations:
+2026-11-21 21:02:04,688 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 3, 'rho': 0.05, 'policy': 'dota-decay', 'memory': 20000}
+[segment 1/16] 2002 round 0: accuracy 18.50
+[segment 2/16] 2003 round 0: accuracy 13.00
+[segment 3/16] 2004 round 0: accuracy 13.00
+[segment 4/16] 2005 round 0: accuracy 19.00
+[segment 5/16] 2006 round 0: accuracy 18.00
+2026-11-21 21:02:24,039 Last 1000 samples' accuracies - Fusion: 16.30% | Overall accuracies - Fusion: 16.30% 
+[segment 6/16] 2007 round 0: accuracy 22.00
+[segment 7/16] 2008 round 0: accuracy 19.50
+[segment 8/16] 2009 round 0: accuracy 21.50
+[segment 9/16] 2010 round 0: accuracy 25.50
+[segment 10/16] 2011 round 0: accuracy 25.50
+2026-11-21 21:02:42,687 Last 1000 samples' accuracies - Fusion: 22.80% | Overall accuracies - Fusion: 19.55% 
+[segment 11/16] 2012 round 0: accuracy 23.00
+[segment 12/16] 2013 round 0: accuracy 23.50
+[segment 13/16] 2014 round 0: accuracy 27.00
+[segment 14/16] 2015 round 0: accuracy 21.00
+[segment 15/16] 2016 round 0: accuracy 25.50
+2026-11-21 21:03:01,039 Last 1000 samples' accuracies - Fusion: 24.00% | Overall accuracies - Fusion: 21.03% 
+[segment 16/16] 2017 round 0: accuracy 22.50
+2026-11-21 21:03:04,824 {'overall_fusion_accuracy': 21.125, 'recent_fusion_accuracy': 23.9}
+fmow results (dota-decay): {'accuracy': 21.125, 'recovery': 21.3}
+fmow diagnostics (dota-decay): {'per_round': [21.125], 'per_segment': [18.5, 13.0, 13.0, 19.0, 18.0, 22.0, 19.5, 21.5, 25.5, 25.5, 23.0, 23.5, 27.0, 21.0, 25.5, 22.5], 'acc_series': [15.8, 16.8, 20.599999999999998, 25.0, 23.200000000000003, 24.8, 22.5], 'stale_cache': None, 'trust_weight': 2.630644989013672, 'c_fit_mean': 48.548126220703125, 'timing': {'seconds': 60.16205595400004, 'ms_per_image': 18.800642485625012}}
+run record: {"dataset": "fmow", "method": "dota-decay", "variant": "dota-decay", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 200, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 0, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"epsilon": 0.0001, "sigma": 0.002, "eta": 3, "rho": 0.05, "policy": "dota-decay", "memory": 20000}, "sample_sha256": "17d994fb79605edc451a7e78fe5b16ed7c5ee142083e21799ac37a70a7a20fcc", "stream_sha256": "482678b169dadd877b6a6548a93748df1b3942068203f0eebbd587c77a563a21", "original_count": 3200, "presentations": 3200, "accuracy": 21.125, "recovery": 21.3, "timing": {"seconds": 60.16205595400004, "ms_per_image": 18.800642485625012}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [21.125], "per_segment": [18.5, 13.0, 13.0, 19.0, 18.0, 22.0, 19.5, 21.5, 25.5, 25.5, 23.0, 23.5, 27.0, 21.0, 25.5, 22.5], "acc_series": [15.8, 16.8, 20.599999999999998, 25.0, 23.200000000000003, 24.8, 22.5], "stale_cache": null, "trust_weight": 2.630644989013672, "c_fit_mean": 48.548126220703125}}
+---- dota-decay accuracy on fmow continual stream: 21.12 | recovery@200: 21.30 | per round: [21.12] | 18.80 ms/image ----
+fmow timing: {'clip': {'seconds': 85.45220682500002, 'ms_per_image': 26.703814632812506, 'vs_clip': 1.0}, 'tda': {'seconds': 42.95946128500003, 'ms_per_image': 13.42483165156251, 'vs_clip': 0.5027308583496026}, 'tda-decay': {'seconds': 42.69409984399999, 'ms_per_image': 13.34190620125, 'vs_clip': 0.49962547990638145}, 'tda-adaptive': {'seconds': 44.92588881500001, 'ms_per_image': 14.039340254687502, 'vs_clip': 0.5257428741074528}, 'dota': {'seconds': 55.99798985199993, 'ms_per_image': 17.49937182874998, 'vs_clip': 0.6553135598555084}, 'dota-decay': {'seconds': 60.16205595400004, 'ms_per_image': 18.800642485625012, 'vs_clip': 0.7040433265486942}}

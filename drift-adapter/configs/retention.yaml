@@ -1,7 +1,7 @@
 # Retention policies, shared by every dataset (CTTA and CoOp/OOD): drift_adapter_runner.py adds this
 # block to the dataset's config. Values are untuned starting points: tune them with --grid (greedy) on a
 # calibration CTTA dataset, never on the final evaluation datasets. The agreed five-seed
-# calibration (continual + reduced gradual, kappa fixed) is in calibration_jobs.txt / README §5.
+# calibration (continual + reduced gradual, kappa fixed) is in results/calibration/imagenetc/calibration_jobs.txt / README §5.
 # These values are also the center of a `--grid` sweep (after --set); the keys below are the only
 # sweepable ones (the paper parameters of TDA and DOTA are never swept).
 

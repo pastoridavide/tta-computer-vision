@@ -1,0 +1,1609 @@
+date:     Sun Nov 22 11:46:27 AM UTC 2026
+node:     kaggle
+commit:   ad0cea3
+args:     --stream-seed 1 --set retention.tda-decay.lam0=0.0001 retention.tda-adaptive.delta=0.2 retention.dota-decay.memory=20000
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+
+datasets: ['fmow'] | methods: ['clip', 'tda', 'tda-decay', 'tda-adaptive', 'dota', 'dota-decay']
+  clip: yaml + --set
+  tda: yaml + --set
+  tda-decay: yaml + --set
+  tda-adaptive: yaml + --set
+  dota: yaml + --set
+  dota-decay: yaml + --set
+plan: {'fmow': 6} runs per dataset = 6 passes
+
+######## dataset: fmow ########
+protocol: continual n=all order=standard seed=1 window=200
+
+==== method: clip (tda_runner.main) ====
+Processing fmow dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': False, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': False, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 15.18. ----
+
+[segment 1/16] 2002 round 0: accuracy 15.66
+---- TDA's test accuracy: 16.04. ----
+
+---- TDA's test accuracy: 14.73. ----
+
+---- TDA's test accuracy: 15.05. ----
+
+[segment 2/16] 2003 round 0: accuracy 13.93
+---- TDA's test accuracy: 14.54. ----
+
+---- TDA's test accuracy: 14.36. ----
+
+[segment 3/16] 2004 round 0: accuracy 12.83
+---- TDA's test accuracy: 14.17. ----
+
+---- TDA's test accuracy: 14.36. ----
+
+---- TDA's test accuracy: 14.54. ----
+
+[segment 4/16] 2005 round 0: accuracy 15.62
+---- TDA's test accuracy: 14.73. ----
+
+---- TDA's test accuracy: 14.97. ----
+
+---- TDA's test accuracy: 15.21. ----
+
+[segment 5/16] 2006 round 0: accuracy 17.41
+---- TDA's test accuracy: 15.37. ----
+
+---- TDA's test accuracy: 15.63. ----
+
+[segment 6/16] 2007 round 0: accuracy 18.14
+---- TDA's test accuracy: 15.63. ----
+
+---- TDA's test accuracy: 15.77. ----
+
+---- TDA's test accuracy: 15.79. ----
+
+[segment 7/16] 2008 round 0: accuracy 16.49
+---- TDA's test accuracy: 16.00. ----
+
+---- TDA's test accuracy: 16.08. ----
+
+---- TDA's test accuracy: 16.20. ----
+
+---- TDA's test accuracy: 16.19. ----
+
+---- TDA's test accuracy: 16.31. ----
+
+---- TDA's test accuracy: 16.44. ----
+
+---- TDA's test accuracy: 16.48. ----
+
+---- TDA's test accuracy: 16.48. ----
+
+[segment 8/16] 2009 round 0: accuracy 18.15
+---- TDA's test accuracy: 16.63. ----
+
+---- TDA's test accuracy: 16.81. ----
+
+---- TDA's test accuracy: 16.95. ----
+
+---- TDA's test accuracy: 17.09. ----
+
+---- TDA's test accuracy: 17.15. ----
+
+---- TDA's test accuracy: 17.27. ----
+
+---- TDA's test accuracy: 17.35. ----
+
+---- TDA's test accuracy: 17.47. ----
+
+---- TDA's test accuracy: 17.57. ----
+
+---- TDA's test accuracy: 17.67. ----
+
+---- TDA's test accuracy: 17.74. ----
+
+---- TDA's test accuracy: 17.86. ----
+
+---- TDA's test accuracy: 17.92. ----
+
+---- TDA's test accuracy: 17.98. ----
+
+---- TDA's test accuracy: 18.03. ----
+
+---- TDA's test accuracy: 18.02. ----
+
+---- TDA's test accuracy: 18.05. ----
+
+---- TDA's test accuracy: 18.16. ----
+
+---- TDA's test accuracy: 18.23. ----
+
+---- TDA's test accuracy: 18.31. ----
+
+---- TDA's test accuracy: 18.36. ----
+
+[segment 9/16] 2010 round 0: accuracy 20.60
+---- TDA's test accuracy: 18.43. ----
+
+---- TDA's test accuracy: 18.55. ----
+
+---- TDA's test accuracy: 18.64. ----
+
+---- TDA's test accuracy: 18.74. ----
+
+---- TDA's test accuracy: 18.81. ----
+
+---- TDA's test accuracy: 18.91. ----
+
+---- TDA's test accuracy: 18.96. ----
+
+---- TDA's test accuracy: 19.07. ----
+
+---- TDA's test accuracy: 19.15. ----
+
+---- TDA's test accuracy: 19.21. ----
+
+---- TDA's test accuracy: 19.25. ----
+
+---- TDA's test accuracy: 19.32. ----
+
+---- TDA's test accuracy: 19.40. ----
+
+---- TDA's test accuracy: 19.48. ----
+
+---- TDA's test accuracy: 19.53. ----
+
+---- TDA's test accuracy: 19.60. ----
+
+---- TDA's test accuracy: 19.62. ----
+
+---- TDA's test accuracy: 19.69. ----
+
+---- TDA's test accuracy: 19.73. ----
+
+---- TDA's test accuracy: 19.79. ----
+
+---- TDA's test accuracy: 19.82. ----
+
+---- TDA's test accuracy: 19.87. ----
+
+---- TDA's test accuracy: 19.91. ----
+
+---- TDA's test accuracy: 19.93. ----
+
+---- TDA's test accuracy: 20.01. ----
+
+[segment 10/16] 2011 round 0: accuracy 23.06
+---- TDA's test accuracy: 20.03. ----
+
+---- TDA's test accuracy: 20.04. ----
+
+---- TDA's test accuracy: 20.04. ----
+
+---- TDA's test accuracy: 20.04. ----
+
+---- TDA's test accuracy: 20.05. ----
+
+---- TDA's test accuracy: 20.06. ----
+
+---- TDA's test accuracy: 20.09. ----
+
+---- TDA's test accuracy: 20.11. ----
+
+---- TDA's test accuracy: 20.14. ----
+
+---- TDA's test accuracy: 20.18. ----
+
+---- TDA's test accuracy: 20.17. ----
+
+---- TDA's test accuracy: 20.17. ----
+
+---- TDA's test accuracy: 20.19. ----
+
+---- TDA's test accuracy: 20.22. ----
+
+---- TDA's test accuracy: 20.24. ----
+
+---- TDA's test accuracy: 20.22. ----
+
+---- TDA's test accuracy: 20.22. ----
+
+---- TDA's test accuracy: 20.25. ----
+
+---- TDA's test accuracy: 20.27. ----
+
+---- TDA's test accuracy: 20.29. ----
+
+---- TDA's test accuracy: 20.32. ----
+
+---- TDA's test accuracy: 20.32. ----
+
+---- TDA's test accuracy: 20.35. ----
+
+---- TDA's test accuracy: 20.34. ----
+
+---- TDA's test accuracy: 20.34. ----
+
+---- TDA's test accuracy: 20.37. ----
+
+---- TDA's test accuracy: 20.40. ----
+
+---- TDA's test accuracy: 20.43. ----
+
+[segment 11/16] 2012 round 0: accuracy 21.49
+---- TDA's test accuracy: 20.46. ----
+
+---- TDA's test accuracy: 20.48. ----
+
+---- TDA's test accuracy: 20.50. ----
+
+---- TDA's test accuracy: 20.51. ----
+
+[segment 12/16] 2013 round 0: accuracy 22.73
+---- TDA's test accuracy: 20.52. ----
+
+---- TDA's test accuracy: 20.54. ----
+
+---- TDA's test accuracy: 20.55. ----
+
+---- TDA's test accuracy: 20.57. ----
+
+---- TDA's test accuracy: 20.60. ----
+
+---- TDA's test accuracy: 20.62. ----
+
+[segment 13/16] 2014 round 0: accuracy 22.56
+---- TDA's test accuracy: 20.64. ----
+
+---- TDA's test accuracy: 20.64. ----
+
+---- TDA's test accuracy: 20.65. ----
+
+---- TDA's test accuracy: 20.68. ----
+
+---- TDA's test accuracy: 20.69. ----
+
+---- TDA's test accuracy: 20.70. ----
+
+---- TDA's test accuracy: 20.72. ----
+
+---- TDA's test accuracy: 20.73. ----
+
+---- TDA's test accuracy: 20.73. ----
+
+---- TDA's test accuracy: 20.77. ----
+
+[segment 14/16] 2015 round 0: accuracy 22.37
+---- TDA's test accuracy: 20.78. ----
+
+---- TDA's test accuracy: 20.80. ----
+
+---- TDA's test accuracy: 20.81. ----
+
+---- TDA's test accuracy: 20.82. ----
+
+---- TDA's test accuracy: 20.85. ----
+
+---- TDA's test accuracy: 20.88. ----
+
+---- TDA's test accuracy: 20.90. ----
+
+---- TDA's test accuracy: 20.92. ----
+
+---- TDA's test accuracy: 20.94. ----
+
+---- TDA's test accuracy: 20.98. ----
+
+---- TDA's test accuracy: 20.99. ----
+
+---- TDA's test accuracy: 21.00. ----
+
+---- TDA's test accuracy: 21.02. ----
+
+---- TDA's test accuracy: 21.05. ----
+
+---- TDA's test accuracy: 21.08. ----
+
+---- TDA's test accuracy: 21.09. ----
+
+[segment 15/16] 2016 round 0: accuracy 23.45
+---- TDA's test accuracy: 21.09. ----
+
+---- TDA's test accuracy: 21.09. ----
+
+---- TDA's test accuracy: 21.09. ----
+
+---- TDA's test accuracy: 21.09. ----
+
+---- TDA's test accuracy: 21.09. ----
+
+---- TDA's test accuracy: 21.07. ----
+
+[segment 16/16] 2017 round 0: accuracy 20.33
+---- TDA's test accuracy: 21.06. ----
+
+stream: 16 segments, 16 distinct domains, 141696 images; order: 2002 -> 2003 -> 2004 -> 2005 -> 2006 -> 2007 -> 2008 -> 2009 -> 2010 -> 2011 -> 2012 -> 2013 -> 2014 -> 2015 -> 2016 ...
+stream manifest: {"dataset": "fmow", "stream": {"protocol": "continual", "n_per_domain": 0, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 1, "corruptions": null, "offset": 0, "gradual_steps": 9}, "original_count": 141696, "sample_sha256": "3e6c05446d65830e3d28bd6d0e159e9dd3e854525dac80db0c206c5eea166468", "stream_sha256": "4239199e91978f345c428bea9a3b008857feeb19cc6a3d55551aeab062d2669a", "presentations": 141696}
+fmow results (clip): {'accuracy': 21.0619918699187, 'recovery': 19.36666666666667}
+fmow diagnostics (clip): {'per_round': [21.0619918699187], 'per_segment': [15.659485023646875, 13.933463796477493, 12.832080200501252, 15.620592383638929, 17.41083965178321, 18.13870776526378, 16.490816725283313, 18.151421065201813, 20.60430579554476, 23.063973063973066, 21.489117161123485, 22.727272727272727, 22.561369509043928, 22.374151726932038, 23.453850491885454, 20.328508700601724], 'acc_series': [16.2, 14.2, 15.4, 18.4, 10.6, 13.600000000000001, 17.4, 14.6, 11.799999999999999, 13.200000000000001, 14.399999999999999, 12.6, 11.4, 14.6, 18.4, 12.8, 14.799999999999999, 17.4, 15.2, 17.599999999999998, 17.0, 17.8, 16.8, 18.6, 19.400000000000002, 15.4, 19.400000000000002, 18.6, 17.2, 14.2, 17.4, 18.4, 18.6, 13.4, 19.0, 20.4, 15.8, 19.0, 16.8, 20.200000000000003, 17.0, 15.0, 19.400000000000002, 18.4, 21.0, 17.599999999999998, 15.8, 18.8, 15.8, 17.0, 22.2, 18.8, 20.4, 22.400000000000002, 19.0, 22.400000000000002, 21.2, 20.8, 17.4, 20.599999999999998, 20.8, 20.8, 19.8, 20.0, 18.4, 24.4, 18.8, 22.6, 20.0, 22.0, 19.2, 21.4, 20.599999999999998, 24.2, 21.6, 18.4, 20.8, 19.400000000000002, 19.400000000000002, 21.0, 18.2, 17.2, 17.0, 21.6, 23.0, 22.0, 20.0, 22.400000000000002, 20.0, 23.599999999999998, 19.400000000000002, 22.6, 19.6, 23.200000000000003, 26.0, 22.8, 21.0, 25.0, 23.400000000000002, 23.400000000000002, 24.4, 20.599999999999998, 24.8, 23.0, 21.0, 22.400000000000002, 25.8, 23.799999999999997, 26.0, 20.4, 23.799999999999997, 21.0, 22.6, 20.599999999999998, 26.400000000000002, 21.0, 23.0, 25.2, 24.6, 23.0, 21.2, 24.4, 25.0, 22.0, 22.2, 20.4, 23.200000000000003, 23.799999999999997, 23.799999999999997, 21.0, 24.4, 22.8, 22.0, 22.0, 22.0, 24.4, 25.4, 20.4, 22.6, 20.4, 25.4, 24.6, 22.400000000000002, 21.2, 19.0, 22.0, 19.6, 20.8, 21.2, 18.8, 20.200000000000003, 21.2, 19.6, 22.2, 22.2, 22.400000000000002, 22.2, 21.6, 22.2, 22.6, 24.8, 22.400000000000002, 17.599999999999998, 20.599999999999998, 20.4, 20.0, 19.400000000000002, 24.4, 22.0, 24.2, 21.8, 20.8, 19.8, 18.2, 21.0, 19.400000000000002, 23.0, 22.8, 21.6, 22.8, 20.599999999999998, 22.0, 22.8, 24.0, 20.0, 20.4, 20.4, 25.8, 22.0, 18.0, 20.0, 19.400000000000002, 24.6, 22.8, 21.8, 24.6, 21.4, 24.6, 21.4, 25.6, 23.0, 22.400000000000002, 23.400000000000002, 21.2, 23.400000000000002, 20.8, 22.2, 20.0, 22.8, 22.2, 20.200000000000003, 24.6, 23.0, 21.6, 21.8, 24.8, 23.799999999999997, 21.8, 23.200000000000003, 24.0, 21.6, 18.6, 21.6, 22.8, 22.8, 24.2, 22.8, 21.6, 19.400000000000002, 24.2, 21.0, 24.4, 22.6, 21.0, 19.6, 23.200000000000003, 25.0, 25.4, 22.6, 21.8, 22.0, 24.4, 25.6, 18.8, 21.8, 20.8, 23.400000000000002, 25.4, 24.6, 24.6, 24.2, 24.4, 22.8, 22.2, 24.2, 24.6, 23.0, 27.400000000000002, 23.799999999999997, 22.400000000000002, 20.200000000000003, 24.2, 23.0, 23.0, 24.8, 25.4, 25.4, 24.6, 21.2, 23.200000000000003, 23.799999999999997, 19.2, 23.200000000000003, 18.4, 21.8, 20.599999999999998, 21.4, 22.0, 19.8, 21.0, 18.6, 19.2, 17.599999999999998, 22.95918367346939], 'stale_cache': None, 'timing': {'seconds': 1846.0677611679998, 'ms_per_image': 13.028368910682023}}
+run record: {"dataset": "fmow", "method": "clip", "variant": "clip", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 0, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 1, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"positive": {"enabled": false, "shot_capacity": 3, "alpha": 4.0, "beta": 8.0}, "negative": {"enabled": false, "shot_capacity": 2, "alpha": 0.117, "beta": 1.0, "entropy_threshold": {"lower": 0.2, "upper": 0.5}, "mask_threshold": {"lower": 0.03, "upper": 1.0}}}, "sample_sha256": "3e6c05446d65830e3d28bd6d0e159e9dd3e854525dac80db0c206c5eea166468", "stream_sha256": "4239199e91978f345c428bea9a3b008857feeb19cc6a3d55551aeab062d2669a", "original_count": 141696, "presentations": 141696, "accuracy": 21.0619918699187, "recovery": 19.36666666666667, "timing": {"seconds": 1846.0677611679998, "ms_per_image": 13.028368910682023}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [21.0619918699187], "per_segment": [15.659485023646875, 13.933463796477493, 12.832080200501252, 15.620592383638929, 17.41083965178321, 18.13870776526378, 16.490816725283313, 18.151421065201813, 20.60430579554476, 23.063973063973066, 21.489117161123485, 22.727272727272727, 22.561369509043928, 22.374151726932038, 23.453850491885454, 20.328508700601724], "acc_series": [16.2, 14.2, 15.4, 18.4, 10.6, 13.600000000000001, 17.4, 14.6, 11.799999999999999, 13.200000000000001, 14.399999999999999, 12.6, 11.4, 14.6, 18.4, 12.8, 14.799999999999999, 17.4, 15.2, 17.599999999999998, 17.0, 17.8, 16.8, 18.6, 19.400000000000002, 15.4, 19.400000000000002, 18.6, 17.2, 14.2, 17.4, 18.4, 18.6, 13.4, 19.0, 20.4, 15.8, 19.0, 16.8, 20.200000000000003, 17.0, 15.0, 19.400000000000002, 18.4, 21.0, 17.599999999999998, 15.8, 18.8, 15.8, 17.0, 22.2, 18.8, 20.4, 22.400000000000002, 19.0, 22.400000000000002, 21.2, 20.8, 17.4, 20.599999999999998, 20.8, 20.8, 19.8, 20.0, 18.4, 24.4, 18.8, 22.6, 20.0, 22.0, 19.2, 21.4, 20.599999999999998, 24.2, 21.6, 18.4, 20.8, 19.400000000000002, 19.400000000000002, 21.0, 18.2, 17.2, 17.0, 21.6, 23.0, 22.0, 20.0, 22.400000000000002, 20.0, 23.599999999999998, 19.400000000000002, 22.6, 19.6, 23.200000000000003, 26.0, 22.8, 21.0, 25.0, 23.400000000000002, 23.400000000000002, 24.4, 20.599999999999998, 24.8, 23.0, 21.0, 22.400000000000002, 25.8, 23.799999999999997, 26.0, 20.4, 23.799999999999997, 21.0, 22.6, 20.599999999999998, 26.400000000000002, 21.0, 23.0, 25.2, 24.6, 23.0, 21.2, 24.4, 25.0, 22.0, 22.2, 20.4, 23.200000000000003, 23.799999999999997, 23.799999999999997, 21.0, 24.4, 22.8, 22.0, 22.0, 22.0, 24.4, 25.4, 20.4, 22.6, 20.4, 25.4, 24.6, 22.400000000000002, 21.2, 19.0, 22.0, 19.6, 20.8, 21.2, 18.8, 20.200000000000003, 21.2, 19.6, 22.2, 22.2, 22.400000000000002, 22.2, 21.6, 22.2, 22.6, 24.8, 22.400000000000002, 17.599999999999998, 20.599999999999998, 20.4, 20.0, 19.400000000000002, 24.4, 22.0, 24.2, 21.8, 20.8, 19.8, 18.2, 21.0, 19.400000000000002, 23.0, 22.8, 21.6, 22.8, 20.599999999999998, 22.0, 22.8, 24.0, 20.0, 20.4, 20.4, 25.8, 22.0, 18.0, 20.0, 19.400000000000002, 24.6, 22.8, 21.8, 24.6, 21.4, 24.6, 21.4, 25.6, 23.0, 22.400000000000002, 23.400000000000002, 21.2, 23.400000000000002, 20.8, 22.2, 20.0, 22.8, 22.2, 20.200000000000003, 24.6, 23.0, 21.6, 21.8, 24.8, 23.799999999999997, 21.8, 23.200000000000003, 24.0, 21.6, 18.6, 21.6, 22.8, 22.8, 24.2, 22.8, 21.6, 19.400000000000002, 24.2, 21.0, 24.4, 22.6, 21.0, 19.6, 23.200000000000003, 25.0, 25.4, 22.6, 21.8, 22.0, 24.4, 25.6, 18.8, 21.8, 20.8, 23.400000000000002, 25.4, 24.6, 24.6, 24.2, 24.4, 22.8, 22.2, 24.2, 24.6, 23.0, 27.400000000000002, 23.799999999999997, 22.400000000000002, 20.200000000000003, 24.2, 23.0, 23.0, 24.8, 25.4, 25.4, 24.6, 21.2, 23.200000000000003, 23.799999999999997, 19.2, 23.200000000000003, 18.4, 21.8, 20.599999999999998, 21.4, 22.0, 19.8, 21.0, 18.6, 19.2, 17.599999999999998, 22.95918367346939], "stale_cache": null}}
+---- clip accuracy on fmow continual stream: 21.06 | recovery@200: 19.37 | per round: [21.06] | 13.03 ms/image ----
+
+==== method: tda (tda_runner.main) ====
+Processing fmow dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 16.88. ----
+
+[segment 1/16] 2002 round 0: accuracy 17.18
+---- TDA's test accuracy: 17.59. ----
+
+---- TDA's test accuracy: 15.66. ----
+
+---- TDA's test accuracy: 15.80. ----
+
+[segment 2/16] 2003 round 0: accuracy 13.86
+---- TDA's test accuracy: 15.10. ----
+
+---- TDA's test accuracy: 14.90. ----
+
+[segment 3/16] 2004 round 0: accuracy 13.48
+---- TDA's test accuracy: 14.66. ----
+
+---- TDA's test accuracy: 14.77. ----
+
+---- TDA's test accuracy: 14.63. ----
+
+[segment 4/16] 2005 round 0: accuracy 14.49
+---- TDA's test accuracy: 14.90. ----
+
+---- TDA's test accuracy: 15.10. ----
+
+---- TDA's test accuracy: 15.42. ----
+
+[segment 5/16] 2006 round 0: accuracy 18.08
+---- TDA's test accuracy: 15.59. ----
+
+---- TDA's test accuracy: 15.61. ----
+
+[segment 6/16] 2007 round 0: accuracy 15.23
+---- TDA's test accuracy: 15.63. ----
+
+---- TDA's test accuracy: 15.78. ----
+
+---- TDA's test accuracy: 15.82. ----
+
+[segment 7/16] 2008 round 0: accuracy 17.19
+---- TDA's test accuracy: 15.98. ----
+
+---- TDA's test accuracy: 15.96. ----
+
+---- TDA's test accuracy: 16.06. ----
+
+---- TDA's test accuracy: 16.05. ----
+
+---- TDA's test accuracy: 16.23. ----
+
+---- TDA's test accuracy: 16.28. ----
+
+---- TDA's test accuracy: 16.34. ----
+
+---- TDA's test accuracy: 16.37. ----
+
+[segment 8/16] 2009 round 0: accuracy 17.79
+---- TDA's test accuracy: 16.60. ----
+
+---- TDA's test accuracy: 16.78. ----
+
+---- TDA's test accuracy: 16.93. ----
+
+---- TDA's test accuracy: 17.07. ----
+
+---- TDA's test accuracy: 17.14. ----
+
+---- TDA's test accuracy: 17.24. ----
+
+---- TDA's test accuracy: 17.31. ----
+
+---- TDA's test accuracy: 17.41. ----
+
+---- TDA's test accuracy: 17.48. ----
+
+---- TDA's test accuracy: 17.57. ----
+
+---- TDA's test accuracy: 17.63. ----
+
+---- TDA's test accuracy: 17.71. ----
+
+---- TDA's test accuracy: 17.75. ----
+
+---- TDA's test accuracy: 17.83. ----
+
+---- TDA's test accuracy: 17.80. ----
+
+---- TDA's test accuracy: 17.76. ----
+
+---- TDA's test accuracy: 17.79. ----
+
+---- TDA's test accuracy: 17.83. ----
+
+---- TDA's test accuracy: 17.87. ----
+
+---- TDA's test accuracy: 17.89. ----
+
+---- TDA's test accuracy: 17.94. ----
+
+[segment 9/16] 2010 round 0: accuracy 19.77
+---- TDA's test accuracy: 17.99. ----
+
+---- TDA's test accuracy: 18.13. ----
+
+---- TDA's test accuracy: 18.21. ----
+
+---- TDA's test accuracy: 18.32. ----
+
+---- TDA's test accuracy: 18.40. ----
+
+---- TDA's test accuracy: 18.47. ----
+
+---- TDA's test accuracy: 18.51. ----
+
+---- TDA's test accuracy: 18.60. ----
+
+---- TDA's test accuracy: 18.67. ----
+
+---- TDA's test accuracy: 18.73. ----
+
+---- TDA's test accuracy: 18.77. ----
+
+---- TDA's test accuracy: 18.81. ----
+
+---- TDA's test accuracy: 18.84. ----
+
+---- TDA's test accuracy: 18.87. ----
+
+---- TDA's test accuracy: 18.95. ----
+
+---- TDA's test accuracy: 19.00. ----
+
+---- TDA's test accuracy: 19.02. ----
+
+---- TDA's test accuracy: 19.07. ----
+
+---- TDA's test accuracy: 19.12. ----
+
+---- TDA's test accuracy: 19.18. ----
+
+---- TDA's test accuracy: 19.23. ----
+
+---- TDA's test accuracy: 19.26. ----
+
+---- TDA's test accuracy: 19.32. ----
+
+---- TDA's test accuracy: 19.34. ----
+
+---- TDA's test accuracy: 19.39. ----
+
+[segment 10/16] 2011 round 0: accuracy 22.10
+---- TDA's test accuracy: 19.41. ----
+
+---- TDA's test accuracy: 19.41. ----
+
+---- TDA's test accuracy: 19.42. ----
+
+---- TDA's test accuracy: 19.44. ----
+
+---- TDA's test accuracy: 19.44. ----
+
+---- TDA's test accuracy: 19.47. ----
+
+---- TDA's test accuracy: 19.50. ----
+
+---- TDA's test accuracy: 19.54. ----
+
+---- TDA's test accuracy: 19.57. ----
+
+---- TDA's test accuracy: 19.61. ----
+
+---- TDA's test accuracy: 19.62. ----
+
+---- TDA's test accuracy: 19.61. ----
+
+---- TDA's test accuracy: 19.62. ----
+
+---- TDA's test accuracy: 19.65. ----
+
+---- TDA's test accuracy: 19.66. ----
+
+---- TDA's test accuracy: 19.66. ----
+
+---- TDA's test accuracy: 19.67. ----
+
+---- TDA's test accuracy: 19.70. ----
+
+---- TDA's test accuracy: 19.73. ----
+
+---- TDA's test accuracy: 19.73. ----
+
+---- TDA's test accuracy: 19.75. ----
+
+---- TDA's test accuracy: 19.76. ----
+
+---- TDA's test accuracy: 19.80. ----
+
+---- TDA's test accuracy: 19.82. ----
+
+---- TDA's test accuracy: 19.82. ----
+
+---- TDA's test accuracy: 19.85. ----
+
+---- TDA's test accuracy: 19.89. ----
+
+---- TDA's test accuracy: 19.91. ----
+
+[segment 11/16] 2012 round 0: accuracy 21.24
+---- TDA's test accuracy: 19.93. ----
+
+---- TDA's test accuracy: 19.96. ----
+
+---- TDA's test accuracy: 19.98. ----
+
+---- TDA's test accuracy: 19.99. ----
+
+[segment 12/16] 2013 round 0: accuracy 21.79
+---- TDA's test accuracy: 19.99. ----
+
+---- TDA's test accuracy: 19.99. ----
+
+---- TDA's test accuracy: 20.01. ----
+
+---- TDA's test accuracy: 20.02. ----
+
+---- TDA's test accuracy: 20.05. ----
+
+---- TDA's test accuracy: 20.05. ----
+
+[segment 13/16] 2014 round 0: accuracy 21.12
+---- TDA's test accuracy: 20.05. ----
+
+---- TDA's test accuracy: 20.04. ----
+
+---- TDA's test accuracy: 20.05. ----
+
+---- TDA's test accuracy: 20.07. ----
+
+---- TDA's test accuracy: 20.07. ----
+
+---- TDA's test accuracy: 20.08. ----
+
+---- TDA's test accuracy: 20.10. ----
+
+---- TDA's test accuracy: 20.11. ----
+
+---- TDA's test accuracy: 20.11. ----
+
+---- TDA's test accuracy: 20.14. ----
+
+[segment 14/16] 2015 round 0: accuracy 21.13
+---- TDA's test accuracy: 20.15. ----
+
+---- TDA's test accuracy: 20.16. ----
+
+---- TDA's test accuracy: 20.17. ----
+
+---- TDA's test accuracy: 20.17. ----
+
+---- TDA's test accuracy: 20.19. ----
+
+---- TDA's test accuracy: 20.22. ----
+
+---- TDA's test accuracy: 20.24. ----
+
+---- TDA's test accuracy: 20.24. ----
+
+---- TDA's test accuracy: 20.26. ----
+
+---- TDA's test accuracy: 20.28. ----
+
+---- TDA's test accuracy: 20.29. ----
+
+---- TDA's test accuracy: 20.30. ----
+
+---- TDA's test accuracy: 20.30. ----
+
+---- TDA's test accuracy: 20.32. ----
+
+---- TDA's test accuracy: 20.35. ----
+
+---- TDA's test accuracy: 20.36. ----
+
+[segment 15/16] 2016 round 0: accuracy 22.14
+---- TDA's test accuracy: 20.38. ----
+
+---- TDA's test accuracy: 20.37. ----
+
+---- TDA's test accuracy: 20.37. ----
+
+---- TDA's test accuracy: 20.39. ----
+
+---- TDA's test accuracy: 20.39. ----
+
+---- TDA's test accuracy: 20.39. ----
+
+[segment 16/16] 2017 round 0: accuracy 20.46
+---- TDA's test accuracy: 20.38. ----
+
+fmow results (tda): {'accuracy': 20.379544941282745, 'recovery': 19.5}
+fmow diagnostics (tda): {'per_round': [20.379544941282745], 'per_segment': [17.18339464004204, 13.855185909980431, 13.483709273182956, 14.492242595204512, 18.084807638303847, 15.234143449911084, 17.194216490816725, 17.79316933365178, 19.768365011908653, 22.101972101972102, 21.237698441203936, 21.792207792207794, 21.124031007751938, 21.128329788311557, 22.14424462685632, 20.458611156285574], 'acc_series': [18.0, 15.8, 17.599999999999998, 19.0, 11.0, 12.6, 16.400000000000002, 16.0, 11.4, 13.200000000000001, 14.2, 13.600000000000001, 12.8, 13.600000000000001, 17.2, 13.8, 13.0, 14.2, 16.400000000000002, 18.2, 15.6, 18.6, 19.2, 18.8, 18.4, 16.8, 18.2, 13.4, 14.799999999999999, 17.0, 18.8, 17.4, 16.8, 16.0, 17.599999999999998, 19.6, 15.0, 16.6, 16.6, 19.400000000000002, 16.0, 15.6, 20.4, 19.6, 18.8, 16.0, 16.8, 18.6, 16.2, 17.8, 22.400000000000002, 22.400000000000002, 20.200000000000003, 22.6, 19.400000000000002, 22.6, 20.8, 21.2, 17.2, 21.0, 20.4, 20.4, 17.4, 21.4, 18.4, 22.8, 19.6, 20.4, 19.6, 21.0, 19.8, 20.200000000000003, 19.0, 22.0, 19.8, 18.8, 20.4, 20.8, 16.6, 16.8, 17.0, 15.4, 18.6, 19.8, 19.8, 19.0, 19.2, 19.8, 16.8, 21.2, 19.6, 20.599999999999998, 17.8, 22.6, 26.0, 23.0, 19.400000000000002, 25.2, 24.2, 23.400000000000002, 22.400000000000002, 22.0, 24.0, 20.200000000000003, 20.4, 20.8, 23.799999999999997, 23.0, 24.2, 21.2, 23.799999999999997, 20.0, 20.599999999999998, 20.8, 23.400000000000002, 18.8, 20.8, 21.2, 20.599999999999998, 20.4, 22.6, 24.2, 23.799999999999997, 21.0, 22.0, 18.4, 22.2, 22.0, 24.4, 20.200000000000003, 23.599999999999998, 22.2, 22.0, 23.599999999999998, 19.6, 23.0, 24.8, 21.2, 21.8, 20.8, 23.200000000000003, 21.6, 21.8, 19.8, 19.6, 20.200000000000003, 20.8, 19.400000000000002, 20.599999999999998, 20.599999999999998, 19.0, 21.0, 20.0, 22.400000000000002, 21.8, 21.6, 23.799999999999997, 21.4, 22.8, 22.400000000000002, 24.4, 21.2, 18.6, 21.0, 19.2, 19.6, 18.4, 22.0, 22.6, 22.0, 19.8, 21.6, 20.0, 19.2, 20.200000000000003, 20.0, 23.400000000000002, 22.2, 21.6, 22.8, 18.2, 20.4, 21.6, 22.0, 21.2, 21.0, 21.2, 25.8, 22.8, 19.8, 20.0, 18.8, 23.200000000000003, 23.0, 21.6, 26.0, 21.4, 23.0, 20.200000000000003, 23.799999999999997, 22.6, 23.0, 23.599999999999998, 19.400000000000002, 22.2, 19.8, 20.4, 20.599999999999998, 20.200000000000003, 20.0, 19.8, 25.0, 20.8, 20.8, 21.2, 23.799999999999997, 21.4, 20.0, 19.400000000000002, 19.8, 21.0, 18.2, 19.2, 22.2, 22.400000000000002, 22.400000000000002, 21.0, 20.200000000000003, 19.2, 22.6, 21.0, 23.799999999999997, 21.8, 19.6, 20.4, 20.599999999999998, 23.400000000000002, 23.400000000000002, 20.599999999999998, 21.8, 21.6, 21.4, 23.400000000000002, 19.6, 21.4, 19.0, 22.2, 22.400000000000002, 23.599999999999998, 24.2, 24.2, 21.2, 22.400000000000002, 20.0, 21.2, 23.0, 20.599999999999998, 25.4, 22.0, 22.400000000000002, 19.8, 21.2, 21.0, 19.8, 23.799999999999997, 23.0, 25.6, 23.0, 20.8, 23.200000000000003, 24.8, 20.200000000000003, 20.599999999999998, 17.0, 20.200000000000003, 20.8, 22.0, 24.4, 22.2, 20.599999999999998, 20.599999999999998, 18.6, 17.2, 21.93877551020408], 'stale_cache': 0.78927530178501, 'timing': {'seconds': 1977.7111497960004, 'ms_per_image': 13.957423990768973}}
+run record: {"dataset": "fmow", "method": "tda", "variant": "tda", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 0, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 1, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"positive": {"enabled": true, "shot_capacity": 3, "alpha": 4.0, "beta": 8.0}, "negative": {"enabled": true, "shot_capacity": 2, "alpha": 0.117, "beta": 1.0, "entropy_threshold": {"lower": 0.2, "upper": 0.5}, "mask_threshold": {"lower": 0.03, "upper": 1.0}}}, "sample_sha256": "3e6c05446d65830e3d28bd6d0e159e9dd3e854525dac80db0c206c5eea166468", "stream_sha256": "4239199e91978f345c428bea9a3b008857feeb19cc6a3d55551aeab062d2669a", "original_count": 141696, "presentations": 141696, "accuracy": 20.379544941282745, "recovery": 19.5, "timing": {"seconds": 1977.7111497960004, "ms_per_image": 13.957423990768973}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [20.379544941282745], "per_segment": [17.18339464004204, 13.855185909980431, 13.483709273182956, 14.492242595204512, 18.084807638303847, 15.234143449911084, 17.194216490816725, 17.79316933365178, 19.768365011908653, 22.101972101972102, 21.237698441203936, 21.792207792207794, 21.124031007751938, 21.128329788311557, 22.14424462685632, 20.458611156285574], "acc_series": [18.0, 15.8, 17.599999999999998, 19.0, 11.0, 12.6, 16.400000000000002, 16.0, 11.4, 13.200000000000001, 14.2, 13.600000000000001, 12.8, 13.600000000000001, 17.2, 13.8, 13.0, 14.2, 16.400000000000002, 18.2, 15.6, 18.6, 19.2, 18.8, 18.4, 16.8, 18.2, 13.4, 14.799999999999999, 17.0, 18.8, 17.4, 16.8, 16.0, 17.599999999999998, 19.6, 15.0, 16.6, 16.6, 19.400000000000002, 16.0, 15.6, 20.4, 19.6, 18.8, 16.0, 16.8, 18.6, 16.2, 17.8, 22.400000000000002, 22.400000000000002, 20.200000000000003, 22.6, 19.400000000000002, 22.6, 20.8, 21.2, 17.2, 21.0, 20.4, 20.4, 17.4, 21.4, 18.4, 22.8, 19.6, 20.4, 19.6, 21.0, 19.8, 20.200000000000003, 19.0, 22.0, 19.8, 18.8, 20.4, 20.8, 16.6, 16.8, 17.0, 15.4, 18.6, 19.8, 19.8, 19.0, 19.2, 19.8, 16.8, 21.2, 19.6, 20.599999999999998, 17.8, 22.6, 26.0, 23.0, 19.400000000000002, 25.2, 24.2, 23.400000000000002, 22.400000000000002, 22.0, 24.0, 20.200000000000003, 20.4, 20.8, 23.799999999999997, 23.0, 24.2, 21.2, 23.799999999999997, 20.0, 20.599999999999998, 20.8, 23.400000000000002, 18.8, 20.8, 21.2, 20.599999999999998, 20.4, 22.6, 24.2, 23.799999999999997, 21.0, 22.0, 18.4, 22.2, 22.0, 24.4, 20.200000000000003, 23.599999999999998, 22.2, 22.0, 23.599999999999998, 19.6, 23.0, 24.8, 21.2, 21.8, 20.8, 23.200000000000003, 21.6, 21.8, 19.8, 19.6, 20.200000000000003, 20.8, 19.400000000000002, 20.599999999999998, 20.599999999999998, 19.0, 21.0, 20.0, 22.400000000000002, 21.8, 21.6, 23.799999999999997, 21.4, 22.8, 22.400000000000002, 24.4, 21.2, 18.6, 21.0, 19.2, 19.6, 18.4, 22.0, 22.6, 22.0, 19.8, 21.6, 20.0, 19.2, 20.200000000000003, 20.0, 23.400000000000002, 22.2, 21.6, 22.8, 18.2, 20.4, 21.6, 22.0, 21.2, 21.0, 21.2, 25.8, 22.8, 19.8, 20.0, 18.8, 23.200000000000003, 23.0, 21.6, 26.0, 21.4, 23.0, 20.200000000000003, 23.799999999999997, 22.6, 23.0, 23.599999999999998, 19.400000000000002, 22.2, 19.8, 20.4, 20.599999999999998, 20.200000000000003, 20.0, 19.8, 25.0, 20.8, 20.8, 21.2, 23.799999999999997, 21.4, 20.0, 19.400000000000002, 19.8, 21.0, 18.2, 19.2, 22.2, 22.400000000000002, 22.400000000000002, 21.0, 20.200000000000003, 19.2, 22.6, 21.0, 23.799999999999997, 21.8, 19.6, 20.4, 20.599999999999998, 23.400000000000002, 23.400000000000002, 20.599999999999998, 21.8, 21.6, 21.4, 23.400000000000002, 19.6, 21.4, 19.0, 22.2, 22.400000000000002, 23.599999999999998, 24.2, 24.2, 21.2, 22.400000000000002, 20.0, 21.2, 23.0, 20.599999999999998, 25.4, 22.0, 22.400000000000002, 19.8, 21.2, 21.0, 19.8, 23.799999999999997, 23.0, 25.6, 23.0, 20.8, 23.200000000000003, 24.8, 20.200000000000003, 20.599999999999998, 17.0, 20.200000000000003, 20.8, 22.0, 24.4, 22.2, 20.599999999999998, 20.599999999999998, 18.6, 17.2, 21.93877551020408], "stale_cache": 0.78927530178501}}
+---- tda accuracy on fmow continual stream: 20.38 | recovery@200: 19.50 | per round: [20.38] | 13.96 ms/image ----
+
+==== method: tda-decay (drift_tda_methods.main) ====
+Processing fmow dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'tda-decay': {'lam0': 0.0001}, 'tda-adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.2, 'momentum': 0.9}, 'dota-decay': {'memory': 20000}, 'policy': 'tda-decay'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 17.28. ----
+
+[segment 1/16] 2002 round 0: accuracy 17.76
+---- TDA's test accuracy: 18.29. ----
+
+---- TDA's test accuracy: 16.56. ----
+
+---- TDA's test accuracy: 16.75. ----
+
+[segment 2/16] 2003 round 0: accuracy 15.23
+---- TDA's test accuracy: 16.18. ----
+
+---- TDA's test accuracy: 16.01. ----
+
+[segment 3/16] 2004 round 0: accuracy 14.19
+---- TDA's test accuracy: 15.55. ----
+
+---- TDA's test accuracy: 15.46. ----
+
+---- TDA's test accuracy: 15.49. ----
+
+[segment 4/16] 2005 round 0: accuracy 15.30
+---- TDA's test accuracy: 15.70. ----
+
+---- TDA's test accuracy: 15.93. ----
+
+---- TDA's test accuracy: 16.23. ----
+
+[segment 5/16] 2006 round 0: accuracy 18.62
+---- TDA's test accuracy: 16.41. ----
+
+---- TDA's test accuracy: 16.71. ----
+
+[segment 6/16] 2007 round 0: accuracy 18.73
+---- TDA's test accuracy: 16.64. ----
+
+---- TDA's test accuracy: 16.76. ----
+
+---- TDA's test accuracy: 16.79. ----
+
+[segment 7/16] 2008 round 0: accuracy 17.43
+---- TDA's test accuracy: 16.95. ----
+
+---- TDA's test accuracy: 16.96. ----
+
+---- TDA's test accuracy: 16.98. ----
+
+---- TDA's test accuracy: 16.95. ----
+
+---- TDA's test accuracy: 17.11. ----
+
+---- TDA's test accuracy: 17.19. ----
+
+---- TDA's test accuracy: 17.20. ----
+
+---- TDA's test accuracy: 17.11. ----
+
+[segment 8/16] 2009 round 0: accuracy 17.90
+---- TDA's test accuracy: 17.19. ----
+
+---- TDA's test accuracy: 17.42. ----
+
+---- TDA's test accuracy: 17.54. ----
+
+---- TDA's test accuracy: 17.65. ----
+
+---- TDA's test accuracy: 17.68. ----
+
+---- TDA's test accuracy: 17.81. ----
+
+---- TDA's test accuracy: 17.82. ----
+
+---- TDA's test accuracy: 17.86. ----
+
+---- TDA's test accuracy: 17.88. ----
+
+---- TDA's test accuracy: 17.97. ----
+
+---- TDA's test accuracy: 17.99. ----
+
+---- TDA's test accuracy: 18.07. ----
+
+---- TDA's test accuracy: 18.10. ----
+
+---- TDA's test accuracy: 18.22. ----
+
+---- TDA's test accuracy: 18.25. ----
+
+---- TDA's test accuracy: 18.26. ----
+
+---- TDA's test accuracy: 18.31. ----
+
+---- TDA's test accuracy: 18.41. ----
+
+---- TDA's test accuracy: 18.49. ----
+
+---- TDA's test accuracy: 18.52. ----
+
+---- TDA's test accuracy: 18.56. ----
+
+[segment 9/16] 2010 round 0: accuracy 20.36
+---- TDA's test accuracy: 18.64. ----
+
+---- TDA's test accuracy: 18.77. ----
+
+---- TDA's test accuracy: 18.84. ----
+
+---- TDA's test accuracy: 18.91. ----
+
+---- TDA's test accuracy: 18.96. ----
+
+---- TDA's test accuracy: 19.01. ----
+
+---- TDA's test accuracy: 19.06. ----
+
+---- TDA's test accuracy: 19.15. ----
+
+---- TDA's test accuracy: 19.26. ----
+
+---- TDA's test accuracy: 19.34. ----
+
+---- TDA's test accuracy: 19.43. ----
+
+---- TDA's test accuracy: 19.50. ----
+
+---- TDA's test accuracy: 19.55. ----
+
+---- TDA's test accuracy: 19.57. ----
+
+---- TDA's test accuracy: 19.68. ----
+
+---- TDA's test accuracy: 19.78. ----
+
+---- TDA's test accuracy: 19.79. ----
+
+---- TDA's test accuracy: 19.91. ----
+
+---- TDA's test accuracy: 19.98. ----
+
+---- TDA's test accuracy: 20.05. ----
+
+---- TDA's test accuracy: 20.08. ----
+
+---- TDA's test accuracy: 20.15. ----
+
+---- TDA's test accuracy: 20.22. ----
+
+---- TDA's test accuracy: 20.25. ----
+
+---- TDA's test accuracy: 20.29. ----
+
+[segment 10/16] 2011 round 0: accuracy 23.50
+---- TDA's test accuracy: 20.31. ----
+
+---- TDA's test accuracy: 20.33. ----
+
+---- TDA's test accuracy: 20.33. ----
+
+---- TDA's test accuracy: 20.34. ----
+
+---- TDA's test accuracy: 20.35. ----
+
+---- TDA's test accuracy: 20.37. ----
+
+---- TDA's test accuracy: 20.42. ----
+
+---- TDA's test accuracy: 20.45. ----
+
+---- TDA's test accuracy: 20.47. ----
+
+---- TDA's test accuracy: 20.51. ----
+
+---- TDA's test accuracy: 20.50. ----
+
+---- TDA's test accuracy: 20.49. ----
+
+---- TDA's test accuracy: 20.51. ----
+
+---- TDA's test accuracy: 20.57. ----
+
+---- TDA's test accuracy: 20.58. ----
+
+---- TDA's test accuracy: 20.58. ----
+
+---- TDA's test accuracy: 20.57. ----
+
+---- TDA's test accuracy: 20.61. ----
+
+---- TDA's test accuracy: 20.64. ----
+
+---- TDA's test accuracy: 20.64. ----
+
+---- TDA's test accuracy: 20.65. ----
+
+---- TDA's test accuracy: 20.67. ----
+
+---- TDA's test accuracy: 20.71. ----
+
+---- TDA's test accuracy: 20.72. ----
+
+---- TDA's test accuracy: 20.72. ----
+
+---- TDA's test accuracy: 20.75. ----
+
+---- TDA's test accuracy: 20.78. ----
+
+---- TDA's test accuracy: 20.81. ----
+
+[segment 11/16] 2012 round 0: accuracy 22.12
+---- TDA's test accuracy: 20.83. ----
+
+---- TDA's test accuracy: 20.85. ----
+
+---- TDA's test accuracy: 20.87. ----
+
+---- TDA's test accuracy: 20.89. ----
+
+[segment 12/16] 2013 round 0: accuracy 23.09
+---- TDA's test accuracy: 20.91. ----
+
+---- TDA's test accuracy: 20.92. ----
+
+---- TDA's test accuracy: 20.94. ----
+
+---- TDA's test accuracy: 20.95. ----
+
+---- TDA's test accuracy: 20.97. ----
+
+---- TDA's test accuracy: 20.98. ----
+
+[segment 13/16] 2014 round 0: accuracy 22.51
+---- TDA's test accuracy: 21.00. ----
+
+---- TDA's test accuracy: 21.00. ----
+
+---- TDA's test accuracy: 21.02. ----
+
+---- TDA's test accuracy: 21.04. ----
+
+---- TDA's test accuracy: 21.04. ----
+
+---- TDA's test accuracy: 21.06. ----
+
+---- TDA's test accuracy: 21.07. ----
+
+---- TDA's test accuracy: 21.07. ----
+
+---- TDA's test accuracy: 21.07. ----
+
+---- TDA's test accuracy: 21.10. ----
+
+[segment 14/16] 2015 round 0: accuracy 22.45
+---- TDA's test accuracy: 21.12. ----
+
+---- TDA's test accuracy: 21.13. ----
+
+---- TDA's test accuracy: 21.15. ----
+
+---- TDA's test accuracy: 21.15. ----
+
+---- TDA's test accuracy: 21.15. ----
+
+---- TDA's test accuracy: 21.16. ----
+
+---- TDA's test accuracy: 21.19. ----
+
+---- TDA's test accuracy: 21.21. ----
+
+---- TDA's test accuracy: 21.22. ----
+
+---- TDA's test accuracy: 21.24. ----
+
+---- TDA's test accuracy: 21.26. ----
+
+---- TDA's test accuracy: 21.26. ----
+
+---- TDA's test accuracy: 21.28. ----
+
+---- TDA's test accuracy: 21.31. ----
+
+---- TDA's test accuracy: 21.34. ----
+
+---- TDA's test accuracy: 21.35. ----
+
+[segment 15/16] 2016 round 0: accuracy 23.20
+---- TDA's test accuracy: 21.36. ----
+
+---- TDA's test accuracy: 21.35. ----
+
+---- TDA's test accuracy: 21.37. ----
+
+---- TDA's test accuracy: 21.38. ----
+
+---- TDA's test accuracy: 21.40. ----
+
+---- TDA's test accuracy: 21.39. ----
+
+[segment 16/16] 2017 round 0: accuracy 21.91
+---- TDA's test accuracy: 21.38. ----
+
+fmow results (tda-decay): {'accuracy': 21.38239611562782, 'recovery': 20.533333333333335}
+fmow diagnostics (tda-decay): {'per_round': [21.38239611562782], 'per_segment': [17.76142932212296, 15.22504892367906, 14.18546365914787, 15.30324400564175, 18.618365627632688, 18.731475992886782, 17.42868307932786, 17.90064485311679, 20.356792602624573, 23.500881834215168, 22.12484735292005, 23.09090909090909, 22.512919896640827, 22.445052162463284, 23.196942164296008, 21.906000975768418], 'acc_series': [18.6, 16.0, 17.8, 20.8, 12.8, 13.4, 15.8, 18.8, 13.0, 14.799999999999999, 15.0, 15.4, 11.4, 14.2, 16.2, 13.200000000000001, 14.799999999999999, 16.8, 17.0, 18.2, 18.2, 18.4, 20.200000000000003, 18.8, 18.4, 18.8, 22.6, 18.6, 15.2, 16.0, 18.6, 18.4, 18.0, 16.8, 17.599999999999998, 21.4, 16.2, 18.2, 16.8, 18.2, 16.0, 16.400000000000002, 21.2, 20.0, 20.599999999999998, 17.2, 17.2, 17.8, 15.4, 14.2, 19.8, 18.8, 22.400000000000002, 24.2, 17.8, 23.599999999999998, 21.4, 20.200000000000003, 17.0, 20.200000000000003, 21.2, 22.2, 15.8, 20.200000000000003, 18.2, 20.200000000000003, 17.4, 20.200000000000003, 21.2, 20.8, 18.6, 18.4, 19.6, 22.0, 20.4, 18.6, 22.8, 22.2, 19.0, 20.0, 19.2, 18.0, 19.2, 21.6, 22.400000000000002, 23.0, 22.6, 21.0, 17.599999999999998, 22.8, 20.0, 20.599999999999998, 20.0, 24.0, 27.6, 22.8, 20.0, 24.2, 21.2, 23.400000000000002, 23.599999999999998, 19.6, 22.2, 20.0, 21.4, 22.2, 24.6, 24.0, 26.6, 23.200000000000003, 26.6, 21.6, 25.2, 22.8, 26.8, 21.0, 21.0, 23.200000000000003, 21.8, 20.599999999999998, 23.400000000000002, 28.199999999999996, 27.800000000000004, 24.0, 22.400000000000002, 19.400000000000002, 27.0, 27.6, 25.6, 23.400000000000002, 25.0, 23.0, 22.400000000000002, 22.8, 22.400000000000002, 27.200000000000003, 26.400000000000002, 23.400000000000002, 24.0, 20.8, 23.599999999999998, 22.2, 22.6, 21.6, 20.8, 22.0, 20.599999999999998, 20.0, 22.0, 20.0, 21.8, 21.2, 20.200000000000003, 22.400000000000002, 24.4, 24.6, 23.0, 22.6, 22.2, 22.400000000000002, 25.6, 21.0, 18.6, 20.599999999999998, 19.6, 21.0, 19.400000000000002, 24.2, 25.0, 26.8, 21.4, 21.0, 22.2, 18.2, 21.2, 19.8, 24.2, 23.400000000000002, 23.400000000000002, 22.400000000000002, 20.8, 20.4, 21.0, 23.200000000000003, 21.6, 22.8, 21.2, 27.6, 23.400000000000002, 19.6, 21.4, 21.2, 24.6, 22.6, 20.8, 25.8, 21.6, 25.8, 23.0, 24.2, 22.2, 22.8, 23.799999999999997, 21.0, 24.8, 22.6, 22.6, 22.400000000000002, 21.8, 21.2, 21.4, 25.8, 23.200000000000003, 20.599999999999998, 20.8, 25.4, 23.0, 21.6, 22.400000000000002, 23.400000000000002, 22.0, 19.8, 21.4, 25.0, 23.200000000000003, 23.799999999999997, 22.2, 20.200000000000003, 21.2, 24.2, 20.0, 25.0, 21.2, 21.4, 19.8, 22.0, 24.8, 25.6, 23.0, 23.200000000000003, 21.6, 23.200000000000003, 26.0, 21.2, 21.0, 20.599999999999998, 22.2, 20.8, 22.6, 22.8, 25.6, 24.6, 23.200000000000003, 22.0, 23.0, 22.8, 22.8, 26.400000000000002, 24.8, 22.6, 19.6, 23.200000000000003, 23.0, 23.200000000000003, 26.6, 24.2, 26.8, 23.200000000000003, 21.0, 25.0, 24.2, 20.8, 22.400000000000002, 19.2, 25.0, 21.2, 23.599999999999998, 23.599999999999998, 24.6, 22.0, 20.8, 20.0, 18.4, 23.97959183673469], 'stale_cache': 0.14622866654678118, 'retention': [{'positive': {'updates': 1903, 'mean_discrepancy': None, 'mean_rate': 9.999999999999757e-05, 'frac_above_delta': None}, 'negative': {'updates': 1203, 'mean_discrepancy': None, 'mean_rate': 0.00010000000000000201, 'frac_above_delta': None}}, {'positive': {'updates': 2555, 'mean_discrepancy': None, 'mean_rate': 9.999999999999537e-05, 'frac_above_delta': None}, 'negative': {'updates': 1557, 'mean_discrepancy': None, 'mean_rate': 9.999999999999946e-05, 'frac_above_delta': None}}, {'positive': {'updates': 1995, 'mean_discrepancy': None, 'mean_rate': 9.999999999999717e-05, 'frac_above_delta': None}, 'negative': {'updates': 1213, 'mean_discrepancy': None, 'mean_rate': 0.00010000000000000202, 'frac_above_delta': None}}, {'positive': {'updates': 2836, 'mean_discrepancy': None, 'mean_rate': 9.999999999999475e-05, 'frac_above_delta': None}, 'negative': {'updates': 1763, 'mean_discrepancy': None, 'mean_rate': 9.999999999999824e-05, 'frac_above_delta': None}}, {'positive': {'updates': 3561, 'mean_discrepancy': None, 'mean_rate': 9.999999999999357e-05, 'frac_above_delta': None}, 'negative': {'updates': 2267, 'mean_discrepancy': None, 'mean_rate': 9.999999999999618e-05, 'frac_above_delta': None}}, {'positive': {'updates': 1687, 'mean_discrepancy': None, 'mean_rate': 9.999999999999866e-05, 'frac_above_delta': None}, 'negative': {'updates': 1134, 'mean_discrepancy': None, 'mean_rate': 0.00010000000000000196, 'frac_above_delta': None}}, {'positive': {'updates': 2559, 'mean_discrepancy': None, 'mean_rate': 9.999999999999537e-05, 'frac_above_delta': None}, 'negative': {'updates': 1649, 'mean_discrepancy': None, 'mean_rate': 9.999999999999888e-05, 'frac_above_delta': None}}, {'positive': {'updates': 8374, 'mean_discrepancy': None, 'mean_rate': 9.999999999999094e-05, 'frac_above_delta': None}, 'negative': {'updates': 5487, 'mean_discrepancy': None, 'mean_rate': 9.999999999999195e-05, 'frac_above_delta': None}}, {'positive': {'updates': 21413, 'mean_discrepancy': None, 'mean_rate': 0.00010000000000000441, 'frac_above_delta': None}, 'negative': {'updates': 14475, 'mean_discrepancy': None, 'mean_rate': 9.999999999999012e-05, 'frac_above_delta': None}}, {'positive': {'updates': 24948, 'mean_discrepancy': None, 'mean_rate': 0.00010000000000003368, 'frac_above_delta': None}, 'negative': {'updates': 17184, 'mean_discrepancy': None, 'mean_rate': 9.999999999998995e-05, 'frac_above_delta': None}}, {'positive': {'updates': 27842, 'mean_discrepancy': None, 'mean_rate': 0.00010000000000005211, 'frac_above_delta': None}, 'negative': {'updates': 18867, 'mean_discrepancy': None, 'mean_rate': 9.999999999998985e-05, 'frac_above_delta': None}}, {'positive': {'updates': 3850, 'mean_discrepancy': None, 'mean_rate': 9.999999999999323e-05, 'frac_above_delta': None}, 'negative': {'updates': 2651, 'mean_discrepancy': None, 'mean_rate': 9.999999999999514e-05, 'frac_above_delta': None}}, {'positive': {'updates': 6192, 'mean_discrepancy': None, 'mean_rate': 9.999999999999162e-05, 'frac_above_delta': None}, 'negative': {'updates': 4388, 'mean_discrepancy': None, 'mean_rate': 9.99999999999927e-05, 'frac_above_delta': None}}, {'positive': {'updates': 9873, 'mean_discrepancy': None, 'mean_rate': 9.999999999999064e-05, 'frac_above_delta': None}, 'negative': {'updates': 6919, 'mean_discrepancy': None, 'mean_rate': 9.999999999999134e-05, 'frac_above_delta': None}}, {'positive': {'updates': 15959, 'mean_discrepancy': None, 'mean_rate': 9.999999999999002e-05, 'frac_above_delta': None}, 'negative': {'updates': 11231, 'mean_discrepancy': None, 'mean_rate': 9.999999999999045e-05, 'frac_above_delta': None}}, {'positive': {'updates': 6149, 'mean_discrepancy': None, 'mean_rate': 9.999999999999164e-05, 'frac_above_delta': None}, 'negative': {'updates': 4467, 'mean_discrepancy': None, 'mean_rate': 9.999999999999265e-05, 'frac_above_delta': None}}], 'timing': {'seconds': 1966.7212075489997, 'ms_per_image': 13.879863987332033}}
+run record: {"dataset": "fmow", "method": "tda-decay", "variant": "tda-decay", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 0, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 1, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"positive": {"enabled": true, "shot_capacity": 3, "alpha": 4.0, "beta": 8.0}, "negative": {"enabled": true, "shot_capacity": 2, "alpha": 0.117, "beta": 1.0, "entropy_threshold": {"lower": 0.2, "upper": 0.5}, "mask_threshold": {"lower": 0.03, "upper": 1.0}}, "retention": {"tda-decay": {"lam0": 0.0001}, "tda-adaptive": {"lam0": 0.0001, "kappa": 0.1, "delta": 0.2, "momentum": 0.9}, "dota-decay": {"memory": 20000}, "policy": "tda-decay"}}, "sample_sha256": "3e6c05446d65830e3d28bd6d0e159e9dd3e854525dac80db0c206c5eea166468", "stream_sha256": "4239199e91978f345c428bea9a3b008857feeb19cc6a3d55551aeab062d2669a", "original_count": 141696, "presentations": 141696, "accuracy": 21.38239611562782, "recovery": 20.533333333333335, "timing": {"seconds": 1966.7212075489997, "ms_per_image": 13.879863987332033}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [21.38239611562782], "per_segment": [17.76142932212296, 15.22504892367906, 14.18546365914787, 15.30324400564175, 18.618365627632688, 18.731475992886782, 17.42868307932786, 17.90064485311679, 20.356792602624573, 23.500881834215168, 22.12484735292005, 23.09090909090909, 22.512919896640827, 22.445052162463284, 23.196942164296008, 21.906000975768418], "acc_series": [18.6, 16.0, 17.8, 20.8, 12.8, 13.4, 15.8, 18.8, 13.0, 14.799999999999999, 15.0, 15.4, 11.4, 14.2, 16.2, 13.200000000000001, 14.799999999999999, 16.8, 17.0, 18.2, 18.2, 18.4, 20.200000000000003, 18.8, 18.4, 18.8, 22.6, 18.6, 15.2, 16.0, 18.6, 18.4, 18.0, 16.8, 17.599999999999998, 21.4, 16.2, 18.2, 16.8, 18.2, 16.0, 16.400000000000002, 21.2, 20.0, 20.599999999999998, 17.2, 17.2, 17.8, 15.4, 14.2, 19.8, 18.8, 22.400000000000002, 24.2, 17.8, 23.599999999999998, 21.4, 20.200000000000003, 17.0, 20.200000000000003, 21.2, 22.2, 15.8, 20.200000000000003, 18.2, 20.200000000000003, 17.4, 20.200000000000003, 21.2, 20.8, 18.6, 18.4, 19.6, 22.0, 20.4, 18.6, 22.8, 22.2, 19.0, 20.0, 19.2, 18.0, 19.2, 21.6, 22.400000000000002, 23.0, 22.6, 21.0, 17.599999999999998, 22.8, 20.0, 20.599999999999998, 20.0, 24.0, 27.6, 22.8, 20.0, 24.2, 21.2, 23.400000000000002, 23.599999999999998, 19.6, 22.2, 20.0, 21.4, 22.2, 24.6, 24.0, 26.6, 23.200000000000003, 26.6, 21.6, 25.2, 22.8, 26.8, 21.0, 21.0, 23.200000000000003, 21.8, 20.599999999999998, 23.400000000000002, 28.199999999999996, 27.800000000000004, 24.0, 22.400000000000002, 19.400000000000002, 27.0, 27.6, 25.6, 23.400000000000002, 25.0, 23.0, 22.400000000000002, 22.8, 22.400000000000002, 27.200000000000003, 26.400000000000002, 23.400000000000002, 24.0, 20.8, 23.599999999999998, 22.2, 22.6, 21.6, 20.8, 22.0, 20.599999999999998, 20.0, 22.0, 20.0, 21.8, 21.2, 20.200000000000003, 22.400000000000002, 24.4, 24.6, 23.0, 22.6, 22.2, 22.400000000000002, 25.6, 21.0, 18.6, 20.599999999999998, 19.6, 21.0, 19.400000000000002, 24.2, 25.0, 26.8, 21.4, 21.0, 22.2, 18.2, 21.2, 19.8, 24.2, 23.400000000000002, 23.400000000000002, 22.400000000000002, 20.8, 20.4, 21.0, 23.200000000000003, 21.6, 22.8, 21.2, 27.6, 23.400000000000002, 19.6, 21.4, 21.2, 24.6, 22.6, 20.8, 25.8, 21.6, 25.8, 23.0, 24.2, 22.2, 22.8, 23.799999999999997, 21.0, 24.8, 22.6, 22.6, 22.400000000000002, 21.8, 21.2, 21.4, 25.8, 23.200000000000003, 20.599999999999998, 20.8, 25.4, 23.0, 21.6, 22.400000000000002, 23.400000000000002, 22.0, 19.8, 21.4, 25.0, 23.200000000000003, 23.799999999999997, 22.2, 20.200000000000003, 21.2, 24.2, 20.0, 25.0, 21.2, 21.4, 19.8, 22.0, 24.8, 25.6, 23.0, 23.200000000000003, 21.6, 23.200000000000003, 26.0, 21.2, 21.0, 20.599999999999998, 22.2, 20.8, 22.6, 22.8, 25.6, 24.6, 23.200000000000003, 22.0, 23.0, 22.8, 22.8, 26.400000000000002, 24.8, 22.6, 19.6, 23.200000000000003, 23.0, 23.200000000000003, 26.6, 24.2, 26.8, 23.200000000000003, 21.0, 25.0, 24.2, 20.8, 22.400000000000002, 19.2, 25.0, 21.2, 23.599999999999998, 23.599999999999998, 24.6, 22.0, 20.8, 20.0, 18.4, 23.97959183673469], "stale_cache": 0.14622866654678118, "retention": [{"positive": {"updates": 1903, "mean_discrepancy": null, "mean_rate": 9.999999999999757e-05, "frac_above_delta": null}, "negative": {"updates": 1203, "mean_discrepancy": null, "mean_rate": 0.00010000000000000201, "frac_above_delta": null}}, {"positive": {"updates": 2555, "mean_discrepancy": null, "mean_rate": 9.999999999999537e-05, "frac_above_delta": null}, "negative": {"updates": 1557, "mean_discrepancy": null, "mean_rate": 9.999999999999946e-05, "frac_above_delta": null}}, {"positive": {"updates": 1995, "mean_discrepancy": null, "mean_rate": 9.999999999999717e-05, "frac_above_delta": null}, "negative": {"updates": 1213, "mean_discrepancy": null, "mean_rate": 0.00010000000000000202, "frac_above_delta": null}}, {"positive": {"updates": 2836, "mean_discrepancy": null, "mean_rate": 9.999999999999475e-05, "frac_above_delta": null}, "negative": {"updates": 1763, "mean_discrepancy": null, "mean_rate": 9.999999999999824e-05, "frac_above_delta": null}}, {"positive": {"updates": 3561, "mean_discrepancy": null, "mean_rate": 9.999999999999357e-05, "frac_above_delta": null}, "negative": {"updates": 2267, "mean_discrepancy": null, "mean_rate": 9.999999999999618e-05, "frac_above_delta": null}}, {"positive": {"updates": 1687, "mean_discrepancy": null, "mean_rate": 9.999999999999866e-05, "frac_above_delta": null}, "negative": {"updates": 1134, "mean_discrepancy": null, "mean_rate": 0.00010000000000000196, "frac_above_delta": null}}, {"positive": {"updates": 2559, "mean_discrepancy": null, "mean_rate": 9.999999999999537e-05, "frac_above_delta": null}, "negative": {"updates": 1649, "mean_discrepancy": null, "mean_rate": 9.999999999999888e-05, "frac_above_delta": null}}, {"positive": {"updates": 8374, "mean_discrepancy": null, "mean_rate": 9.999999999999094e-05, "frac_above_delta": null}, "negative": {"updates": 5487, "mean_discrepancy": null, "mean_rate": 9.999999999999195e-05, "frac_above_delta": null}}, {"positive": {"updates": 21413, "mean_discrepancy": null, "mean_rate": 0.00010000000000000441, "frac_above_delta": null}, "negative": {"updates": 14475, "mean_discrepancy": null, "mean_rate": 9.999999999999012e-05, "frac_above_delta": null}}, {"positive": {"updates": 24948, "mean_discrepancy": null, "mean_rate": 0.00010000000000003368, "frac_above_delta": null}, "negative": {"updates": 17184, "mean_discrepancy": null, "mean_rate": 9.999999999998995e-05, "frac_above_delta": null}}, {"positive": {"updates": 27842, "mean_discrepancy": null, "mean_rate": 0.00010000000000005211, "frac_above_delta": null}, "negative": {"updates": 18867, "mean_discrepancy": null, "mean_rate": 9.999999999998985e-05, "frac_above_delta": null}}, {"positive": {"updates": 3850, "mean_discrepancy": null, "mean_rate": 9.999999999999323e-05, "frac_above_delta": null}, "negative": {"updates": 2651, "mean_discrepancy": null, "mean_rate": 9.999999999999514e-05, "frac_above_delta": null}}, {"positive": {"updates": 6192, "mean_discrepancy": null, "mean_rate": 9.999999999999162e-05, "frac_above_delta": null}, "negative": {"updates": 4388, "mean_discrepancy": null, "mean_rate": 9.99999999999927e-05, "frac_above_delta": null}}, {"positive": {"updates": 9873, "mean_discrepancy": null, "mean_rate": 9.999999999999064e-05, "frac_above_delta": null}, "negative": {"updates": 6919, "mean_discrepancy": null, "mean_rate": 9.999999999999134e-05, "frac_above_delta": null}}, {"positive": {"updates": 15959, "mean_discrepancy": null, "mean_rate": 9.999999999999002e-05, "frac_above_delta": null}, "negative": {"updates": 11231, "mean_discrepancy": null, "mean_rate": 9.999999999999045e-05, "frac_above_delta": null}}, {"positive": {"updates": 6149, "mean_discrepancy": null, "mean_rate": 9.999999999999164e-05, "frac_above_delta": null}, "negative": {"updates": 4467, "mean_discrepancy": null, "mean_rate": 9.999999999999265e-05, "frac_above_delta": null}}]}}
+---- tda-decay accuracy on fmow continual stream: 21.38 | recovery@200: 20.53 | per round: [21.38] | 13.88 ms/image ----
+
+==== method: tda-adaptive (drift_tda_methods.main) ====
+Processing fmow dataset.
+
+Running dataset configurations:
+{'positive': {'enabled': True, 'shot_capacity': 3, 'alpha': 4.0, 'beta': 8.0}, 'negative': {'enabled': True, 'shot_capacity': 2, 'alpha': 0.117, 'beta': 1.0, 'entropy_threshold': {'lower': 0.2, 'upper': 0.5}, 'mask_threshold': {'lower': 0.03, 'upper': 1.0}}, 'retention': {'tda-decay': {'lam0': 0.0001}, 'tda-adaptive': {'lam0': 0.0001, 'kappa': 0.1, 'delta': 0.2, 'momentum': 0.9}, 'dota-decay': {'memory': 20000}, 'policy': 'tda-adaptive'}} 
+
+---- TDA's test accuracy: 0.00. ----
+
+---- TDA's test accuracy: 17.28. ----
+
+[segment 1/16] 2002 round 0: accuracy 17.76
+---- TDA's test accuracy: 18.29. ----
+
+---- TDA's test accuracy: 16.56. ----
+
+---- TDA's test accuracy: 16.75. ----
+
+[segment 2/16] 2003 round 0: accuracy 15.23
+---- TDA's test accuracy: 16.18. ----
+
+---- TDA's test accuracy: 16.01. ----
+
+[segment 3/16] 2004 round 0: accuracy 14.19
+---- TDA's test accuracy: 15.55. ----
+
+---- TDA's test accuracy: 15.46. ----
+
+---- TDA's test accuracy: 15.49. ----
+
+[segment 4/16] 2005 round 0: accuracy 15.30
+---- TDA's test accuracy: 15.70. ----
+
+---- TDA's test accuracy: 15.93. ----
+
+---- TDA's test accuracy: 16.23. ----
+
+[segment 5/16] 2006 round 0: accuracy 18.62
+---- TDA's test accuracy: 16.41. ----
+
+---- TDA's test accuracy: 16.71. ----
+
+[segment 6/16] 2007 round 0: accuracy 18.73
+---- TDA's test accuracy: 16.64. ----
+
+---- TDA's test accuracy: 16.76. ----
+
+---- TDA's test accuracy: 16.79. ----
+
+[segment 7/16] 2008 round 0: accuracy 17.43
+---- TDA's test accuracy: 16.95. ----
+
+---- TDA's test accuracy: 16.96. ----
+
+---- TDA's test accuracy: 16.98. ----
+
+---- TDA's test accuracy: 16.95. ----
+
+---- TDA's test accuracy: 17.11. ----
+
+---- TDA's test accuracy: 17.19. ----
+
+---- TDA's test accuracy: 17.20. ----
+
+---- TDA's test accuracy: 17.11. ----
+
+[segment 8/16] 2009 round 0: accuracy 17.90
+---- TDA's test accuracy: 17.19. ----
+
+---- TDA's test accuracy: 17.42. ----
+
+---- TDA's test accuracy: 17.54. ----
+
+---- TDA's test accuracy: 17.65. ----
+
+---- TDA's test accuracy: 17.68. ----
+
+---- TDA's test accuracy: 17.81. ----
+
+---- TDA's test accuracy: 17.82. ----
+
+---- TDA's test accuracy: 17.86. ----
+
+---- TDA's test accuracy: 17.88. ----
+
+---- TDA's test accuracy: 17.97. ----
+
+---- TDA's test accuracy: 17.99. ----
+
+---- TDA's test accuracy: 18.07. ----
+
+---- TDA's test accuracy: 18.10. ----
+
+---- TDA's test accuracy: 18.22. ----
+
+---- TDA's test accuracy: 18.25. ----
+
+---- TDA's test accuracy: 18.26. ----
+
+---- TDA's test accuracy: 18.31. ----
+
+---- TDA's test accuracy: 18.41. ----
+
+---- TDA's test accuracy: 18.49. ----
+
+---- TDA's test accuracy: 18.52. ----
+
+---- TDA's test accuracy: 18.56. ----
+
+[segment 9/16] 2010 round 0: accuracy 20.36
+---- TDA's test accuracy: 18.64. ----
+
+---- TDA's test accuracy: 18.77. ----
+
+---- TDA's test accuracy: 18.84. ----
+
+---- TDA's test accuracy: 18.91. ----
+
+---- TDA's test accuracy: 18.96. ----
+
+---- TDA's test accuracy: 19.01. ----
+
+---- TDA's test accuracy: 19.06. ----
+
+---- TDA's test accuracy: 19.15. ----
+
+---- TDA's test accuracy: 19.26. ----
+
+---- TDA's test accuracy: 19.34. ----
+
+---- TDA's test accuracy: 19.43. ----
+
+---- TDA's test accuracy: 19.50. ----
+
+---- TDA's test accuracy: 19.55. ----
+
+---- TDA's test accuracy: 19.57. ----
+
+---- TDA's test accuracy: 19.68. ----
+
+---- TDA's test accuracy: 19.78. ----
+
+---- TDA's test accuracy: 19.79. ----
+
+---- TDA's test accuracy: 19.91. ----
+
+---- TDA's test accuracy: 19.98. ----
+
+---- TDA's test accuracy: 20.05. ----
+
+---- TDA's test accuracy: 20.08. ----
+
+---- TDA's test accuracy: 20.15. ----
+
+---- TDA's test accuracy: 20.22. ----
+
+---- TDA's test accuracy: 20.25. ----
+
+---- TDA's test accuracy: 20.29. ----
+
+[segment 10/16] 2011 round 0: accuracy 23.50
+---- TDA's test accuracy: 20.31. ----
+
+---- TDA's test accuracy: 20.33. ----
+
+---- TDA's test accuracy: 20.33. ----
+
+---- TDA's test accuracy: 20.34. ----
+
+---- TDA's test accuracy: 20.35. ----
+
+---- TDA's test accuracy: 20.37. ----
+
+---- TDA's test accuracy: 20.42. ----
+
+---- TDA's test accuracy: 20.45. ----
+
+---- TDA's test accuracy: 20.47. ----
+
+---- TDA's test accuracy: 20.51. ----
+
+---- TDA's test accuracy: 20.50. ----
+
+---- TDA's test accuracy: 20.49. ----
+
+---- TDA's test accuracy: 20.51. ----
+
+---- TDA's test accuracy: 20.57. ----
+
+---- TDA's test accuracy: 20.58. ----
+
+---- TDA's test accuracy: 20.58. ----
+
+---- TDA's test accuracy: 20.57. ----
+
+---- TDA's test accuracy: 20.61. ----
+
+---- TDA's test accuracy: 20.64. ----
+
+---- TDA's test accuracy: 20.64. ----
+
+---- TDA's test accuracy: 20.65. ----
+
+---- TDA's test accuracy: 20.67. ----
+
+---- TDA's test accuracy: 20.71. ----
+
+---- TDA's test accuracy: 20.72. ----
+
+---- TDA's test accuracy: 20.72. ----
+
+---- TDA's test accuracy: 20.75. ----
+
+---- TDA's test accuracy: 20.78. ----
+
+---- TDA's test accuracy: 20.81. ----
+
+[segment 11/16] 2012 round 0: accuracy 22.12
+---- TDA's test accuracy: 20.83. ----
+
+---- TDA's test accuracy: 20.85. ----
+
+---- TDA's test accuracy: 20.87. ----
+
+---- TDA's test accuracy: 20.89. ----
+
+[segment 12/16] 2013 round 0: accuracy 23.09
+---- TDA's test accuracy: 20.91. ----
+
+---- TDA's test accuracy: 20.92. ----
+
+---- TDA's test accuracy: 20.94. ----
+
+---- TDA's test accuracy: 20.95. ----
+
+---- TDA's test accuracy: 20.97. ----
+
+---- TDA's test accuracy: 20.98. ----
+
+[segment 13/16] 2014 round 0: accuracy 22.51
+---- TDA's test accuracy: 21.00. ----
+
+---- TDA's test accuracy: 21.00. ----
+
+---- TDA's test accuracy: 21.02. ----
+
+---- TDA's test accuracy: 21.04. ----
+
+---- TDA's test accuracy: 21.04. ----
+
+---- TDA's test accuracy: 21.06. ----
+
+---- TDA's test accuracy: 21.07. ----
+
+---- TDA's test accuracy: 21.07. ----
+
+---- TDA's test accuracy: 21.07. ----
+
+---- TDA's test accuracy: 21.10. ----
+
+[segment 14/16] 2015 round 0: accuracy 22.45
+---- TDA's test accuracy: 21.12. ----
+
+---- TDA's test accuracy: 21.13. ----
+
+---- TDA's test accuracy: 21.15. ----
+
+---- TDA's test accuracy: 21.15. ----
+
+---- TDA's test accuracy: 21.15. ----
+
+---- TDA's test accuracy: 21.16. ----
+
+---- TDA's test accuracy: 21.19. ----
+
+---- TDA's test accuracy: 21.21. ----
+
+---- TDA's test accuracy: 21.22. ----
+
+---- TDA's test accuracy: 21.24. ----
+
+---- TDA's test accuracy: 21.26. ----
+
+---- TDA's test accuracy: 21.26. ----
+
+---- TDA's test accuracy: 21.28. ----
+
+---- TDA's test accuracy: 21.31. ----
+
+---- TDA's test accuracy: 21.34. ----
+
+---- TDA's test accuracy: 21.35. ----
+
+[segment 15/16] 2016 round 0: accuracy 23.20
+---- TDA's test accuracy: 21.36. ----
+
+---- TDA's test accuracy: 21.35. ----
+
+---- TDA's test accuracy: 21.37. ----
+
+---- TDA's test accuracy: 21.38. ----
+
+---- TDA's test accuracy: 21.40. ----
+
+---- TDA's test accuracy: 21.39. ----
+
+[segment 16/16] 2017 round 0: accuracy 21.91
+---- TDA's test accuracy: 21.38. ----
+
+fmow results (tda-adaptive): {'accuracy': 21.38239611562782, 'recovery': 20.533333333333335}
+fmow diagnostics (tda-adaptive): {'per_round': [21.38239611562782], 'per_segment': [17.76142932212296, 15.22504892367906, 14.18546365914787, 15.30324400564175, 18.618365627632688, 18.731475992886782, 17.42868307932786, 17.90064485311679, 20.356792602624573, 23.500881834215168, 22.12484735292005, 23.09090909090909, 22.512919896640827, 22.445052162463284, 23.196942164296008, 21.906000975768418], 'acc_series': [18.6, 16.0, 17.8, 20.8, 12.8, 13.4, 15.8, 18.8, 13.0, 14.799999999999999, 15.0, 15.4, 11.4, 14.2, 16.2, 13.200000000000001, 14.799999999999999, 16.8, 17.0, 18.2, 18.2, 18.4, 20.200000000000003, 18.8, 18.4, 18.8, 22.6, 18.6, 15.2, 16.0, 18.6, 18.4, 18.0, 16.8, 17.599999999999998, 21.4, 16.2, 18.2, 16.8, 18.2, 16.0, 16.400000000000002, 21.2, 20.0, 20.599999999999998, 17.2, 17.2, 17.8, 15.4, 14.2, 19.8, 18.8, 22.400000000000002, 24.2, 17.8, 23.599999999999998, 21.4, 20.200000000000003, 17.0, 20.200000000000003, 21.2, 22.2, 15.8, 20.200000000000003, 18.2, 20.200000000000003, 17.4, 20.200000000000003, 21.2, 20.8, 18.6, 18.4, 19.6, 22.0, 20.4, 18.6, 22.8, 22.2, 19.0, 20.0, 19.2, 18.0, 19.2, 21.6, 22.400000000000002, 23.0, 22.6, 21.0, 17.599999999999998, 22.8, 20.0, 20.599999999999998, 20.0, 24.0, 27.6, 22.8, 20.0, 24.2, 21.2, 23.400000000000002, 23.599999999999998, 19.6, 22.2, 20.0, 21.4, 22.2, 24.6, 24.0, 26.6, 23.200000000000003, 26.6, 21.6, 25.2, 22.8, 26.8, 21.0, 21.0, 23.200000000000003, 21.8, 20.599999999999998, 23.400000000000002, 28.199999999999996, 27.800000000000004, 24.0, 22.400000000000002, 19.400000000000002, 27.0, 27.6, 25.6, 23.400000000000002, 25.0, 23.0, 22.400000000000002, 22.8, 22.400000000000002, 27.200000000000003, 26.400000000000002, 23.400000000000002, 24.0, 20.8, 23.599999999999998, 22.2, 22.6, 21.6, 20.8, 22.0, 20.599999999999998, 20.0, 22.0, 20.0, 21.8, 21.2, 20.200000000000003, 22.400000000000002, 24.4, 24.6, 23.0, 22.6, 22.2, 22.400000000000002, 25.6, 21.0, 18.6, 20.599999999999998, 19.6, 21.0, 19.400000000000002, 24.2, 25.0, 26.8, 21.4, 21.0, 22.2, 18.2, 21.2, 19.8, 24.2, 23.400000000000002, 23.400000000000002, 22.400000000000002, 20.8, 20.4, 21.0, 23.200000000000003, 21.6, 22.8, 21.2, 27.6, 23.400000000000002, 19.6, 21.4, 21.2, 24.6, 22.6, 20.8, 25.8, 21.6, 25.8, 23.0, 24.2, 22.2, 22.8, 23.799999999999997, 21.0, 24.8, 22.6, 22.6, 22.400000000000002, 21.8, 21.2, 21.4, 25.8, 23.200000000000003, 20.599999999999998, 20.8, 25.4, 23.0, 21.6, 22.400000000000002, 23.400000000000002, 22.0, 19.8, 21.4, 25.0, 23.200000000000003, 23.799999999999997, 22.2, 20.200000000000003, 21.2, 24.2, 20.0, 25.0, 21.2, 21.4, 19.8, 22.0, 24.8, 25.6, 23.0, 23.200000000000003, 21.6, 23.200000000000003, 26.0, 21.2, 21.0, 20.599999999999998, 22.2, 20.8, 22.6, 22.8, 25.6, 24.6, 23.200000000000003, 22.0, 23.0, 22.8, 22.8, 26.400000000000002, 24.8, 22.6, 19.6, 23.200000000000003, 23.0, 23.200000000000003, 26.6, 24.2, 26.8, 23.200000000000003, 21.0, 25.0, 24.2, 20.8, 22.400000000000002, 19.2, 25.0, 21.2, 23.599999999999998, 23.599999999999998, 24.6, 22.0, 20.8, 20.0, 18.4, 23.97959183673469], 'stale_cache': 0.14622866654678118, 'retention': [{'positive': {'updates': 1903, 'mean_discrepancy': 0.04128873702168026, 'mean_rate': 9.999999999999757e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 1203, 'mean_discrepancy': 0.052212626410838674, 'mean_rate': 0.00010000000000000201, 'frac_above_delta': 0.0}}, {'positive': {'updates': 2555, 'mean_discrepancy': 0.04667375274367062, 'mean_rate': 9.999999999999537e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 1557, 'mean_discrepancy': 0.049699285854187696, 'mean_rate': 9.999999999999946e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 1995, 'mean_discrepancy': 0.04683289599597902, 'mean_rate': 9.999999999999717e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 1213, 'mean_discrepancy': 0.052034623644515096, 'mean_rate': 0.00010000000000000202, 'frac_above_delta': 0.0}}, {'positive': {'updates': 2836, 'mean_discrepancy': 0.04543557613877887, 'mean_rate': 9.999999999999475e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 1763, 'mean_discrepancy': 0.051557869243134984, 'mean_rate': 9.999999999999824e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 3561, 'mean_discrepancy': 0.045508465549979976, 'mean_rate': 9.999999999999357e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 2267, 'mean_discrepancy': 0.05139653836255774, 'mean_rate': 9.999999999999618e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 1687, 'mean_discrepancy': 0.04593194114010081, 'mean_rate': 9.999999999999866e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 1134, 'mean_discrepancy': 0.05195818549741513, 'mean_rate': 0.0001001126054733538, 'frac_above_delta': 0.001763668430335097}}, {'positive': {'updates': 2559, 'mean_discrepancy': 0.047008171007939734, 'mean_rate': 9.999999999999537e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 1649, 'mean_discrepancy': 0.051825960236220305, 'mean_rate': 9.999999999999888e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 8374, 'mean_discrepancy': 0.04826428484085325, 'mean_rate': 9.999999999999094e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 5487, 'mean_discrepancy': 0.052966376362938425, 'mean_rate': 9.999999999999195e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 21413, 'mean_discrepancy': 0.05065273486186693, 'mean_rate': 0.00010000000000000441, 'frac_above_delta': 0.0}, 'negative': {'updates': 14475, 'mean_discrepancy': 0.05416163169452357, 'mean_rate': 9.999999999999012e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 24948, 'mean_discrepancy': 0.04822415758759925, 'mean_rate': 0.00010000000000003368, 'frac_above_delta': 0.0}, 'negative': {'updates': 17184, 'mean_discrepancy': 0.05322345540107851, 'mean_rate': 9.999999999998995e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 27842, 'mean_discrepancy': 0.04797310177197993, 'mean_rate': 0.00010000000000005211, 'frac_above_delta': 0.0}, 'negative': {'updates': 18867, 'mean_discrepancy': 0.05388005195440154, 'mean_rate': 9.999999999998985e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 3850, 'mean_discrepancy': 0.04951277002111658, 'mean_rate': 9.999999999999323e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 2651, 'mean_discrepancy': 0.052132669978211935, 'mean_rate': 9.999999999999514e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 6192, 'mean_discrepancy': 0.05014577886277391, 'mean_rate': 9.999999999999162e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 4388, 'mean_discrepancy': 0.0542741855139502, 'mean_rate': 9.99999999999927e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 9873, 'mean_discrepancy': 0.04941094163750535, 'mean_rate': 9.999999999999064e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 6919, 'mean_discrepancy': 0.05365192777315546, 'mean_rate': 0.0001003880020303608, 'frac_above_delta': 0.00014452955629426219}}, {'positive': {'updates': 15959, 'mean_discrepancy': 0.04604418201624014, 'mean_rate': 9.999999999999002e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 11231, 'mean_discrepancy': 0.052582094526261176, 'mean_rate': 9.999999999999045e-05, 'frac_above_delta': 0.0}}, {'positive': {'updates': 6149, 'mean_discrepancy': 0.04769342795564481, 'mean_rate': 9.999999999999164e-05, 'frac_above_delta': 0.0}, 'negative': {'updates': 4467, 'mean_discrepancy': 0.054525541463953976, 'mean_rate': 0.00010040400447208508, 'frac_above_delta': 0.000671591672263264}}], 'timing': {'seconds': 2076.6586961909998, 'ms_per_image': 14.655732668466293}}
+run record: {"dataset": "fmow", "method": "tda-adaptive", "variant": "tda-adaptive", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 0, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 1, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"positive": {"enabled": true, "shot_capacity": 3, "alpha": 4.0, "beta": 8.0}, "negative": {"enabled": true, "shot_capacity": 2, "alpha": 0.117, "beta": 1.0, "entropy_threshold": {"lower": 0.2, "upper": 0.5}, "mask_threshold": {"lower": 0.03, "upper": 1.0}}, "retention": {"tda-decay": {"lam0": 0.0001}, "tda-adaptive": {"lam0": 0.0001, "kappa": 0.1, "delta": 0.2, "momentum": 0.9}, "dota-decay": {"memory": 20000}, "policy": "tda-adaptive"}}, "sample_sha256": "3e6c05446d65830e3d28bd6d0e159e9dd3e854525dac80db0c206c5eea166468", "stream_sha256": "4239199e91978f345c428bea9a3b008857feeb19cc6a3d55551aeab062d2669a", "original_count": 141696, "presentations": 141696, "accuracy": 21.38239611562782, "recovery": 20.533333333333335, "timing": {"seconds": 2076.6586961909998, "ms_per_image": 14.655732668466293}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [21.38239611562782], "per_segment": [17.76142932212296, 15.22504892367906, 14.18546365914787, 15.30324400564175, 18.618365627632688, 18.731475992886782, 17.42868307932786, 17.90064485311679, 20.356792602624573, 23.500881834215168, 22.12484735292005, 23.09090909090909, 22.512919896640827, 22.445052162463284, 23.196942164296008, 21.906000975768418], "acc_series": [18.6, 16.0, 17.8, 20.8, 12.8, 13.4, 15.8, 18.8, 13.0, 14.799999999999999, 15.0, 15.4, 11.4, 14.2, 16.2, 13.200000000000001, 14.799999999999999, 16.8, 17.0, 18.2, 18.2, 18.4, 20.200000000000003, 18.8, 18.4, 18.8, 22.6, 18.6, 15.2, 16.0, 18.6, 18.4, 18.0, 16.8, 17.599999999999998, 21.4, 16.2, 18.2, 16.8, 18.2, 16.0, 16.400000000000002, 21.2, 20.0, 20.599999999999998, 17.2, 17.2, 17.8, 15.4, 14.2, 19.8, 18.8, 22.400000000000002, 24.2, 17.8, 23.599999999999998, 21.4, 20.200000000000003, 17.0, 20.200000000000003, 21.2, 22.2, 15.8, 20.200000000000003, 18.2, 20.200000000000003, 17.4, 20.200000000000003, 21.2, 20.8, 18.6, 18.4, 19.6, 22.0, 20.4, 18.6, 22.8, 22.2, 19.0, 20.0, 19.2, 18.0, 19.2, 21.6, 22.400000000000002, 23.0, 22.6, 21.0, 17.599999999999998, 22.8, 20.0, 20.599999999999998, 20.0, 24.0, 27.6, 22.8, 20.0, 24.2, 21.2, 23.400000000000002, 23.599999999999998, 19.6, 22.2, 20.0, 21.4, 22.2, 24.6, 24.0, 26.6, 23.200000000000003, 26.6, 21.6, 25.2, 22.8, 26.8, 21.0, 21.0, 23.200000000000003, 21.8, 20.599999999999998, 23.400000000000002, 28.199999999999996, 27.800000000000004, 24.0, 22.400000000000002, 19.400000000000002, 27.0, 27.6, 25.6, 23.400000000000002, 25.0, 23.0, 22.400000000000002, 22.8, 22.400000000000002, 27.200000000000003, 26.400000000000002, 23.400000000000002, 24.0, 20.8, 23.599999999999998, 22.2, 22.6, 21.6, 20.8, 22.0, 20.599999999999998, 20.0, 22.0, 20.0, 21.8, 21.2, 20.200000000000003, 22.400000000000002, 24.4, 24.6, 23.0, 22.6, 22.2, 22.400000000000002, 25.6, 21.0, 18.6, 20.599999999999998, 19.6, 21.0, 19.400000000000002, 24.2, 25.0, 26.8, 21.4, 21.0, 22.2, 18.2, 21.2, 19.8, 24.2, 23.400000000000002, 23.400000000000002, 22.400000000000002, 20.8, 20.4, 21.0, 23.200000000000003, 21.6, 22.8, 21.2, 27.6, 23.400000000000002, 19.6, 21.4, 21.2, 24.6, 22.6, 20.8, 25.8, 21.6, 25.8, 23.0, 24.2, 22.2, 22.8, 23.799999999999997, 21.0, 24.8, 22.6, 22.6, 22.400000000000002, 21.8, 21.2, 21.4, 25.8, 23.200000000000003, 20.599999999999998, 20.8, 25.4, 23.0, 21.6, 22.400000000000002, 23.400000000000002, 22.0, 19.8, 21.4, 25.0, 23.200000000000003, 23.799999999999997, 22.2, 20.200000000000003, 21.2, 24.2, 20.0, 25.0, 21.2, 21.4, 19.8, 22.0, 24.8, 25.6, 23.0, 23.200000000000003, 21.6, 23.200000000000003, 26.0, 21.2, 21.0, 20.599999999999998, 22.2, 20.8, 22.6, 22.8, 25.6, 24.6, 23.200000000000003, 22.0, 23.0, 22.8, 22.8, 26.400000000000002, 24.8, 22.6, 19.6, 23.200000000000003, 23.0, 23.200000000000003, 26.6, 24.2, 26.8, 23.200000000000003, 21.0, 25.0, 24.2, 20.8, 22.400000000000002, 19.2, 25.0, 21.2, 23.599999999999998, 23.599999999999998, 24.6, 22.0, 20.8, 20.0, 18.4, 23.97959183673469], "stale_cache": 0.14622866654678118, "retention": [{"positive": {"updates": 1903, "mean_discrepancy": 0.04128873702168026, "mean_rate": 9.999999999999757e-05, "frac_above_delta": 0.0}, "negative": {"updates": 1203, "mean_discrepancy": 0.052212626410838674, "mean_rate": 0.00010000000000000201, "frac_above_delta": 0.0}}, {"positive": {"updates": 2555, "mean_discrepancy": 0.04667375274367062, "mean_rate": 9.999999999999537e-05, "frac_above_delta": 0.0}, "negative": {"updates": 1557, "mean_discrepancy": 0.049699285854187696, "mean_rate": 9.999999999999946e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 1995, "mean_discrepancy": 0.04683289599597902, "mean_rate": 9.999999999999717e-05, "frac_above_delta": 0.0}, "negative": {"updates": 1213, "mean_discrepancy": 0.052034623644515096, "mean_rate": 0.00010000000000000202, "frac_above_delta": 0.0}}, {"positive": {"updates": 2836, "mean_discrepancy": 0.04543557613877887, "mean_rate": 9.999999999999475e-05, "frac_above_delta": 0.0}, "negative": {"updates": 1763, "mean_discrepancy": 0.051557869243134984, "mean_rate": 9.999999999999824e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 3561, "mean_discrepancy": 0.045508465549979976, "mean_rate": 9.999999999999357e-05, "frac_above_delta": 0.0}, "negative": {"updates": 2267, "mean_discrepancy": 0.05139653836255774, "mean_rate": 9.999999999999618e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 1687, "mean_discrepancy": 0.04593194114010081, "mean_rate": 9.999999999999866e-05, "frac_above_delta": 0.0}, "negative": {"updates": 1134, "mean_discrepancy": 0.05195818549741513, "mean_rate": 0.0001001126054733538, "frac_above_delta": 0.001763668430335097}}, {"positive": {"updates": 2559, "mean_discrepancy": 0.047008171007939734, "mean_rate": 9.999999999999537e-05, "frac_above_delta": 0.0}, "negative": {"updates": 1649, "mean_discrepancy": 0.051825960236220305, "mean_rate": 9.999999999999888e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 8374, "mean_discrepancy": 0.04826428484085325, "mean_rate": 9.999999999999094e-05, "frac_above_delta": 0.0}, "negative": {"updates": 5487, "mean_discrepancy": 0.052966376362938425, "mean_rate": 9.999999999999195e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 21413, "mean_discrepancy": 0.05065273486186693, "mean_rate": 0.00010000000000000441, "frac_above_delta": 0.0}, "negative": {"updates": 14475, "mean_discrepancy": 0.05416163169452357, "mean_rate": 9.999999999999012e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 24948, "mean_discrepancy": 0.04822415758759925, "mean_rate": 0.00010000000000003368, "frac_above_delta": 0.0}, "negative": {"updates": 17184, "mean_discrepancy": 0.05322345540107851, "mean_rate": 9.999999999998995e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 27842, "mean_discrepancy": 0.04797310177197993, "mean_rate": 0.00010000000000005211, "frac_above_delta": 0.0}, "negative": {"updates": 18867, "mean_discrepancy": 0.05388005195440154, "mean_rate": 9.999999999998985e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 3850, "mean_discrepancy": 0.04951277002111658, "mean_rate": 9.999999999999323e-05, "frac_above_delta": 0.0}, "negative": {"updates": 2651, "mean_discrepancy": 0.052132669978211935, "mean_rate": 9.999999999999514e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 6192, "mean_discrepancy": 0.05014577886277391, "mean_rate": 9.999999999999162e-05, "frac_above_delta": 0.0}, "negative": {"updates": 4388, "mean_discrepancy": 0.0542741855139502, "mean_rate": 9.99999999999927e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 9873, "mean_discrepancy": 0.04941094163750535, "mean_rate": 9.999999999999064e-05, "frac_above_delta": 0.0}, "negative": {"updates": 6919, "mean_discrepancy": 0.05365192777315546, "mean_rate": 0.0001003880020303608, "frac_above_delta": 0.00014452955629426219}}, {"positive": {"updates": 15959, "mean_discrepancy": 0.04604418201624014, "mean_rate": 9.999999999999002e-05, "frac_above_delta": 0.0}, "negative": {"updates": 11231, "mean_discrepancy": 0.052582094526261176, "mean_rate": 9.999999999999045e-05, "frac_above_delta": 0.0}}, {"positive": {"updates": 6149, "mean_discrepancy": 0.04769342795564481, "mean_rate": 9.999999999999164e-05, "frac_above_delta": 0.0}, "negative": {"updates": 4467, "mean_discrepancy": 0.054525541463953976, "mean_rate": 0.00010040400447208508, "frac_above_delta": 0.000671591672263264}}]}}
+---- tda-adaptive accuracy on fmow continual stream: 21.38 | recovery@200: 20.53 | per round: [21.38] | 14.66 ms/image ----
+
+==== method: dota (dota.main) ====
+2026-11-22 13:58:31,166 Processing fmow dataset.
+2026-11-22 13:58:31,174 
+Running dataset configurations:
+2026-11-22 13:58:31,174 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 3, 'rho': 0.05}
+2026-11-22 13:58:50,515 Last 1000 samples' accuracies - Fusion: 16.50% | Overall accuracies - Fusion: 16.50% 
+[segment 1/16] 2002 round 0: accuracy 16.92
+2026-11-22 13:59:08,220 Last 1000 samples' accuracies - Fusion: 17.90% | Overall accuracies - Fusion: 17.20% 
+2026-11-22 13:59:25,992 Last 1000 samples' accuracies - Fusion: 14.30% | Overall accuracies - Fusion: 16.23% 
+2026-11-22 13:59:43,580 Last 1000 samples' accuracies - Fusion: 17.40% | Overall accuracies - Fusion: 16.52% 
+[segment 2/16] 2003 round 0: accuracy 15.54
+2026-11-22 14:00:01,361 Last 1000 samples' accuracies - Fusion: 14.40% | Overall accuracies - Fusion: 16.10% 
+2026-11-22 14:00:19,072 Last 1000 samples' accuracies - Fusion: 15.70% | Overall accuracies - Fusion: 16.03% 
+[segment 3/16] 2004 round 0: accuracy 15.24
+2026-11-22 14:00:36,835 Last 1000 samples' accuracies - Fusion: 15.50% | Overall accuracies - Fusion: 15.96% 
+2026-11-22 14:00:54,415 Last 1000 samples' accuracies - Fusion: 17.10% | Overall accuracies - Fusion: 16.10% 
+2026-11-22 14:01:12,597 Last 1000 samples' accuracies - Fusion: 17.30% | Overall accuracies - Fusion: 16.23% 
+[segment 4/16] 2005 round 0: accuracy 17.28
+2026-11-22 14:01:30,160 Last 1000 samples' accuracies - Fusion: 18.20% | Overall accuracies - Fusion: 16.43% 
+2026-11-22 14:01:48,204 Last 1000 samples' accuracies - Fusion: 20.00% | Overall accuracies - Fusion: 16.75% 
+2026-11-22 14:02:05,841 Last 1000 samples' accuracies - Fusion: 20.60% | Overall accuracies - Fusion: 17.07% 
+[segment 5/16] 2006 round 0: accuracy 19.80
+2026-11-22 14:02:23,757 Last 1000 samples' accuracies - Fusion: 19.90% | Overall accuracies - Fusion: 17.29% 
+2026-11-22 14:02:41,996 Last 1000 samples' accuracies - Fusion: 21.00% | Overall accuracies - Fusion: 17.56% 
+[segment 6/16] 2007 round 0: accuracy 20.21
+2026-11-22 14:02:59,695 Last 1000 samples' accuracies - Fusion: 17.60% | Overall accuracies - Fusion: 17.56% 
+2026-11-22 14:03:17,515 Last 1000 samples' accuracies - Fusion: 20.80% | Overall accuracies - Fusion: 17.76% 
+2026-11-22 14:03:35,090 Last 1000 samples' accuracies - Fusion: 19.40% | Overall accuracies - Fusion: 17.86% 
+[segment 7/16] 2008 round 0: accuracy 19.27
+2026-11-22 14:03:52,990 Last 1000 samples' accuracies - Fusion: 21.80% | Overall accuracies - Fusion: 18.08% 
+2026-11-22 14:04:10,582 Last 1000 samples' accuracies - Fusion: 19.10% | Overall accuracies - Fusion: 18.13% 
+2026-11-22 14:04:28,454 Last 1000 samples' accuracies - Fusion: 20.10% | Overall accuracies - Fusion: 18.23% 
+2026-11-22 14:04:46,090 Last 1000 samples' accuracies - Fusion: 18.80% | Overall accuracies - Fusion: 18.26% 
+2026-11-22 14:05:04,187 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 18.48% 
+2026-11-22 14:05:21,945 Last 1000 samples' accuracies - Fusion: 21.00% | Overall accuracies - Fusion: 18.59% 
+2026-11-22 14:05:39,939 Last 1000 samples' accuracies - Fusion: 19.60% | Overall accuracies - Fusion: 18.63% 
+2026-11-22 14:05:57,661 Last 1000 samples' accuracies - Fusion: 18.50% | Overall accuracies - Fusion: 18.62% 
+[segment 8/16] 2009 round 0: accuracy 20.44
+2026-11-22 14:06:15,602 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 18.78% 
+2026-11-22 14:06:33,294 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 18.94% 
+2026-11-22 14:06:51,233 Last 1000 samples' accuracies - Fusion: 22.80% | Overall accuracies - Fusion: 19.08% 
+2026-11-22 14:07:09,274 Last 1000 samples' accuracies - Fusion: 21.70% | Overall accuracies - Fusion: 19.17% 
+2026-11-22 14:07:26,832 Last 1000 samples' accuracies - Fusion: 20.80% | Overall accuracies - Fusion: 19.22% 
+2026-11-22 14:07:44,759 Last 1000 samples' accuracies - Fusion: 23.40% | Overall accuracies - Fusion: 19.36% 
+2026-11-22 14:08:02,563 Last 1000 samples' accuracies - Fusion: 21.70% | Overall accuracies - Fusion: 19.43% 
+2026-11-22 14:08:20,576 Last 1000 samples' accuracies - Fusion: 24.00% | Overall accuracies - Fusion: 19.57% 
+2026-11-22 14:08:38,403 Last 1000 samples' accuracies - Fusion: 23.90% | Overall accuracies - Fusion: 19.70% 
+2026-11-22 14:08:56,267 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 19.78% 
+2026-11-22 14:09:13,868 Last 1000 samples' accuracies - Fusion: 22.20% | Overall accuracies - Fusion: 19.85% 
+2026-11-22 14:09:31,702 Last 1000 samples' accuracies - Fusion: 23.60% | Overall accuracies - Fusion: 19.95% 
+2026-11-22 14:09:49,389 Last 1000 samples' accuracies - Fusion: 22.40% | Overall accuracies - Fusion: 20.02% 
+2026-11-22 14:10:07,296 Last 1000 samples' accuracies - Fusion: 23.50% | Overall accuracies - Fusion: 20.11% 
+2026-11-22 14:10:24,941 Last 1000 samples' accuracies - Fusion: 20.50% | Overall accuracies - Fusion: 20.11% 
+2026-11-22 14:10:42,880 Last 1000 samples' accuracies - Fusion: 21.20% | Overall accuracies - Fusion: 20.14% 
+2026-11-22 14:11:00,544 Last 1000 samples' accuracies - Fusion: 22.10% | Overall accuracies - Fusion: 20.19% 
+2026-11-22 14:11:18,526 Last 1000 samples' accuracies - Fusion: 21.50% | Overall accuracies - Fusion: 20.22% 
+2026-11-22 14:11:36,491 Last 1000 samples' accuracies - Fusion: 23.80% | Overall accuracies - Fusion: 20.30% 
+2026-11-22 14:11:54,091 Last 1000 samples' accuracies - Fusion: 21.90% | Overall accuracies - Fusion: 20.34% 
+2026-11-22 14:12:12,061 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 20.40% 
+[segment 9/16] 2010 round 0: accuracy 22.51
+2026-11-22 14:12:29,464 Last 1000 samples' accuracies - Fusion: 24.00% | Overall accuracies - Fusion: 20.47% 
+2026-11-22 14:12:47,312 Last 1000 samples' accuracies - Fusion: 27.80% | Overall accuracies - Fusion: 20.62% 
+2026-11-22 14:13:05,011 Last 1000 samples' accuracies - Fusion: 22.80% | Overall accuracies - Fusion: 20.67% 
+2026-11-22 14:13:22,964 Last 1000 samples' accuracies - Fusion: 25.70% | Overall accuracies - Fusion: 20.77% 
+2026-11-22 14:13:40,575 Last 1000 samples' accuracies - Fusion: 25.30% | Overall accuracies - Fusion: 20.86% 
+2026-11-22 14:13:58,458 Last 1000 samples' accuracies - Fusion: 24.30% | Overall accuracies - Fusion: 20.93% 
+2026-11-22 14:14:16,101 Last 1000 samples' accuracies - Fusion: 22.80% | Overall accuracies - Fusion: 20.96% 
+2026-11-22 14:14:34,093 Last 1000 samples' accuracies - Fusion: 27.00% | Overall accuracies - Fusion: 21.07% 
+2026-11-22 14:14:51,890 Last 1000 samples' accuracies - Fusion: 25.70% | Overall accuracies - Fusion: 21.16% 
+2026-11-22 14:15:10,048 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 21.22% 
+2026-11-22 14:15:27,776 Last 1000 samples' accuracies - Fusion: 24.90% | Overall accuracies - Fusion: 21.29% 
+2026-11-22 14:15:45,843 Last 1000 samples' accuracies - Fusion: 26.80% | Overall accuracies - Fusion: 21.38% 
+2026-11-22 14:16:03,871 Last 1000 samples' accuracies - Fusion: 25.60% | Overall accuracies - Fusion: 21.45% 
+2026-11-22 14:16:21,771 Last 1000 samples' accuracies - Fusion: 25.30% | Overall accuracies - Fusion: 21.52% 
+2026-11-22 14:16:39,913 Last 1000 samples' accuracies - Fusion: 25.20% | Overall accuracies - Fusion: 21.58% 
+2026-11-22 14:16:57,560 Last 1000 samples' accuracies - Fusion: 26.60% | Overall accuracies - Fusion: 21.66% 
+2026-11-22 14:17:15,636 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 21.67% 
+2026-11-22 14:17:33,347 Last 1000 samples' accuracies - Fusion: 27.20% | Overall accuracies - Fusion: 21.76% 
+2026-11-22 14:17:51,496 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 21.81% 
+2026-11-22 14:18:09,467 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 21.83% 
+2026-11-22 14:18:27,448 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 21.87% 
+2026-11-22 14:18:45,287 Last 1000 samples' accuracies - Fusion: 24.30% | Overall accuracies - Fusion: 21.91% 
+2026-11-22 14:19:03,410 Last 1000 samples' accuracies - Fusion: 26.20% | Overall accuracies - Fusion: 21.97% 
+2026-11-22 14:19:21,113 Last 1000 samples' accuracies - Fusion: 24.50% | Overall accuracies - Fusion: 22.01% 
+2026-11-22 14:19:39,023 Last 1000 samples' accuracies - Fusion: 26.20% | Overall accuracies - Fusion: 22.06% 
+[segment 10/16] 2011 round 0: accuracy 25.23
+2026-11-22 14:19:56,802 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 22.10% 
+2026-11-22 14:20:14,819 Last 1000 samples' accuracies - Fusion: 22.90% | Overall accuracies - Fusion: 22.11% 
+2026-11-22 14:20:32,756 Last 1000 samples' accuracies - Fusion: 23.00% | Overall accuracies - Fusion: 22.13% 
+2026-11-22 14:20:50,480 Last 1000 samples' accuracies - Fusion: 22.00% | Overall accuracies - Fusion: 22.12% 
+2026-11-22 14:21:08,584 Last 1000 samples' accuracies - Fusion: 23.40% | Overall accuracies - Fusion: 22.14% 
+2026-11-22 14:21:26,338 Last 1000 samples' accuracies - Fusion: 23.80% | Overall accuracies - Fusion: 22.16% 
+2026-11-22 14:21:44,343 Last 1000 samples' accuracies - Fusion: 25.70% | Overall accuracies - Fusion: 22.21% 
+2026-11-22 14:22:02,027 Last 1000 samples' accuracies - Fusion: 24.90% | Overall accuracies - Fusion: 22.24% 
+2026-11-22 14:22:20,088 Last 1000 samples' accuracies - Fusion: 24.60% | Overall accuracies - Fusion: 22.27% 
+2026-11-22 14:22:37,718 Last 1000 samples' accuracies - Fusion: 26.40% | Overall accuracies - Fusion: 22.32% 
+2026-11-22 14:22:55,607 Last 1000 samples' accuracies - Fusion: 21.60% | Overall accuracies - Fusion: 22.31% 
+2026-11-22 14:23:13,312 Last 1000 samples' accuracies - Fusion: 23.20% | Overall accuracies - Fusion: 22.32% 
+2026-11-22 14:23:31,384 Last 1000 samples' accuracies - Fusion: 23.90% | Overall accuracies - Fusion: 22.34% 
+2026-11-22 14:23:49,000 Last 1000 samples' accuracies - Fusion: 26.10% | Overall accuracies - Fusion: 22.39% 
+2026-11-22 14:24:06,774 Last 1000 samples' accuracies - Fusion: 23.80% | Overall accuracies - Fusion: 22.40% 
+2026-11-22 14:24:24,328 Last 1000 samples' accuracies - Fusion: 21.40% | Overall accuracies - Fusion: 22.39% 
+2026-11-22 14:24:42,165 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 22.40% 
+2026-11-22 14:24:59,694 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 22.42% 
+2026-11-22 14:25:17,540 Last 1000 samples' accuracies - Fusion: 25.30% | Overall accuracies - Fusion: 22.45% 
+2026-11-22 14:25:35,141 Last 1000 samples' accuracies - Fusion: 22.90% | Overall accuracies - Fusion: 22.46% 
+2026-11-22 14:25:52,972 Last 1000 samples' accuracies - Fusion: 24.50% | Overall accuracies - Fusion: 22.48% 
+2026-11-22 14:26:10,835 Last 1000 samples' accuracies - Fusion: 23.90% | Overall accuracies - Fusion: 22.50% 
+2026-11-22 14:26:28,341 Last 1000 samples' accuracies - Fusion: 25.90% | Overall accuracies - Fusion: 22.53% 
+2026-11-22 14:26:46,026 Last 1000 samples' accuracies - Fusion: 22.30% | Overall accuracies - Fusion: 22.53% 
+2026-11-22 14:27:03,618 Last 1000 samples' accuracies - Fusion: 21.80% | Overall accuracies - Fusion: 22.52% 
+2026-11-22 14:27:21,385 Last 1000 samples' accuracies - Fusion: 26.20% | Overall accuracies - Fusion: 22.56% 
+2026-11-22 14:27:38,776 Last 1000 samples' accuracies - Fusion: 27.50% | Overall accuracies - Fusion: 22.61% 
+2026-11-22 14:27:56,531 Last 1000 samples' accuracies - Fusion: 24.50% | Overall accuracies - Fusion: 22.63% 
+[segment 11/16] 2012 round 0: accuracy 24.04
+2026-11-22 14:28:13,971 Last 1000 samples' accuracies - Fusion: 26.10% | Overall accuracies - Fusion: 22.66% 
+2026-11-22 14:28:31,618 Last 1000 samples' accuracies - Fusion: 26.50% | Overall accuracies - Fusion: 22.70% 
+2026-11-22 14:28:49,102 Last 1000 samples' accuracies - Fusion: 24.20% | Overall accuracies - Fusion: 22.72% 
+2026-11-22 14:29:06,850 Last 1000 samples' accuracies - Fusion: 25.50% | Overall accuracies - Fusion: 22.74% 
+[segment 12/16] 2013 round 0: accuracy 25.61
+2026-11-22 14:29:24,280 Last 1000 samples' accuracies - Fusion: 24.60% | Overall accuracies - Fusion: 22.76% 
+2026-11-22 14:29:42,173 Last 1000 samples' accuracies - Fusion: 24.30% | Overall accuracies - Fusion: 22.78% 
+2026-11-22 14:29:59,527 Last 1000 samples' accuracies - Fusion: 24.60% | Overall accuracies - Fusion: 22.79% 
+2026-11-22 14:30:17,113 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 22.81% 
+2026-11-22 14:30:34,364 Last 1000 samples' accuracies - Fusion: 25.10% | Overall accuracies - Fusion: 22.83% 
+2026-11-22 14:30:52,060 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 22.85% 
+[segment 13/16] 2014 round 0: accuracy 24.58
+2026-11-22 14:31:09,496 Last 1000 samples' accuracies - Fusion: 24.50% | Overall accuracies - Fusion: 22.87% 
+2026-11-22 14:31:27,029 Last 1000 samples' accuracies - Fusion: 23.20% | Overall accuracies - Fusion: 22.87% 
+2026-11-22 14:31:44,362 Last 1000 samples' accuracies - Fusion: 24.30% | Overall accuracies - Fusion: 22.88% 
+2026-11-22 14:32:02,046 Last 1000 samples' accuracies - Fusion: 24.50% | Overall accuracies - Fusion: 22.90% 
+2026-11-22 14:32:19,369 Last 1000 samples' accuracies - Fusion: 24.30% | Overall accuracies - Fusion: 22.91% 
+2026-11-22 14:32:36,781 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 22.93% 
+2026-11-22 14:32:54,125 Last 1000 samples' accuracies - Fusion: 23.90% | Overall accuracies - Fusion: 22.93% 
+2026-11-22 14:33:11,720 Last 1000 samples' accuracies - Fusion: 23.50% | Overall accuracies - Fusion: 22.94% 
+2026-11-22 14:33:29,188 Last 1000 samples' accuracies - Fusion: 24.40% | Overall accuracies - Fusion: 22.95% 
+2026-11-22 14:33:46,781 Last 1000 samples' accuracies - Fusion: 26.60% | Overall accuracies - Fusion: 22.98% 
+[segment 14/16] 2015 round 0: accuracy 24.52
+2026-11-22 14:34:04,543 Last 1000 samples' accuracies - Fusion: 25.10% | Overall accuracies - Fusion: 23.00% 
+2026-11-22 14:34:21,935 Last 1000 samples' accuracies - Fusion: 24.90% | Overall accuracies - Fusion: 23.02% 
+2026-11-22 14:34:39,601 Last 1000 samples' accuracies - Fusion: 26.10% | Overall accuracies - Fusion: 23.04% 
+2026-11-22 14:34:56,744 Last 1000 samples' accuracies - Fusion: 24.10% | Overall accuracies - Fusion: 23.05% 
+2026-11-22 14:35:14,408 Last 1000 samples' accuracies - Fusion: 26.40% | Overall accuracies - Fusion: 23.08% 
+2026-11-22 14:35:31,602 Last 1000 samples' accuracies - Fusion: 26.60% | Overall accuracies - Fusion: 23.10% 
+2026-11-22 14:35:49,225 Last 1000 samples' accuracies - Fusion: 28.30% | Overall accuracies - Fusion: 23.15% 
+2026-11-22 14:36:06,520 Last 1000 samples' accuracies - Fusion: 25.20% | Overall accuracies - Fusion: 23.16% 
+2026-11-22 14:36:24,179 Last 1000 samples' accuracies - Fusion: 26.10% | Overall accuracies - Fusion: 23.19% 
+2026-11-22 14:36:41,481 Last 1000 samples' accuracies - Fusion: 26.40% | Overall accuracies - Fusion: 23.21% 
+2026-11-22 14:36:59,137 Last 1000 samples' accuracies - Fusion: 26.10% | Overall accuracies - Fusion: 23.23% 
+2026-11-22 14:37:16,512 Last 1000 samples' accuracies - Fusion: 23.70% | Overall accuracies - Fusion: 23.24% 
+2026-11-22 14:37:34,036 Last 1000 samples' accuracies - Fusion: 24.30% | Overall accuracies - Fusion: 23.24% 
+2026-11-22 14:37:51,424 Last 1000 samples' accuracies - Fusion: 25.50% | Overall accuracies - Fusion: 23.26% 
+2026-11-22 14:38:09,079 Last 1000 samples' accuracies - Fusion: 30.00% | Overall accuracies - Fusion: 23.31% 
+2026-11-22 14:38:26,376 Last 1000 samples' accuracies - Fusion: 26.20% | Overall accuracies - Fusion: 23.33% 
+[segment 15/16] 2016 round 0: accuracy 25.87
+2026-11-22 14:38:44,062 Last 1000 samples' accuracies - Fusion: 22.20% | Overall accuracies - Fusion: 23.32% 
+2026-11-22 14:39:01,649 Last 1000 samples' accuracies - Fusion: 20.20% | Overall accuracies - Fusion: 23.30% 
+2026-11-22 14:39:19,419 Last 1000 samples' accuracies - Fusion: 23.00% | Overall accuracies - Fusion: 23.30% 
+2026-11-22 14:39:36,831 Last 1000 samples' accuracies - Fusion: 22.20% | Overall accuracies - Fusion: 23.29% 
+2026-11-22 14:39:54,425 Last 1000 samples' accuracies - Fusion: 22.60% | Overall accuracies - Fusion: 23.29% 
+2026-11-22 14:40:11,859 Last 1000 samples' accuracies - Fusion: 22.30% | Overall accuracies - Fusion: 23.28% 
+[segment 16/16] 2017 round 0: accuracy 21.68
+2026-11-22 14:40:24,199 {'overall_fusion_accuracy': 23.26247741644083, 'recent_fusion_accuracy': 20.4}
+fmow results (dota): {'accuracy': 23.26247741644083, 'recovery': 21.966666666666665}
+fmow diagnostics (dota): {'per_round': [23.26247741644083], 'per_segment': [16.920651602732526, 15.53816046966732, 15.238095238095239, 17.277856135401976, 19.79780960404381, 20.21339656194428, 19.265338022665105, 20.444232147122044, 22.50502031476206, 25.22847522847523, 24.0428130163063, 25.61038961038961, 24.580103359173126, 24.521422060164085, 25.872548405288555, 21.678321678321677], 'acc_series': [16.8, 16.2, 18.0, 17.8, 13.4, 15.2, 16.8, 18.0, 13.600000000000001, 15.2, 16.400000000000002, 15.0, 14.399999999999999, 16.6, 18.4, 15.8, 15.4, 19.2, 18.2, 18.2, 20.0, 20.0, 21.4, 19.8, 20.599999999999998, 19.2, 21.4, 20.599999999999998, 18.8, 16.400000000000002, 21.0, 20.599999999999998, 20.599999999999998, 18.2, 19.400000000000002, 24.2, 19.8, 18.4, 17.4, 22.8, 19.8, 17.8, 23.599999999999998, 22.6, 22.2, 19.8, 19.0, 20.200000000000003, 17.0, 20.0, 23.400000000000002, 22.0, 22.0, 24.2, 22.400000000000002, 23.200000000000003, 21.6, 21.8, 19.6, 22.0, 23.200000000000003, 23.599999999999998, 19.6, 23.799999999999997, 22.400000000000002, 25.6, 21.0, 26.8, 22.2, 23.200000000000003, 21.8, 22.6, 23.400000000000002, 23.799999999999997, 21.8, 23.0, 25.2, 21.8, 19.6, 21.4, 20.8, 21.6, 20.8, 23.400000000000002, 23.0, 20.0, 23.799999999999997, 23.799999999999997, 19.8, 24.0, 22.400000000000002, 23.799999999999997, 22.2, 25.8, 28.799999999999997, 26.8, 20.4, 25.2, 25.2, 26.200000000000003, 26.6, 24.0, 24.8, 23.799999999999997, 21.2, 24.4, 27.800000000000004, 26.200000000000003, 27.200000000000003, 24.2, 26.8, 22.8, 24.6, 25.2, 30.8, 22.8, 25.6, 25.6, 27.0, 23.599999999999998, 25.0, 25.4, 26.8, 26.400000000000002, 22.8, 22.6, 26.0, 28.4, 25.6, 24.0, 23.400000000000002, 22.8, 24.6, 25.0, 24.0, 24.6, 28.599999999999998, 23.799999999999997, 25.4, 23.599999999999998, 27.0, 25.4, 27.6, 22.0, 23.0, 22.8, 23.400000000000002, 22.6, 22.400000000000002, 21.6, 23.0, 23.799999999999997, 22.8, 24.8, 25.4, 26.0, 25.2, 24.6, 24.6, 24.6, 28.199999999999996, 24.6, 21.2, 22.0, 24.2, 22.2, 22.6, 25.2, 24.8, 27.400000000000002, 24.6, 23.0, 23.200000000000003, 19.6, 22.6, 22.8, 24.0, 25.6, 23.599999999999998, 27.0, 22.8, 23.0, 25.0, 24.0, 22.6, 25.2, 23.799999999999997, 28.000000000000004, 22.8, 21.8, 22.6, 21.0, 27.0, 25.4, 24.2, 30.8, 24.6, 24.4, 24.8, 27.400000000000002, 25.2, 27.800000000000004, 25.2, 23.200000000000003, 27.400000000000002, 23.599999999999998, 25.0, 24.2, 23.599999999999998, 25.0, 22.8, 26.400000000000002, 24.2, 25.4, 24.2, 26.0, 27.200000000000003, 22.400000000000002, 24.0, 25.0, 26.200000000000003, 20.200000000000003, 23.799999999999997, 24.8, 24.6, 24.4, 24.2, 24.4, 22.6, 27.0, 22.6, 25.2, 23.0, 24.0, 22.6, 26.200000000000003, 25.8, 27.400000000000002, 25.4, 24.8, 23.200000000000003, 26.6, 28.999999999999996, 23.200000000000003, 23.599999999999998, 24.6, 25.6, 27.200000000000003, 25.4, 27.800000000000004, 28.000000000000004, 28.599999999999998, 25.0, 25.4, 26.400000000000002, 25.8, 25.0, 27.800000000000004, 24.6, 27.6, 21.4, 26.0, 24.8, 23.799999999999997, 26.8, 24.2, 31.8, 28.199999999999996, 25.2, 27.200000000000003, 24.2, 20.200000000000003, 24.2, 16.2, 24.4, 21.6, 22.2, 22.2, 22.8, 22.400000000000002, 23.400000000000002, 21.2, 18.8, 22.448979591836736], 'stale_cache': None, 'trust_weight': 3, 'timing': {'seconds': 2513.0244361020013, 'ms_per_image': 17.735323764269996}}
+run record: {"dataset": "fmow", "method": "dota", "variant": "dota", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 0, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 1, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"epsilon": 0.0001, "sigma": 0.002, "eta": 3, "rho": 0.05}, "sample_sha256": "3e6c05446d65830e3d28bd6d0e159e9dd3e854525dac80db0c206c5eea166468", "stream_sha256": "4239199e91978f345c428bea9a3b008857feeb19cc6a3d55551aeab062d2669a", "original_count": 141696, "presentations": 141696, "accuracy": 23.26247741644083, "recovery": 21.966666666666665, "timing": {"seconds": 2513.0244361020013, "ms_per_image": 17.735323764269996}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [23.26247741644083], "per_segment": [16.920651602732526, 15.53816046966732, 15.238095238095239, 17.277856135401976, 19.79780960404381, 20.21339656194428, 19.265338022665105, 20.444232147122044, 22.50502031476206, 25.22847522847523, 24.0428130163063, 25.61038961038961, 24.580103359173126, 24.521422060164085, 25.872548405288555, 21.678321678321677], "acc_series": [16.8, 16.2, 18.0, 17.8, 13.4, 15.2, 16.8, 18.0, 13.600000000000001, 15.2, 16.400000000000002, 15.0, 14.399999999999999, 16.6, 18.4, 15.8, 15.4, 19.2, 18.2, 18.2, 20.0, 20.0, 21.4, 19.8, 20.599999999999998, 19.2, 21.4, 20.599999999999998, 18.8, 16.400000000000002, 21.0, 20.599999999999998, 20.599999999999998, 18.2, 19.400000000000002, 24.2, 19.8, 18.4, 17.4, 22.8, 19.8, 17.8, 23.599999999999998, 22.6, 22.2, 19.8, 19.0, 20.200000000000003, 17.0, 20.0, 23.400000000000002, 22.0, 22.0, 24.2, 22.400000000000002, 23.200000000000003, 21.6, 21.8, 19.6, 22.0, 23.200000000000003, 23.599999999999998, 19.6, 23.799999999999997, 22.400000000000002, 25.6, 21.0, 26.8, 22.2, 23.200000000000003, 21.8, 22.6, 23.400000000000002, 23.799999999999997, 21.8, 23.0, 25.2, 21.8, 19.6, 21.4, 20.8, 21.6, 20.8, 23.400000000000002, 23.0, 20.0, 23.799999999999997, 23.799999999999997, 19.8, 24.0, 22.400000000000002, 23.799999999999997, 22.2, 25.8, 28.799999999999997, 26.8, 20.4, 25.2, 25.2, 26.200000000000003, 26.6, 24.0, 24.8, 23.799999999999997, 21.2, 24.4, 27.800000000000004, 26.200000000000003, 27.200000000000003, 24.2, 26.8, 22.8, 24.6, 25.2, 30.8, 22.8, 25.6, 25.6, 27.0, 23.599999999999998, 25.0, 25.4, 26.8, 26.400000000000002, 22.8, 22.6, 26.0, 28.4, 25.6, 24.0, 23.400000000000002, 22.8, 24.6, 25.0, 24.0, 24.6, 28.599999999999998, 23.799999999999997, 25.4, 23.599999999999998, 27.0, 25.4, 27.6, 22.0, 23.0, 22.8, 23.400000000000002, 22.6, 22.400000000000002, 21.6, 23.0, 23.799999999999997, 22.8, 24.8, 25.4, 26.0, 25.2, 24.6, 24.6, 24.6, 28.199999999999996, 24.6, 21.2, 22.0, 24.2, 22.2, 22.6, 25.2, 24.8, 27.400000000000002, 24.6, 23.0, 23.200000000000003, 19.6, 22.6, 22.8, 24.0, 25.6, 23.599999999999998, 27.0, 22.8, 23.0, 25.0, 24.0, 22.6, 25.2, 23.799999999999997, 28.000000000000004, 22.8, 21.8, 22.6, 21.0, 27.0, 25.4, 24.2, 30.8, 24.6, 24.4, 24.8, 27.400000000000002, 25.2, 27.800000000000004, 25.2, 23.200000000000003, 27.400000000000002, 23.599999999999998, 25.0, 24.2, 23.599999999999998, 25.0, 22.8, 26.400000000000002, 24.2, 25.4, 24.2, 26.0, 27.200000000000003, 22.400000000000002, 24.0, 25.0, 26.200000000000003, 20.200000000000003, 23.799999999999997, 24.8, 24.6, 24.4, 24.2, 24.4, 22.6, 27.0, 22.6, 25.2, 23.0, 24.0, 22.6, 26.200000000000003, 25.8, 27.400000000000002, 25.4, 24.8, 23.200000000000003, 26.6, 28.999999999999996, 23.200000000000003, 23.599999999999998, 24.6, 25.6, 27.200000000000003, 25.4, 27.800000000000004, 28.000000000000004, 28.599999999999998, 25.0, 25.4, 26.400000000000002, 25.8, 25.0, 27.800000000000004, 24.6, 27.6, 21.4, 26.0, 24.8, 23.799999999999997, 26.8, 24.2, 31.8, 28.199999999999996, 25.2, 27.200000000000003, 24.2, 20.200000000000003, 24.2, 16.2, 24.4, 21.6, 22.2, 22.2, 22.8, 22.400000000000002, 23.400000000000002, 21.2, 18.8, 22.448979591836736], "stale_cache": null, "trust_weight": 3}}
+---- dota accuracy on fmow continual stream: 23.26 | recovery@200: 21.97 | per round: [23.26] | 17.74 ms/image ----
+
+==== method: dota-decay (dota.main) ====
+2026-11-22 14:40:27,487 Processing fmow dataset.
+2026-11-22 14:40:27,491 
+Running dataset configurations:
+2026-11-22 14:40:27,491 {'epsilon': 0.0001, 'sigma': 0.002, 'eta': 3, 'rho': 0.05, 'policy': 'dota-decay', 'memory': 20000}
+2026-11-22 14:40:45,891 Last 1000 samples' accuracies - Fusion: 16.60% | Overall accuracies - Fusion: 16.60% 
+[segment 1/16] 2002 round 0: accuracy 16.76
+2026-11-22 14:41:03,623 Last 1000 samples' accuracies - Fusion: 17.50% | Overall accuracies - Fusion: 17.05% 
+2026-11-22 14:41:21,201 Last 1000 samples' accuracies - Fusion: 14.50% | Overall accuracies - Fusion: 16.20% 
+2026-11-22 14:41:38,971 Last 1000 samples' accuracies - Fusion: 17.20% | Overall accuracies - Fusion: 16.45% 
+[segment 2/16] 2003 round 0: accuracy 15.62
+2026-11-22 14:41:56,655 Last 1000 samples' accuracies - Fusion: 14.80% | Overall accuracies - Fusion: 16.12% 
+2026-11-22 14:42:14,416 Last 1000 samples' accuracies - Fusion: 15.80% | Overall accuracies - Fusion: 16.07% 
+[segment 3/16] 2004 round 0: accuracy 15.39
+2026-11-22 14:42:31,993 Last 1000 samples' accuracies - Fusion: 15.60% | Overall accuracies - Fusion: 16.00% 
+2026-11-22 14:42:49,706 Last 1000 samples' accuracies - Fusion: 17.20% | Overall accuracies - Fusion: 16.15% 
+2026-11-22 14:43:07,558 Last 1000 samples' accuracies - Fusion: 17.60% | Overall accuracies - Fusion: 16.31% 
+[segment 4/16] 2005 round 0: accuracy 17.45
+2026-11-22 14:43:25,095 Last 1000 samples' accuracies - Fusion: 18.80% | Overall accuracies - Fusion: 16.56% 
+2026-11-22 14:43:42,946 Last 1000 samples' accuracies - Fusion: 20.20% | Overall accuracies - Fusion: 16.89% 
+2026-11-22 14:44:00,485 Last 1000 samples' accuracies - Fusion: 20.10% | Overall accuracies - Fusion: 17.16% 
+[segment 5/16] 2006 round 0: accuracy 19.80
+2026-11-22 14:44:18,449 Last 1000 samples' accuracies - Fusion: 19.50% | Overall accuracies - Fusion: 17.34% 
+2026-11-22 14:44:35,937 Last 1000 samples' accuracies - Fusion: 20.60% | Overall accuracies - Fusion: 17.57% 
+[segment 6/16] 2007 round 0: accuracy 19.92
+2026-11-22 14:44:53,681 Last 1000 samples' accuracies - Fusion: 17.70% | Overall accuracies - Fusion: 17.58% 
+2026-11-22 14:45:11,183 Last 1000 samples' accuracies - Fusion: 20.90% | Overall accuracies - Fusion: 17.79% 
+2026-11-22 14:45:28,860 Last 1000 samples' accuracies - Fusion: 19.50% | Overall accuracies - Fusion: 17.89% 
+[segment 7/16] 2008 round 0: accuracy 19.42
+2026-11-22 14:45:46,473 Last 1000 samples' accuracies - Fusion: 22.10% | Overall accuracies - Fusion: 18.12% 
+2026-11-22 14:46:04,374 Last 1000 samples' accuracies - Fusion: 18.40% | Overall accuracies - Fusion: 18.14% 
+2026-11-22 14:46:21,852 Last 1000 samples' accuracies - Fusion: 20.50% | Overall accuracies - Fusion: 18.25% 
+2026-11-22 14:46:39,601 Last 1000 samples' accuracies - Fusion: 18.90% | Overall accuracies - Fusion: 18.29% 
+2026-11-22 14:46:57,013 Last 1000 samples' accuracies - Fusion: 22.40% | Overall accuracies - Fusion: 18.47% 
+2026-11-22 14:47:14,799 Last 1000 samples' accuracies - Fusion: 20.90% | Overall accuracies - Fusion: 18.58% 
+2026-11-22 14:47:32,276 Last 1000 samples' accuracies - Fusion: 19.70% | Overall accuracies - Fusion: 18.62% 
+2026-11-22 14:47:50,171 Last 1000 samples' accuracies - Fusion: 18.50% | Overall accuracies - Fusion: 18.62% 
+[segment 8/16] 2009 round 0: accuracy 20.34
+2026-11-22 14:48:07,778 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 18.78% 
+2026-11-22 14:48:25,494 Last 1000 samples' accuracies - Fusion: 22.40% | Overall accuracies - Fusion: 18.91% 
+2026-11-22 14:48:42,969 Last 1000 samples' accuracies - Fusion: 22.20% | Overall accuracies - Fusion: 19.03% 
+2026-11-22 14:49:00,772 Last 1000 samples' accuracies - Fusion: 21.50% | Overall accuracies - Fusion: 19.11% 
+2026-11-22 14:49:18,519 Last 1000 samples' accuracies - Fusion: 20.20% | Overall accuracies - Fusion: 19.15% 
+2026-11-22 14:49:36,392 Last 1000 samples' accuracies - Fusion: 22.90% | Overall accuracies - Fusion: 19.27% 
+2026-11-22 14:49:53,970 Last 1000 samples' accuracies - Fusion: 21.40% | Overall accuracies - Fusion: 19.34% 
+2026-11-22 14:50:11,747 Last 1000 samples' accuracies - Fusion: 23.40% | Overall accuracies - Fusion: 19.46% 
+2026-11-22 14:50:29,365 Last 1000 samples' accuracies - Fusion: 23.50% | Overall accuracies - Fusion: 19.58% 
+2026-11-22 14:50:46,977 Last 1000 samples' accuracies - Fusion: 22.00% | Overall accuracies - Fusion: 19.65% 
+2026-11-22 14:51:04,664 Last 1000 samples' accuracies - Fusion: 21.70% | Overall accuracies - Fusion: 19.71% 
+2026-11-22 14:51:22,355 Last 1000 samples' accuracies - Fusion: 22.40% | Overall accuracies - Fusion: 19.78% 
+2026-11-22 14:51:40,219 Last 1000 samples' accuracies - Fusion: 22.10% | Overall accuracies - Fusion: 19.84% 
+2026-11-22 14:51:57,606 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 19.92% 
+2026-11-22 14:52:15,417 Last 1000 samples' accuracies - Fusion: 20.00% | Overall accuracies - Fusion: 19.93% 
+2026-11-22 14:52:32,995 Last 1000 samples' accuracies - Fusion: 20.60% | Overall accuracies - Fusion: 19.94% 
+2026-11-22 14:52:50,852 Last 1000 samples' accuracies - Fusion: 21.20% | Overall accuracies - Fusion: 19.97% 
+2026-11-22 14:53:08,285 Last 1000 samples' accuracies - Fusion: 21.20% | Overall accuracies - Fusion: 20.00% 
+2026-11-22 14:53:26,115 Last 1000 samples' accuracies - Fusion: 23.40% | Overall accuracies - Fusion: 20.08% 
+2026-11-22 14:53:43,693 Last 1000 samples' accuracies - Fusion: 22.20% | Overall accuracies - Fusion: 20.12% 
+2026-11-22 14:54:01,465 Last 1000 samples' accuracies - Fusion: 22.20% | Overall accuracies - Fusion: 20.17% 
+[segment 9/16] 2010 round 0: accuracy 22.04
+2026-11-22 14:54:19,040 Last 1000 samples' accuracies - Fusion: 24.30% | Overall accuracies - Fusion: 20.26% 
+2026-11-22 14:54:37,089 Last 1000 samples' accuracies - Fusion: 27.00% | Overall accuracies - Fusion: 20.40% 
+2026-11-22 14:54:54,518 Last 1000 samples' accuracies - Fusion: 22.80% | Overall accuracies - Fusion: 20.45% 
+2026-11-22 14:55:12,495 Last 1000 samples' accuracies - Fusion: 25.40% | Overall accuracies - Fusion: 20.55% 
+2026-11-22 14:55:29,987 Last 1000 samples' accuracies - Fusion: 23.60% | Overall accuracies - Fusion: 20.61% 
+2026-11-22 14:55:47,950 Last 1000 samples' accuracies - Fusion: 24.10% | Overall accuracies - Fusion: 20.67% 
+2026-11-22 14:56:05,561 Last 1000 samples' accuracies - Fusion: 22.80% | Overall accuracies - Fusion: 20.71% 
+2026-11-22 14:56:23,338 Last 1000 samples' accuracies - Fusion: 26.40% | Overall accuracies - Fusion: 20.82% 
+2026-11-22 14:56:40,979 Last 1000 samples' accuracies - Fusion: 25.60% | Overall accuracies - Fusion: 20.91% 
+2026-11-22 14:56:58,864 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 20.98% 
+2026-11-22 14:57:16,513 Last 1000 samples' accuracies - Fusion: 24.20% | Overall accuracies - Fusion: 21.03% 
+2026-11-22 14:57:34,359 Last 1000 samples' accuracies - Fusion: 25.60% | Overall accuracies - Fusion: 21.11% 
+2026-11-22 14:57:51,964 Last 1000 samples' accuracies - Fusion: 25.20% | Overall accuracies - Fusion: 21.18% 
+2026-11-22 14:58:10,025 Last 1000 samples' accuracies - Fusion: 25.80% | Overall accuracies - Fusion: 21.26% 
+2026-11-22 14:58:27,596 Last 1000 samples' accuracies - Fusion: 25.30% | Overall accuracies - Fusion: 21.32% 
+2026-11-22 14:58:45,416 Last 1000 samples' accuracies - Fusion: 26.20% | Overall accuracies - Fusion: 21.40% 
+2026-11-22 14:59:03,096 Last 1000 samples' accuracies - Fusion: 21.90% | Overall accuracies - Fusion: 21.41% 
+2026-11-22 14:59:21,174 Last 1000 samples' accuracies - Fusion: 27.00% | Overall accuracies - Fusion: 21.50% 
+2026-11-22 14:59:39,099 Last 1000 samples' accuracies - Fusion: 25.10% | Overall accuracies - Fusion: 21.55% 
+2026-11-22 14:59:57,018 Last 1000 samples' accuracies - Fusion: 23.80% | Overall accuracies - Fusion: 21.59% 
+2026-11-22 15:00:14,953 Last 1000 samples' accuracies - Fusion: 24.10% | Overall accuracies - Fusion: 21.62% 
+2026-11-22 15:00:32,770 Last 1000 samples' accuracies - Fusion: 24.50% | Overall accuracies - Fusion: 21.67% 
+2026-11-22 15:00:50,969 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 21.71% 
+2026-11-22 15:01:08,964 Last 1000 samples' accuracies - Fusion: 23.50% | Overall accuracies - Fusion: 21.74% 
+2026-11-22 15:01:27,164 Last 1000 samples' accuracies - Fusion: 24.60% | Overall accuracies - Fusion: 21.78% 
+[segment 10/16] 2011 round 0: accuracy 24.78
+2026-11-22 15:01:45,119 Last 1000 samples' accuracies - Fusion: 23.70% | Overall accuracies - Fusion: 21.80% 
+2026-11-22 15:02:03,204 Last 1000 samples' accuracies - Fusion: 23.40% | Overall accuracies - Fusion: 21.83% 
+2026-11-22 15:02:21,030 Last 1000 samples' accuracies - Fusion: 23.30% | Overall accuracies - Fusion: 21.85% 
+2026-11-22 15:02:39,261 Last 1000 samples' accuracies - Fusion: 21.60% | Overall accuracies - Fusion: 21.84% 
+2026-11-22 15:02:57,031 Last 1000 samples' accuracies - Fusion: 22.00% | Overall accuracies - Fusion: 21.84% 
+2026-11-22 15:03:15,450 Last 1000 samples' accuracies - Fusion: 22.90% | Overall accuracies - Fusion: 21.86% 
+2026-11-22 15:03:33,269 Last 1000 samples' accuracies - Fusion: 24.20% | Overall accuracies - Fusion: 21.89% 
+2026-11-22 15:03:51,383 Last 1000 samples' accuracies - Fusion: 24.00% | Overall accuracies - Fusion: 21.92% 
+2026-11-22 15:04:09,185 Last 1000 samples' accuracies - Fusion: 24.60% | Overall accuracies - Fusion: 21.95% 
+2026-11-22 15:04:27,214 Last 1000 samples' accuracies - Fusion: 25.10% | Overall accuracies - Fusion: 21.99% 
+2026-11-22 15:04:45,276 Last 1000 samples' accuracies - Fusion: 21.50% | Overall accuracies - Fusion: 21.98% 
+2026-11-22 15:05:03,917 Last 1000 samples' accuracies - Fusion: 22.60% | Overall accuracies - Fusion: 21.99% 
+2026-11-22 15:05:22,075 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 22.00% 
+2026-11-22 15:05:40,679 Last 1000 samples' accuracies - Fusion: 25.70% | Overall accuracies - Fusion: 22.05% 
+2026-11-22 15:05:58,756 Last 1000 samples' accuracies - Fusion: 23.80% | Overall accuracies - Fusion: 22.07% 
+2026-11-22 15:06:17,308 Last 1000 samples' accuracies - Fusion: 22.10% | Overall accuracies - Fusion: 22.07% 
+2026-11-22 15:06:35,655 Last 1000 samples' accuracies - Fusion: 22.40% | Overall accuracies - Fusion: 22.07% 
+2026-11-22 15:06:54,043 Last 1000 samples' accuracies - Fusion: 24.90% | Overall accuracies - Fusion: 22.10% 
+2026-11-22 15:07:12,344 Last 1000 samples' accuracies - Fusion: 25.50% | Overall accuracies - Fusion: 22.14% 
+2026-11-22 15:07:30,364 Last 1000 samples' accuracies - Fusion: 22.00% | Overall accuracies - Fusion: 22.14% 
+2026-11-22 15:07:48,804 Last 1000 samples' accuracies - Fusion: 24.00% | Overall accuracies - Fusion: 22.16% 
+2026-11-22 15:08:06,940 Last 1000 samples' accuracies - Fusion: 23.40% | Overall accuracies - Fusion: 22.17% 
+2026-11-22 15:08:25,363 Last 1000 samples' accuracies - Fusion: 25.40% | Overall accuracies - Fusion: 22.21% 
+2026-11-22 15:08:43,493 Last 1000 samples' accuracies - Fusion: 21.60% | Overall accuracies - Fusion: 22.20% 
+2026-11-22 15:09:02,020 Last 1000 samples' accuracies - Fusion: 21.70% | Overall accuracies - Fusion: 22.19% 
+2026-11-22 15:09:19,955 Last 1000 samples' accuracies - Fusion: 25.40% | Overall accuracies - Fusion: 22.23% 
+2026-11-22 15:09:38,161 Last 1000 samples' accuracies - Fusion: 26.60% | Overall accuracies - Fusion: 22.27% 
+2026-11-22 15:09:56,239 Last 1000 samples' accuracies - Fusion: 23.20% | Overall accuracies - Fusion: 22.28% 
+[segment 11/16] 2012 round 0: accuracy 23.55
+2026-11-22 15:10:14,723 Last 1000 samples' accuracies - Fusion: 24.90% | Overall accuracies - Fusion: 22.31% 
+2026-11-22 15:10:32,654 Last 1000 samples' accuracies - Fusion: 26.60% | Overall accuracies - Fusion: 22.35% 
+2026-11-22 15:10:51,096 Last 1000 samples' accuracies - Fusion: 23.50% | Overall accuracies - Fusion: 22.36% 
+2026-11-22 15:11:09,007 Last 1000 samples' accuracies - Fusion: 25.70% | Overall accuracies - Fusion: 22.39% 
+[segment 12/16] 2013 round 0: accuracy 25.14
+2026-11-22 15:11:27,171 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 22.40% 
+2026-11-22 15:11:45,092 Last 1000 samples' accuracies - Fusion: 23.80% | Overall accuracies - Fusion: 22.41% 
+2026-11-22 15:12:03,266 Last 1000 samples' accuracies - Fusion: 24.10% | Overall accuracies - Fusion: 22.43% 
+2026-11-22 15:12:21,185 Last 1000 samples' accuracies - Fusion: 25.50% | Overall accuracies - Fusion: 22.46% 
+2026-11-22 15:12:39,324 Last 1000 samples' accuracies - Fusion: 25.90% | Overall accuracies - Fusion: 22.49% 
+2026-11-22 15:12:57,061 Last 1000 samples' accuracies - Fusion: 24.10% | Overall accuracies - Fusion: 22.51% 
+[segment 13/16] 2014 round 0: accuracy 24.58
+2026-11-22 15:13:15,130 Last 1000 samples' accuracies - Fusion: 24.70% | Overall accuracies - Fusion: 22.53% 
+2026-11-22 15:13:32,853 Last 1000 samples' accuracies - Fusion: 22.60% | Overall accuracies - Fusion: 22.53% 
+2026-11-22 15:13:50,712 Last 1000 samples' accuracies - Fusion: 23.40% | Overall accuracies - Fusion: 22.53% 
+2026-11-22 15:14:08,635 Last 1000 samples' accuracies - Fusion: 23.40% | Overall accuracies - Fusion: 22.54% 
+2026-11-22 15:14:26,479 Last 1000 samples' accuracies - Fusion: 24.10% | Overall accuracies - Fusion: 22.56% 
+2026-11-22 15:14:44,506 Last 1000 samples' accuracies - Fusion: 23.90% | Overall accuracies - Fusion: 22.57% 
+2026-11-22 15:15:02,340 Last 1000 samples' accuracies - Fusion: 24.30% | Overall accuracies - Fusion: 22.58% 
+2026-11-22 15:15:20,716 Last 1000 samples' accuracies - Fusion: 22.80% | Overall accuracies - Fusion: 22.58% 
+2026-11-22 15:15:38,556 Last 1000 samples' accuracies - Fusion: 24.40% | Overall accuracies - Fusion: 22.60% 
+2026-11-22 15:15:56,721 Last 1000 samples' accuracies - Fusion: 26.50% | Overall accuracies - Fusion: 22.63% 
+[segment 14/16] 2015 round 0: accuracy 23.98
+2026-11-22 15:16:14,672 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 22.65% 
+2026-11-22 15:16:32,742 Last 1000 samples' accuracies - Fusion: 24.70% | Overall accuracies - Fusion: 22.67% 
+2026-11-22 15:16:50,528 Last 1000 samples' accuracies - Fusion: 25.50% | Overall accuracies - Fusion: 22.69% 
+2026-11-22 15:17:08,708 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 22.69% 
+2026-11-22 15:17:26,383 Last 1000 samples' accuracies - Fusion: 25.10% | Overall accuracies - Fusion: 22.71% 
+2026-11-22 15:17:44,621 Last 1000 samples' accuracies - Fusion: 26.00% | Overall accuracies - Fusion: 22.74% 
+2026-11-22 15:18:02,392 Last 1000 samples' accuracies - Fusion: 27.30% | Overall accuracies - Fusion: 22.78% 
+2026-11-22 15:18:20,594 Last 1000 samples' accuracies - Fusion: 24.60% | Overall accuracies - Fusion: 22.79% 
+2026-11-22 15:18:38,270 Last 1000 samples' accuracies - Fusion: 24.80% | Overall accuracies - Fusion: 22.81% 
+2026-11-22 15:18:56,372 Last 1000 samples' accuracies - Fusion: 25.10% | Overall accuracies - Fusion: 22.82% 
+2026-11-22 15:19:14,276 Last 1000 samples' accuracies - Fusion: 25.20% | Overall accuracies - Fusion: 22.84% 
+2026-11-22 15:19:32,256 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 22.84% 
+2026-11-22 15:19:50,153 Last 1000 samples' accuracies - Fusion: 24.00% | Overall accuracies - Fusion: 22.85% 
+2026-11-22 15:20:08,357 Last 1000 samples' accuracies - Fusion: 25.90% | Overall accuracies - Fusion: 22.87% 
+2026-11-22 15:20:26,265 Last 1000 samples' accuracies - Fusion: 28.80% | Overall accuracies - Fusion: 22.92% 
+2026-11-22 15:20:44,301 Last 1000 samples' accuracies - Fusion: 25.80% | Overall accuracies - Fusion: 22.94% 
+[segment 15/16] 2016 round 0: accuracy 25.18
+2026-11-22 15:21:02,098 Last 1000 samples' accuracies - Fusion: 22.70% | Overall accuracies - Fusion: 22.94% 
+2026-11-22 15:21:20,288 Last 1000 samples' accuracies - Fusion: 21.60% | Overall accuracies - Fusion: 22.93% 
+2026-11-22 15:21:38,197 Last 1000 samples' accuracies - Fusion: 22.60% | Overall accuracies - Fusion: 22.92% 
+2026-11-22 15:21:56,346 Last 1000 samples' accuracies - Fusion: 21.70% | Overall accuracies - Fusion: 22.92% 
+2026-11-22 15:22:14,142 Last 1000 samples' accuracies - Fusion: 23.10% | Overall accuracies - Fusion: 22.92% 
+2026-11-22 15:22:32,284 Last 1000 samples' accuracies - Fusion: 21.50% | Overall accuracies - Fusion: 22.91% 
+[segment 16/16] 2017 round 0: accuracy 21.97
+2026-11-22 15:22:44,802 {'overall_fusion_accuracy': 22.900434733514, 'recent_fusion_accuracy': 21.5}
+fmow results (dota-decay): {'accuracy': 22.900434733514004, 'recovery': 21.4}
+fmow diagnostics (dota-decay): {'per_round': [22.900434733514004], 'per_segment': [16.76300578034682, 15.616438356164384, 15.388471177944862, 17.454160789844853, 19.79780960404381, 19.91701244813278, 19.42164908167253, 20.336756627657035, 22.04268435062812, 24.783549783549784, 23.55075066446376, 25.142857142857146, 24.580103359173126, 23.984604476856074, 25.183282160536375, 21.971052203610345], 'acc_series': [16.8, 16.400000000000002, 17.599999999999998, 17.4, 13.600000000000001, 15.4, 17.0, 17.4, 14.000000000000002, 15.6, 16.6, 15.0, 14.399999999999999, 16.8, 18.0, 16.400000000000002, 15.8, 19.400000000000002, 18.8, 18.8, 20.599999999999998, 19.8, 21.6, 18.6, 20.0, 19.0, 21.0, 20.200000000000003, 18.8, 16.6, 21.2, 20.599999999999998, 20.599999999999998, 18.4, 19.8, 24.4, 19.2, 17.599999999999998, 18.2, 22.8, 20.0, 17.8, 23.0, 21.8, 22.2, 19.6, 18.8, 20.599999999999998, 17.2, 19.8, 23.0, 22.400000000000002, 21.0, 23.799999999999997, 21.0, 23.400000000000002, 21.2, 21.8, 18.6, 21.8, 22.400000000000002, 23.400000000000002, 19.6, 23.200000000000003, 21.8, 25.0, 21.0, 26.0, 21.6, 22.400000000000002, 22.2, 21.2, 21.8, 23.0, 21.6, 22.6, 24.6, 21.6, 18.8, 21.2, 19.400000000000002, 21.8, 19.6, 22.8, 22.6, 19.8, 23.599999999999998, 23.200000000000003, 20.4, 24.0, 21.2, 23.200000000000003, 22.6, 26.0, 28.599999999999998, 25.4, 20.8, 24.8, 26.0, 24.8, 24.8, 22.400000000000002, 24.2, 24.0, 21.2, 24.4, 27.0, 25.8, 27.400000000000002, 23.799999999999997, 26.200000000000003, 23.400000000000002, 24.0, 24.4, 28.999999999999996, 22.2, 25.0, 25.4, 27.200000000000003, 24.4, 25.2, 25.4, 26.400000000000002, 26.0, 22.0, 21.8, 26.0, 28.000000000000004, 25.6, 24.6, 24.4, 23.200000000000003, 23.200000000000003, 25.0, 23.599999999999998, 25.4, 27.400000000000002, 22.2, 24.2, 22.8, 24.8, 24.4, 25.8, 21.6, 22.400000000000002, 24.4, 24.0, 22.6, 21.4, 21.8, 22.2, 21.8, 23.0, 22.8, 23.599999999999998, 24.8, 24.6, 23.400000000000002, 24.6, 24.6, 26.400000000000002, 23.799999999999997, 21.0, 22.0, 23.0, 22.2, 21.8, 24.4, 24.6, 26.8, 25.0, 22.6, 23.599999999999998, 20.599999999999998, 23.0, 21.8, 24.4, 25.4, 24.0, 27.0, 21.0, 23.0, 24.0, 24.0, 21.4, 25.4, 23.599999999999998, 27.200000000000003, 22.8, 20.4, 23.0, 20.4, 25.2, 25.6, 23.599999999999998, 29.599999999999998, 24.4, 22.0, 23.400000000000002, 26.400000000000002, 25.6, 27.6, 26.400000000000002, 20.599999999999998, 26.400000000000002, 25.0, 23.599999999999998, 22.6, 23.799999999999997, 23.799999999999997, 22.8, 25.4, 25.6, 25.4, 24.2, 27.6, 27.0, 21.2, 25.0, 24.4, 24.6, 20.599999999999998, 23.200000000000003, 23.599999999999998, 22.6, 24.2, 24.6, 23.599999999999998, 22.400000000000002, 25.4, 22.0, 26.6, 21.4, 24.2, 22.2, 26.6, 26.6, 26.400000000000002, 24.4, 25.2, 23.400000000000002, 26.0, 28.999999999999996, 22.0, 23.400000000000002, 22.8, 23.799999999999997, 26.400000000000002, 25.6, 26.400000000000002, 28.199999999999996, 26.400000000000002, 24.4, 24.8, 25.2, 24.4, 23.200000000000003, 27.0, 24.0, 26.400000000000002, 20.200000000000003, 25.2, 25.0, 23.0, 27.200000000000003, 24.6, 30.599999999999998, 27.0, 25.4, 26.200000000000003, 24.2, 21.2, 25.2, 18.0, 24.8, 20.4, 21.8, 21.6, 23.400000000000002, 22.8, 22.400000000000002, 20.599999999999998, 20.4, 25.0], 'stale_cache': None, 'trust_weight': 3, 'c_fit_mean': 322.2574462890625, 'timing': {'seconds': 2537.3127770399988, 'ms_per_image': 17.906735384485085}}
+run record: {"dataset": "fmow", "method": "dota-decay", "variant": "dota-decay", "backbone": "ViT-B/16", "stream": {"protocol": "continual", "n_per_domain": 0, "severity": 5, "rounds": 1, "order": "standard", "fresh": true, "seed": 1, "corruptions": null, "offset": 0, "gradual_steps": 9}, "config": {"epsilon": 0.0001, "sigma": 0.002, "eta": 3, "rho": 0.05, "policy": "dota-decay", "memory": 20000}, "sample_sha256": "3e6c05446d65830e3d28bd6d0e159e9dd3e854525dac80db0c206c5eea166468", "stream_sha256": "4239199e91978f345c428bea9a3b008857feeb19cc6a3d55551aeab062d2669a", "original_count": 141696, "presentations": 141696, "accuracy": 22.900434733514004, "recovery": 21.4, "timing": {"seconds": 2537.3127770399988, "ms_per_image": 17.906735384485085}, "metric_settings": {"window": 200, "diag_every": 100, "acc_every": 500}, "diagnostics": {"per_round": [22.900434733514004], "per_segment": [16.76300578034682, 15.616438356164384, 15.388471177944862, 17.454160789844853, 19.79780960404381, 19.91701244813278, 19.42164908167253, 20.336756627657035, 22.04268435062812, 24.783549783549784, 23.55075066446376, 25.142857142857146, 24.580103359173126, 23.984604476856074, 25.183282160536375, 21.971052203610345], "acc_series": [16.8, 16.400000000000002, 17.599999999999998, 17.4, 13.600000000000001, 15.4, 17.0, 17.4, 14.000000000000002, 15.6, 16.6, 15.0, 14.399999999999999, 16.8, 18.0, 16.400000000000002, 15.8, 19.400000000000002, 18.8, 18.8, 20.599999999999998, 19.8, 21.6, 18.6, 20.0, 19.0, 21.0, 20.200000000000003, 18.8, 16.6, 21.2, 20.599999999999998, 20.599999999999998, 18.4, 19.8, 24.4, 19.2, 17.599999999999998, 18.2, 22.8, 20.0, 17.8, 23.0, 21.8, 22.2, 19.6, 18.8, 20.599999999999998, 17.2, 19.8, 23.0, 22.400000000000002, 21.0, 23.799999999999997, 21.0, 23.400000000000002, 21.2, 21.8, 18.6, 21.8, 22.400000000000002, 23.400000000000002, 19.6, 23.200000000000003, 21.8, 25.0, 21.0, 26.0, 21.6, 22.400000000000002, 22.2, 21.2, 21.8, 23.0, 21.6, 22.6, 24.6, 21.6, 18.8, 21.2, 19.400000000000002, 21.8, 19.6, 22.8, 22.6, 19.8, 23.599999999999998, 23.200000000000003, 20.4, 24.0, 21.2, 23.200000000000003, 22.6, 26.0, 28.599999999999998, 25.4, 20.8, 24.8, 26.0, 24.8, 24.8, 22.400000000000002, 24.2, 24.0, 21.2, 24.4, 27.0, 25.8, 27.400000000000002, 23.799999999999997, 26.200000000000003, 23.400000000000002, 24.0, 24.4, 28.999999999999996, 22.2, 25.0, 25.4, 27.200000000000003, 24.4, 25.2, 25.4, 26.400000000000002, 26.0, 22.0, 21.8, 26.0, 28.000000000000004, 25.6, 24.6, 24.4, 23.200000000000003, 23.200000000000003, 25.0, 23.599999999999998, 25.4, 27.400000000000002, 22.2, 24.2, 22.8, 24.8, 24.4, 25.8, 21.6, 22.400000000000002, 24.4, 24.0, 22.6, 21.4, 21.8, 22.2, 21.8, 23.0, 22.8, 23.599999999999998, 24.8, 24.6, 23.400000000000002, 24.6, 24.6, 26.400000000000002, 23.799999999999997, 21.0, 22.0, 23.0, 22.2, 21.8, 24.4, 24.6, 26.8, 25.0, 22.6, 23.599999999999998, 20.599999999999998, 23.0, 21.8, 24.4, 25.4, 24.0, 27.0, 21.0, 23.0, 24.0, 24.0, 21.4, 25.4, 23.599999999999998, 27.200000000000003, 22.8, 20.4, 23.0, 20.4, 25.2, 25.6, 23.599999999999998, 29.599999999999998, 24.4, 22.0, 23.400000000000002, 26.400000000000002, 25.6, 27.6, 26.400000000000002, 20.599999999999998, 26.400000000000002, 25.0, 23.599999999999998, 22.6, 23.799999999999997, 23.799999999999997, 22.8, 25.4, 25.6, 25.4, 24.2, 27.6, 27.0, 21.2, 25.0, 24.4, 24.6, 20.599999999999998, 23.200000000000003, 23.599999999999998, 22.6, 24.2, 24.6, 23.599999999999998, 22.400000000000002, 25.4, 22.0, 26.6, 21.4, 24.2, 22.2, 26.6, 26.6, 26.400000000000002, 24.4, 25.2, 23.400000000000002, 26.0, 28.999999999999996, 22.0, 23.400000000000002, 22.8, 23.799999999999997, 26.400000000000002, 25.6, 26.400000000000002, 28.199999999999996, 26.400000000000002, 24.4, 24.8, 25.2, 24.4, 23.200000000000003, 27.0, 24.0, 26.400000000000002, 20.200000000000003, 25.2, 25.0, 23.0, 27.200000000000003, 24.6, 30.599999999999998, 27.0, 25.4, 26.200000000000003, 24.2, 21.2, 25.2, 18.0, 24.8, 20.4, 21.8, 21.6, 23.400000000000002, 22.8, 22.400000000000002, 20.599999999999998, 20.4, 25.0], "stale_cache": null, "trust_weight": 3, "c_fit_mean": 322.2574462890625}}
+---- dota-decay accuracy on fmow continual stream: 22.90 | recovery@200: 21.40 | per round: [22.9] | 17.91 ms/image ----
+fmow timing: {'clip': {'seconds': 1846.0677611679998, 'ms_per_image': 13.028368910682023, 'vs_clip': 1.0}, 'tda': {'seconds': 1977.7111497960004, 'ms_per_image': 13.957423990768973, 'vs_clip': 1.0713101606545095}, 'tda-decay': {'seconds': 1966.7212075489997, 'ms_per_image': 13.879863987332033, 'vs_clip': 1.0653569976784942}, 'tda-adaptive': {'seconds': 2076.6586961909998, 'ms_per_image': 14.655732668466293, 'vs_clip': 1.124909247576647}, 'dota': {'seconds': 2513.0244361020013, 'ms_per_image': 17.735323764269996, 'vs_clip': 1.3612850454156789}, 'dota-decay': {'seconds': 2537.3127770399988, 'ms_per_image': 17.906735384485085, 'vs_clip': 1.374441843583602}}

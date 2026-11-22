@@ -127,8 +127,12 @@ Config `configs/fmow.yaml` = TDA/DOTA EuroSAT values; prompts copied from BayesT
 per year.
 
 **Reference** (BayesTTA Table I, ViT-B/16, Average): CLIP 20.17, TDA 20.47. **Differences**: batch 1
-for every method (BayesTTA ran TDA at batch 1 too, its own method at 128); our within-year order is a
-seeded permutation, theirs a `shuffle=True` DataLoader (not reproducible here).
+for every method (BayesTTA's own method uses 128; the batch of their CLIP/TDA baselines is not stated
+and their repo has no baseline code); our within-year order is a numpy permutation seeded by
+`--stream-seed`, theirs a `shuffle=True` DataLoader after `torch.manual_seed(1)` (`--stream-seed 1` does
+not reproduce it). Our TDA matches theirs year by year (20.44 on seed 0); their CLIP row does not
+(our 21.06, per-year gaps −1.9 to +4.2 pp) although data (per-year counts), prompts, model and metric
+were checked identical against their code: treat their CLIP row as unverified.
 
 **Download.** Pickle: Google Drive id `1s_xtf2M5EC7vIFhNv_OulxZkNvrVwIm3`. PNGs: the 53.9 GB WILDS tar
 `https://huggingface.co/datasets/pangwei/wilds-fmow/resolve/401e7c233898df2005ad4c680720407912f30854/fmow_v1.1.tar.gz`
@@ -144,8 +148,10 @@ wget -qO- '<tar URL>' | tar -xzf - -T ids.txt
 
 Notebooks: automatic (cell 5). On Kaggle, preferably add a private Kaggle Dataset of your own holding
 `fmow_v1.1/` (pickle + `mode 2` PNGs) as an input: it is only linked, never downloaded or deleted.
-Create it once from a folder prepared wherever you have it, with the Kaggle API (`kaggle datasets
-create -p <folder>`, possibly as a zip); quota and upload of ~140,000 files unverified.
+Create it once from a separate Kaggle notebook without GPU that runs the download above into
+`/kaggle/working/fmow_v1.1` (≈ 14 GB; tested), then, from that notebook's output, *New Dataset*
+(private); attach it to the test notebook under *Input*. A dataset can be shared with another Kaggle
+user (*Share*, Viewer) so that their copy of the notebook mounts the same data.
 
 ### Protocols (`--protocol`, CTTA only)
 
@@ -414,8 +420,8 @@ anew per seed (the same IDs for every method, value and protocol of a seed). Pro
 severity 5 and gradual with severities **1,3,5,3,1**, one round (gradual needs severities 1 and 3 on
 disk too). One retention parameter per method is swept with `--grid-mode oat`; `tda-adaptive.kappa`
 stays fixed and the other keys stay at `retention.yaml`. The clip/tda/dota baselines run in separate
-jobs on the same streams. The commands and grids actually run are in `calibration_jobs.txt`; logs and
-the dashboard copy are in `drift-adapter/calibration/imagenetc/` (§7).
+jobs on the same streams. The commands and grids actually run are in
+`results/calibration/imagenetc/calibration_jobs.txt`, next to the logs (§7).
 
 The selected value of each parameter maximizes the equal mean of the two protocols' seed means
 (the `media` row of the dashboard's second view):
@@ -431,9 +437,10 @@ the final test tables.
 
 ### Frozen CIFAR-C test after ImageNet-C calibration
 
-`test_run.txt` (one account) and `test_run_three_accounts.txt` (three accounts) contain copy-and-paste
-`sbatch` commands, in the same format as `calibration_jobs.txt`: choose **one** of them, submitting
-both would duplicate the runs. They use the existing `cluster/run_drift_adapter.sh`, without a grid.
+`results/test/ctta_dataset/test_ctta_dataset_jobs.txt` (`test_run.txt` until 2026-11-22) contains the four copy-and-paste
+`sbatch` commands actually run (jobs 783138, 783139, 783231, 783232), in the same format as
+`calibration_jobs.txt`; the benchmark ones are in `results/test/benchmark_dataset/test_benchmark_dataset_jobs.txt`. Jobs 3 and 4 chain two runner calls
+with `&&` (gradual seeds 3,4, then continual seeds 0–4): their `.out` has two headers. They use the existing `cluster/run_drift_adapter.sh`, without a grid.
 Run commands from the repository root and change the allocation (`--account=3222225`) as needed.
 The launcher expects conda environment `tta` and data in `../dataset/` relative to
 `drift-adapter`; append `--data-root /absolute/path/to/datasets` if necessary.
@@ -625,8 +632,7 @@ of that run, `seed` = its stream seed; also written for CoOp/OOD where they are 
 until 2026-11-20); jobs whose `.out` has `run record:` lines (commit 3420cac on) go to
 `runs.csv`, `runs_segments.csv` and `runs_series.csv` instead. Both are built on the Mac by
 `python docs/results_report/collect_results.py` (local pipeline, gitignored with the run tables; columns in
-its docstring; never edit by hand); only `summary.csv` and the dashboard copy
-`drift-adapter/calibration/imagenetc/results_dashboard.html` are in git.
+its docstring; never edit by hand); only `summary.csv` is in git (the dashboard is local too).
 Columns: `job_id, method, date, node, commit, args, dataset, accuracy, clip_same_stream,
 dota_same_stream, config, protocol, recovery`. drift jobs give one row per (job, dataset, run), method
 `drift-<label>` (e.g. `drift-tda-adaptive`, `drift-tda-decay[lam0=0.0001]`, greedy
@@ -635,12 +641,18 @@ by `protocol` (`seed=<s>`). `clip_same_stream` / `dota_same_stream` = accuracy o
 run on the same stream (same dataset and `protocol`, so the same seed) in the same job. Header
 fields come from the first 12 lines of the `.out`. Diagnostics stay in the `.out`.
 
-### `results/archive/` and `drift-adapter/calibration/`
+### `results/archive/`, `results/calibration/` and `results/test/`
 
 `results/archive/` holds the `.out`/`.err` of the jobs before the calibration and `summary.csv`;
-`drift-adapter/calibration/imagenetc/<method>/calibration_output/` the finished jobs of
-`calibration_jobs.txt` (`tda-decay`, `tda-adaptive`, `dota-decay`, and `baseline` for the clip/tda/dota
-jobs; file names kept as committed), next to `results_dashboard.html` (copy of the local dashboard) in `drift-adapter/calibration/imagenetc/`.
+`results/calibration/imagenetc/<method>/calibration_output/` the finished jobs of
+`calibration_jobs.txt` (beside them; `tda-decay`, `tda-adaptive`, `dota-decay`, and `baseline` for the clip/tda/dota
+jobs; file names kept as committed; in `drift-adapter/calibration/` until 2026-11-22).
+`results/test/` holds the finished test jobs (calibrated values), in `ctta_dataset/` and
+`benchmark_dataset/`, each with its `test_*_jobs.txt` (the sbatch commands) and one folder per
+dataset key: `ctta_dataset/<dataset>/` for the CTTA streams (`cifar10c`, `cifar100c`, `imagenetc`, `fmow`;
+cluster jobs and Kaggle runs, every protocol and seed of that dataset together) and
+`benchmark_dataset/<dataset>/` for the CoOp/OOD datasets of TDA/DOTA (`S`, `I`, ...); a job on several
+datasets goes to one folder named after them.
 The `CALIBRATION_SUMMARY.md` and `calibration_*.csv` of the method folders were made by the colleagues
 with their own scripts (not in the repo); `collect_results.py` does not read or write them. New jobs land in `results/` and are moved with `git mv` from
 the Mac once finished (never while running). `archive/` also keeps results that did not come from a
@@ -650,10 +662,11 @@ reads them too: `job_id` = the archive path, blank cells for what the file lacks
 the drift method names (`decay-slow` → `drift-tda-decay[lam0=0.0001]`) and a rebuilt `protocol`
 without `window`.
 
-### `results/JOBS.md`
+### Job log
 
-Log of every job (purpose, commit, arguments, results, reading), edited from the Mac: add a block
-when a job is submitted, fill it when its results are pulled, then rerun the local pipeline
+The log of every job (purpose, commit, arguments, results, reading) is kept locally on the Mac
+(`docs/JOBS.md`, not in git; `results/JOBS.md` until 2026-11-22): a block per job, filled when its
+results are pulled, then the local pipeline is rerun
 (`collect_results.py`, `build_results_report.py` in `docs/results_report/`).
 
 ## 8. Caveats
@@ -702,7 +715,5 @@ ctta_datasets/           corruptions.py (CIFAR-C / ImageNet-C readers), fmow.py 
                          streams.py (protocols, stream hashes), loader.py (stream DataLoader, startup checks)
 configs/                 <ds>.yaml: TDA cache + DOTA values per CTTA dataset; retention.yaml: our
                          retention parameters, for every dataset
-calibration_jobs.txt     sbatch commands of the calibration actually run (§5)
-calibration/             logs of the calibration jobs by dataset/method + dashboard copy (§7)
 docs/                    local only (gitignored): project status, dataset research, proposal
 ```

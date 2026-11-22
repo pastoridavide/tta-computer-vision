@@ -1,5 +1,4 @@
 # Frozen CIFAR-C test: all 6 methods, 5 seeds, both datasets and calibration protocols.
-# Choose ONE plan: this file (one account) OR test_run_three_accounts.txt (three accounts).
 # Do not also submit the old 20-job commands: that would duplicate experiments.
 # Run from the repository root. Change --account=3222225 to your allocation as needed.
 # Uses the existing cluster/run_drift_adapter.sh, conda env tta and dataset/ under the repo.
