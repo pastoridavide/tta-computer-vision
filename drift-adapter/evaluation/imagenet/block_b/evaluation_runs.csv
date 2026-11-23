@@ -1,7 +1,0 @@
-dataset,method,accuracy_pct,recovery_pct,presentations,seconds,ms_per_image,workers,job_id,source_file,source_line
-I,clip,68.816,,50000,341.4314154391177,6.828628308782354,8,785100,results/test/benchmark_dataset/I/drift_adapter_785100.out,133
-I,tda,69.604,,50000,1500.5670302701183,30.011340605402367,0,787097,results/test/benchmark_dataset/I/drift_adapter_787097.out,254
-I,tda-decay,69.062,,50000,868.1208548331633,17.362417096663265,8,785100,results/test/benchmark_dataset/I/drift_adapter_785100.out,361
-I,tda-adaptive,69.062,,50000,1506.7586559639312,30.135173119278626,0,787097,results/test/benchmark_dataset/I/drift_adapter_787097.out,129
-I,dota,70.692,,50000,1087.6937712440267,21.753875424880533,8,785101,results/test/benchmark_dataset/I/drift_adapter_785101.out,79
-I,dota-decay,70.6,,50000,1082.7871973989531,21.65574394797906,8,785101,results/test/benchmark_dataset/I/drift_adapter_785101.out,141
