@@ -1,41 +1,35 @@
-# drift-adapter: TDA and DOTA memory retention under continual distribution shift
+# drift-adapter: temporal forgetting for CLIP
 
-User manual of the drift-adapter pipeline (`drift_adapter_runner.py`). Everything below matches the
-code in this folder; when in doubt, `python drift_adapter_runner.py --help` and the module docstrings
-are the reference.
+Technical manual for [`drift_adapter_runner.py`](drift_adapter_runner.py), the shared runner for TDA, DOTA, and their memory-retention variants. For the project overview and results, see the [repository README](../README.md).
+
+Start with [reproducing the reported results](#reproducing-the-reported-results) for CPU analysis, or [the small-stream execution check](#running-the-report-methods-on-a-small-stream) for GPU inference.
+
+**Command locations.** Direct `python drift_adapter_runner.py ...` commands assume the working directory is `drift-adapter/`. Commands beginning with `sbatch cluster/...` and `jupyter lab results/...` run from the repository root. Model inference requires CUDA and prepared datasets; rebuilding the analysis from saved logs runs on a CPU.
 
 ## 1. The study
 
-Instead of an i.i.d. test set, the frozen CLIP sees a test stream whose **distribution changes over
-time** (continual test-time adaptation, CTTA): one image at a time, a sequence of corruption domains
-that can change abruptly or gradually and can come back. TDA keeps a cache entry only because it has
-low entropy, regardless of its age, so after a domain shift the cache may stay full of confident but
-stale entries. DOTA's per-class Gaussians are cumulative means over the whole stream (every new image
-moves them by ~1/t). **Question:** does a memory that forgets (at a fixed speed, or at a speed driven by
-the measured drift) adapt better, at the same memory budget? The single-domain CoOp/OOD benchmarks of
-TDA/DOTA serve as a negative control (forgetting should not hurt there).
+We study how temporal forgetting affects two memory designs for training-free adaptation of frozen CLIP: TDA's example caches and DOTA's class-level distributional statistics. Unlabeled images arrive as a stream, and accumulated information may become less relevant when its distribution changes. Stationary benchmarks measure the accuracy cost of forgetting when the target domain remains fixed.
+
+The report compares **`clip`, `tda`, `tda-decay`, `dota`, and `dota-decay`** using CLIP ViT-B/16. It calibrates one forgetting parameter per adapter on ImageNet-C, then transfers it unchanged to CIFAR-C, chronological fMoW, and stationary benchmarks. Online updates use no labels, backbone updates, or backpropagation. Labels are used for evaluation and offline calibration.
 
 ### Methods (`--methods`)
 
-| Method | Code that runs | What changes w.r.t. the paper | Paper code? |
+| Method | Implementation | Memory rule | Role |
 |---|---|---|---|
-| `clip` | `tda/tda_runner.py`, both caches disabled | no adaptation: CLIP zero-shot on the same stream | yes (TDA, caches off) |
-| `tda` | `tda/tda_runner.py` | nothing: a full class queue drops its highest-entropy entry if the new one is more confident, age ignored | **yes, unmodified** |
-| `tda-decay` | `drift_tda_methods.py` | a full queue drops the lowest `r_j · exp(-lam0 · (t - t_j))`, `r_j = 1 -` normalised entropy | ours |
-| `tda-adaptive` | `drift_tda_methods.py` | a full queue drops the lowest `r_j · exp(-(A_c(t) - A_c(t_j)))`; the class clock `A_c` advances by `lam0 + kappa · max(0, d_c - delta)` per image, `d_c = 1 - cos(recent_c, memory_c)` (EMA of the recent features of class `c` vs mean of its cached keys) | **ours (main method)** |
-| `dota` | `dota/dota.py` | nothing: class means/covariances are cumulative means | **yes, unmodified** |
-| `dota-decay` | `dota/dota.py` with `DOTA` swapped for `DotaDecay` (`drift_dota_methods.py`) | old images weigh `gamma^age` in the class means/covariances, `gamma = 1 - 1/memory`; the trust weight `min(rho · mean(c), eta)` keeps DOTA's own count `c` (forgetting acts on a separate count `c_fit`) | ours |
+| `clip` | [`tda_runner.py`](../tda/tda_runner.py), caches disabled | Zero-shot CLIP on the same input stream. | Report baseline |
+| `tda` | [`tda_runner.py`](../tda/tda_runner.py) | Original confidence-based positive and negative caches. A full class queue replaces its highest-entropy entry when the candidate is more confident. | Report baseline |
+| `tda-decay` | [`drift_tda_methods.py`](drift_tda_methods.py) | Replacement uses `r_j × exp(−lam0 × (t − t_j))`, where `r_j` is one minus normalized entropy and age is measured in input images. | Report forgetting variant |
+| `dota` | [`dota.py`](../dota/dota.py) | Original cumulative class-level distributional statistics. | Report baseline |
+| `dota-decay` | [`drift_dota_methods.py`](drift_dota_methods.py) | Discounts the fitting count before updates with `gamma = 1 − 1/memory`. The cumulative count controlling fusion with CLIP is preserved. | Report forgetting variant |
+| `tda-adaptive` | [`drift_tda_methods.py`](drift_tda_methods.py) | A class clock accumulates `lam0 + kappa × max(0, d_c − delta)` per image, with drift estimated from recent and cached features. Replacement uses confidence and the accumulated clock difference. | Exploratory; excluded from the report's main comparison |
 
-In both TDA variants a full queue replaces its lowest-retention entry only if the new sample's
-retention (age 0) is higher. Formulas in the docstrings of `drift_tda_methods.py` and
-`drift_dota_methods.py`.
+The runner's default method list still includes all six methods. To run only the report comparison, pass `--methods clip,tda,tda-decay,dota,dota-decay` explicitly.
 
-**History.** Until 2026-11-17 the TDA variants were called `decay` / `adaptive`, and three more
-methods existed: `fifo` (drop the oldest entry), `oracle` and `dota-oracle` (memory reset at the true
-domain switches). They were removed; old `.out` files keep those names. the local results pipeline
-(`docs/results_report/collect_results.py`, not in git) maps `decay` → `drift-tda-decay` and `adaptive` → `drift-tda-adaptive`; the removed methods stay in
-`summary.csv` as history (`drift-fifo`, `drift-oracle`, ...). `--set retention.decay.*` and the
-other old block names fail with a hint.
+TDA variants replace the lowest-retention entry of a full queue only when the new sample's retention score is strictly higher. Age affects **replacement**; retained entries keep their original contribution to predictions. TDA updates its caches before the current adapted prediction. DOTA predicts before fitting the current image. Both retain memory across domain changes and start fresh for each run. Cache capacities remain three positive and two negative entries per class.
+
+**Report settings.** The selected values are `retention.tda-decay.lam0=0.0001` and `retention.dota-decay.memory=20000`. These differ from the untuned defaults in `configs/retention.yaml`. The report also uses `--gradual-steps 5`, whereas the runner's default gradual schedule has nine stages. See [recommended workflows](#5-recommended-workflows).
+
+**Additional supported experiments.** Recurring streams, greedy multi-parameter searches, and `tda-adaptive` remain available for exploration. Historical jobs may include these experiments. Older archive logs also contain the former names `decay` / `adaptive` and removed methods such as `fifo`, `oracle`, and `dota-oracle`; those logs are separate from the final report's numerical reproduction.
 
 ### How TDA and DOTA are reused (design rules)
 
@@ -73,7 +67,8 @@ other old block names fail with a hint.
 are ignored; `--grid` is not applied, plain methods only; several `--stream-seed` values: one run
 per method). Their `protocol:` line reads
 `single (TDA order, seed 1)` and `recovery` is `None`. Both kinds can be mixed in one job
-(`--datasets cifar10c/eurosat`). CoOp/OOD layout: `tda/docs/DATASETS.md`.
+(`--datasets cifar10c/eurosat`). See the [stationary dataset layouts](../tda/docs/DATASETS.md).
+Here “CoOp/OOD” is the upstream loader category; the report calls these stationary benchmarks, including clean ImageNet.
 
 ### CTTA data: download and layout
 
@@ -93,6 +88,7 @@ corruption).
 cd <DATA> && wget -O CIFAR-10-C.tar 'https://zenodo.org/records/2535967/files/CIFAR-10-C.tar?download=1' \
     && tar -xf CIFAR-10-C.tar && rm CIFAR-10-C.tar
 # ImageNet-C: one parquet per corruption and severity (continual needs 5; gradual --gradual-steps 5 also 1 and 3)
+python -m pip install huggingface_hub
 python -c "from huggingface_hub import hf_hub_download as d
 for s in [1, 3, 5]:
   for c in ['gaussian_noise','shot_noise','impulse_noise','defocus_blur','glass_blur','motion_blur','zoom_blur',
@@ -100,9 +96,10 @@ for s in [1, 3, 5]:
     d('WNJXYK/TTA-ImageNet-C', f'data/{c}/severity_{s}/data-00000.parquet', repo_type='dataset', local_dir='imagenet-c')"
 ```
 
-(`wget`, `tar` and `huggingface_hub` are not in the cluster docs.) CIFAR-C has 10,000 images per
-(corruption, severity), all 5 severities in one `.npy`; ImageNet-C has 50,000 per corruption, sorted
-by class, severity 5 only. ImageNet-C needs `pyarrow` (in `cluster/environment.yml`); its labels
+The download commands use `wget` and `tar`. The ImageNet-C helper also requires
+`huggingface_hub` (`python -m pip install huggingface_hub`). CIFAR-C has 10,000 images per
+(corruption, severity), with all five severities in one `.npy`; ImageNet-C has 50,000 images per
+corruption and severity, sorted by class. Download every severity required by the chosen protocol. ImageNet-C needs `pyarrow` (in `cluster/environment.yml`); its labels
 follow the sorted-WordNet-id order, the same as TDA's ImageNet class names. Our ImageNet-C subset is a
 seeded random sample, not RobustBench's fixed 5,000-image list used by CoTTA. CIFAR prompts: the
 single template `a photo of a {}.`; ImageNet-C: TDA's ImageNet class names and 7 templates.
@@ -115,7 +112,10 @@ as in BayesTTA. Images: WILDS `fmow_v1.1` (224×224 PNG); years: the Wild-Time p
 `fmow_v1.1/fmow.pkl`, `fmow_v1.1/images/rgb_img_<id>.png`.
 
 ```bash
-python drift_adapter_runner.py --datasets fmow --protocol continual --n-per-domain 0 --data-root <DATA>/
+python drift_adapter_runner.py --datasets fmow --protocol continual --n-per-domain 0 \
+    --stream-seed 0,1,2,3,4 --methods clip,tda,tda-decay,dota,dota-decay \
+    --set retention.tda-decay.lam0=0.0001 retention.dota-decay.memory=20000 \
+    --data-root <DATA>/
 ```
 
 `continual` = the 16 years in order, state carried across years; each year is shuffled with its
@@ -146,7 +146,7 @@ print('\n'.join(f'./images/rgb_img_{i}.png' for y in range(16) for i in d[y][2][
 wget -qO- '<tar URL>' | tar -xzf - -T ids.txt
 ```
 
-Notebooks: automatic (cell 5). On Kaggle, preferably add a private Kaggle Dataset of your own holding
+Launch notebooks: automatic in the data-preparation cell. On Kaggle, preferably add a private Kaggle Dataset of your own holding
 `fmow_v1.1/` (pickle + `mode 2` PNGs) as an input: it is only linked, never downloaded or deleted.
 Create it once from a separate Kaggle notebook without GPU that runs the download above into
 `/kaggle/working/fmow_v1.1` (≈ 14 GB; tested), then, from that notebook's output, *New Dataset*
@@ -249,15 +249,17 @@ Every argument, data and retention check runs **before CLIP loads**, so a bad jo
 
 ## 4. Parameters
 
-### Paper parameters (never tuned)
+### Published baseline parameters (not tuned in the report)
 
 | Dataset | TDA (`positive`, `negative`) | DOTA (`dota`) |
 |---|---|---|
-| CTTA (`configs/<ds>.yaml`, same for the 3) | TDA's ImageNet values: positive `shot_capacity 3, alpha 2.0, beta 5.0`; negative `shot_capacity 2, alpha 0.117, beta 1.0, entropy_threshold 0.2/0.5, mask_threshold 0.03/1.0` | DOTA's ImageNet values: `epsilon 1e-4, sigma 0.002, eta 0.2, rho 0.005` |
+| CIFAR-10-C, CIFAR-100-C, ImageNet-C (`configs/<ds>.yaml`) | TDA's ImageNet values: positive `shot_capacity 3, alpha 2.0, beta 5.0`; negative `shot_capacity 2, alpha 0.117, beta 1.0, entropy_threshold 0.2/0.5, mask_threshold 0.03/1.0` | DOTA's ImageNet values: `epsilon 1e-4, sigma 0.002, eta 0.2, rho 0.005` |
+| fMoW (`configs/fmow.yaml`) | TDA's EuroSAT values: positive `shot_capacity 3, alpha 4.0, beta 8.0`; negative cache settings as above. | DOTA's EuroSAT values: `epsilon 1e-4, sigma 0.002, eta 3, rho 0.05` |
 | CoOp/OOD | `tda/configs/<ds>.yaml` (`I` → `imagenet.yaml`, `A/V/R/S` → `imagenet_<x>.yaml`) | `dota/configs/vit/<ds>.yaml` (flat keys, put under `dota:` by the runner) |
 
-Neither paper has a config for the corruption benchmarks, hence the borrowed ImageNet values. They
-can be changed with `--set` (e.g. `positive.alpha=1.0`, `dota.rho=0.01`) but are never swept.
+The corruption benchmarks use the baselines' ImageNet settings; fMoW uses their EuroSAT settings.
+These values can be changed with `--set` (e.g. `positive.alpha=1.0`, `dota.rho=0.01`), but are not swept
+in the report. See the [reported hyperparameters](../results/paper/tables/hyperparameters.csv).
 
 ### Our retention parameters (`configs/retention.yaml`, every dataset)
 
@@ -266,7 +268,7 @@ Time unit = one test image of the stream (global step `t`, not per class). Ignor
 
 | Key | Default | Valid | Meaning |
 |---|---|---|---|
-| `tda-decay.lam0` | `1e-3` | finite, `>= 0` | decay rate per image: an entry's weight drops by `e` every `1/lam0` images (`0` = no decay) |
+| `tda-decay.lam0` | `1e-3` | finite, `>= 0` | replacement-score decay rate per image: an entry's retention score drops by a factor of `e` every `1/lam0` images (`0` = no age decay); prediction contributions are unchanged |
 | `tda-adaptive.lam0` | `1e-4` | finite, `>= 0` | base clock rate per image when nothing drifts |
 | `tda-adaptive.kappa` | `0.1` | finite, `>= 0` | extra clock rate per image per unit of discrepancy above `delta` (`0` = `tda-decay` at `lam0`) |
 | `tda-adaptive.delta` | `0.05` | finite, `>= 0` | discrepancy tolerated without extra decay; `d_c = 1 - cos` is in `[0, 2]` |
@@ -274,7 +276,8 @@ Time unit = one test image of the stream (global step `t`, not per class). Ignor
 | `dota-decay.memory` | `5000` | finite, `> 1` | effective memory in images, `gamma = 1 - 1/memory`; old images weigh `gamma^age` (`gamma = 1` would be exactly DOTA) |
 
 These are untuned starting points; they are also the **center** of every `--grid` (and the
-starting point of the greedy search).
+starting point of the greedy search). For the report, override `tda-decay.lam0` to `0.0001` and
+`dota-decay.memory` to `20000`; keep these values fixed on evaluation datasets.
 
 ### How a config is assembled
 
@@ -282,7 +285,8 @@ For each run: `configs/<ds>.yaml` (CTTA) or the paper yamls (CoOp/OOD) → `rete
 `retention.yaml` → `--set` → the run's grid override. The TDA family gets `positive`, `negative` and
 (variants only) `retention` with `policy` = the method; the DOTA family gets the flat `dota` keys,
 plus `policy` and `memory` for `dota-decay`. The effective config is printed by TDA/DOTA after
-`Running dataset configurations:` and saved in `summary.csv` (`config` column).
+`Running dataset configurations:` and included in each structured `run record:` JSON line.
+With `--log-path`, it is also saved in `results.jsonl`.
 
 ### `--set KEY=VALUE`
 
@@ -328,8 +332,8 @@ Rules common to both modes (all checked before CLIP loads):
   `dota-decay[memory=2000]`), otherwise Python's float repr (`1e-4` → `tda-decay[lam0=0.0001]`,
   `3e-3` → `0.003`, `1e-5` → `1e-05`). So a label is the full difference from the center in both
   modes: `tda-adaptive[kappa=0.2]` is the same config in an OAT and a greedy job with the same center
-  (the `config` column records it). The label appears in the output and in `summary.csv` as
-  `drift-<label>`.
+  (the `config` column records it). The label appears in the output and in the `variant` field of each `run record:`.
+  Historical archive summaries use the prefix `drift-<label>`.
 - **CTTA only**: a CoOp/OOD dataset in the same job runs the plain methods (`<ds>: single-domain
   dataset, --grid not applied`); with no CTTA dataset at all the whole grid is skipped.
 - **Cost**: every grid value is one more full pass of its method per stream seed (CLIP forward
@@ -407,33 +411,66 @@ seed). With one seed and no `--grid` the two modes are identical.
 
 ## 5. Recommended workflows
 
-**Compare methods on the same stream, node and environment.** The simplest way is to run `clip` and
-the baselines (`tda`, `dota`) in the same job as the variants. When they run in separate jobs (as in
-the calibration), the local `runs.csv` pairs them by `stream_sha256` and says which job and whether the same
-node (`<b>_job`, `<b>_same_node`); a different software environment shifts every method (about 1 pp
-seen on a colleague's account). Older jobs: `summary.csv` gives `clip_same_stream` / `dota_same_stream`.
+### Reproducing the reported results
 
-### Calibration → test (five seeds, continual + reduced gradual)
+Use [`results/reproduce_results.ipynb`](../results/reproduce_results.ipynb) to rebuild the analysis from the committed `.out` logs. It requires Python, NumPy, pandas, Matplotlib, and Jupyter. This workflow needs no GPU, datasets, or CLIP weights.
 
-Calibration on **ImageNet-C**, stream seeds **0,1,2,3,4**, 5,000 original images per domain sampled
-anew per seed (the same IDs for every method, value and protocol of a seed). Protocols: continual at
-severity 5 and gradual with severities **1,3,5,3,1**, one round (gradual needs severities 1 and 3 on
-disk too). One retention parameter per method is swept with `--grid-mode oat`; `tda-adaptive.kappa`
-stays fixed and the other keys stay at `retention.yaml`. The clip/tda/dota baselines run in separate
-jobs on the same streams. The commands and grids actually run are in
-`results/calibration/imagenetc/calibration_jobs.txt`, next to the logs (§7).
+From the repository root:
 
-The selected value of each parameter maximizes the equal mean of the two protocols' seed means
-(the `media` row of the dashboard's second view):
+```bash
+conda create -n tta-results python=3.10 numpy pandas matplotlib jupyterlab
+conda activate tta-results
+jupyter lab results/reproduce_results.ipynb
+```
+
+Run all cells with the notebook working directory set to either the repository root or `results/`. The notebook reads `results/calibration/` and `results/test/`, reconstructs numerical tables, diagnostics, and three result plots, and checks 399 reported values against the reconstructed results with explicit rounding tolerances. It excludes `results/archive/` and `tda-adaptive` runs.
+
+Pairing uses identical `stream_sha256` values, preferring the same job, then the same node, then another matching job. It uses unrounded accuracies for paired changes. CIFAR-C, fMoW, and stationary comparisons pair each variant with its baseline in the same job; ImageNet-C calibration also uses baselines from separate jobs.
+
+Tables and plots are displayed inline. The notebook does not automatically overwrite the published CSVs or PNGs in [`results/paper/`](../results/paper/). The protocol illustration is a separate explanatory figure. No local dashboard or private result-collection scripts are needed to run this notebook.
+
+### Running the report methods on a small stream
+
+Prepare CIFAR-10-C and the [inference environment](../README.md#running-new-experiments), then run this inside a CUDA GPU allocation. From the repository root:
+
+```bash
+cd drift-adapter
+python drift_adapter_runner.py \
+    --datasets cifar10c --protocol continual \
+    --corruptions gaussian_noise,snow --n-per-domain 200 --stream-seed 0 \
+    --methods clip,tda,tda-decay,dota,dota-decay \
+    --set retention.tda-decay.lam0=0.0001 retention.dota-decay.memory=20000 \
+    --data-root /path/to/datasets/ --log-path ./log
+cd ..
+```
+
+This checks execution on two small segments. The full report uses 5,000 images per synthetic segment and seeds `0,1,2,3,4`. Gradual report runs additionally require `--protocol gradual --gradual-steps 5` and severities 1, 3, and 5 on disk. Full fMoW runs use `--n-per-domain 0`.
+
+### Calibration to evaluation
+
+The report calibrates on **ImageNet-C** using five stream seeds (`0,1,2,3,4`) and 5,000 sampled image IDs per domain. For each seed, methods and grid values use the same stream. The continual protocol uses severity 5; reduced gradual uses `1,3,5,3,1` for one round.
+
+- TDA-decay grid: `lam0 = [0.0001, 0.0003, 0.001, 0.003, 0.01]`.
+- DOTA-decay grid: `memory = [1000, 2000, 5000, 10000, 20000]`.
+- Other baseline parameters remain fixed.
+
+The committed [calibration commands](../results/calibration/imagenetc/calibration_jobs.txt) contain the actual jobs and splits across seeds. They also include exploratory `tda-adaptive` experiments. For the report, each decay method sweeps one parameter with `--grid-mode oat`; the CLIP/TDA/DOTA baselines are supplied by the baseline jobs and matching runs as documented in the reproduction notebook.
+
+Select the value maximizing the equally weighted protocol means:
 
 ```text
 score(value) = (mean_accuracy_over_5_seeds_continual
                + mean_accuracy_over_5_seeds_gradual) / 2
 ```
 
-The selected values are then tested on the other datasets without `--grid`, with the same five seeds
-and all six methods in each job. ImageNet-C calibration results are tuning results and stay outside
-the final test tables.
+The selected settings are `lam0 = 0.0001` and `memory = 20000`. Transfer them unchanged to the evaluation datasets using one `--set` flag:
+
+```bash
+--methods clip,tda,tda-decay,dota,dota-decay \
+--set retention.tda-decay.lam0=0.0001 retention.dota-decay.memory=20000
+```
+
+ImageNet-C rows are calibration results and stay outside the final CIFAR-C evaluation tables. See the [calibration CSV](../results/paper/tables/calibration_results.csv) and [synthetic evaluation CSV](../results/paper/tables/synthetic_results.csv).
 
 ### Frozen CIFAR-C test after ImageNet-C calibration
 
@@ -445,21 +482,24 @@ Run commands from the repository root and change the allocation (`--account=3222
 The launcher expects conda environment `tta` and data in `../dataset/` relative to
 `drift-adapter`; append `--data-root /absolute/path/to/datasets` if necessary.
 Use the same commit, dependencies, weights and loader settings across accounts.
-Submit at most four pending/running jobs per user, rather than executing the whole TXT.
+Submit the commands in batches that fit your allocation's current queue and resource limits.
 
 - Datasets: CIFAR-10-C and CIFAR-100-C; seeds 0,1,2,3,4.
 - Protocols: continual at severity 5, and reduced gradual 1,3,5,3,1; one round,
   standard corruption order, 5,000 images per segment.
-- Every job runs `clip,tda,tda-decay,tda-adaptive,dota,dota-decay` on the identical stream.
+- The historical jobs run `clip,tda,tda-decay,tda-adaptive,dota,dota-decay` on the identical stream.
+  The report analyzes the five methods excluding `tda-adaptive`; the reproduction notebook filters it out.
   Each dataset/seed uses the same original image IDs across methods and both protocols;
   different seeds sample different subsets/orders, which can overlap.
-- Frozen settings: `tda-decay.lam0=0.0001`; `tda-adaptive.delta=0.2`, with
+- Settings in the saved jobs: `tda-decay.lam0=0.0001`; exploratory `tda-adaptive.delta=0.2`, with
   `lam0=0.0001`, `kappa=0.1`, `momentum=0.9`; `dota-decay.memory=20000`.
   Cache capacities stay at 3 positive / 2 negative entries per class; no rescaling.
-- 120 method passes and 27 million image presentations overall. Continual has 75,000
-  presentations per pass; gradual 375,000.
+- The saved six-method jobs contain 120 method passes and 27 million image presentations overall.
+  Continual has 75,000 presentations per pass; gradual has 375,000. Running only the five report methods
+  gives 100 passes and 22.5 million image presentations across the same datasets, protocols, and seeds.
 
-Keep the standard `.out` and `.err` logs; they are read like every other job (§7).
+Keep the `.out` files for numerical reproduction and the `.err` files for progress, warnings,
+and tracebacks. The results-reproduction notebook reads `.out` only (§7).
 
 ### Reproducing Sara's gradual experiment (`results/archive/gradual_cifar.csv`)
 
@@ -487,18 +527,20 @@ sbatch cluster/run_drift_adapter.sh --datasets cifar10c/eurosat --protocol recur
 ```
 
 ```python
-# Colab/Kaggle notebook, cell 1
+# Colab/Kaggle launch notebook, configuration cell
 RUNS = {'drift_adapter': {'datasets': ['cifar10c'],
                           'args': ['--n-per-domain', '200', '--corruptions', 'gaussian_noise,snow,fog']}}
 ```
 
 ## 6. Running
 
-Nothing runs on the Mac (the code calls `.cuda()`).
+Model inference calls `.cuda()` and requires a CUDA-capable GPU. For environment setup, see
+the [project instructions](../README.md#running-new-experiments). The saved-results analysis in
+[§5](#5-recommended-workflows) runs on a CPU, including on machines without CUDA.
 
 ### Bocconi HPC cluster
 
-From `~/cv-project` (a clone of this repo; `git pull` first):
+From the repository root, after preparing the datasets and the `tta` environment:
 
 ```bash
 sbatch cluster/run_drift_adapter.sh [drift_adapter_runner.py arguments]
@@ -509,22 +551,25 @@ sbatch cluster/run_drift_adapter.sh [drift_adapter_runner.py arguments]
   Arguments after the script are appended, so they override these (argparse: last value wins).
 - Resources: 1 GPU (may be a MIG slice, see `nvidia-smi` in the `.out` header), 6 CPUs (one
   DataLoader worker per CPU, from `SLURM_CPUS_PER_TASK`), 10 h. QOS `stud`: 12 CPUs, 2 GPUs, 2 running
-  jobs, 4 submitted per user, so two drift jobs run together. Time limit of the partition: 1 day
-  (raise `#SBATCH --time` in the script for longer plans).
+  jobs, 4 submitted per user in the original project allocation. Check the limits of your current
+  allocation and set the requested time before submitting longer plans.
 - Times (continual, 75,000 images per run): CIFAR-C ~8-9 min per TDA-family run (clip included),
   ~12-14 min per DOTA run; ImageNet-C ~7.5 min `clip`, ~20 min per TDA run, ~28 min per DOTA run.
   All 6 methods on the 3 datasets: ~4 h; `--protocol recurring --rounds 3 --n-per-domain 2000`
   (90,000 images): ~4.8 h. Time scales with the images per run and the number of runs in `plan:`
   (× the stream seeds). A gradual `--gradual-steps 5` pass shows 5× the images of a continual one
   (375,000 on ImageNet-C, ≈ 2 h per TDA-family pass). Check `plan:` × time per pass against the
-  script's 10 h or raise `#SBATCH --time` (QOS max 1 day).
+  script's 10 h or request a longer time within your allocation's limits. These are measurements
+  from the project hardware, not runtime guarantees for other machines.
 - Output: `results/drift_adapter_<jobID>.out` (header with date, node, commit, args, GPU; then all of
   stdout) and `.err` (progress bars, warnings, tracebacks). Commit only `results/` from the cluster.
 
 ### Colab / Kaggle
 
-`notebooks/test_colab.ipynb` / `test_kaggle.ipynb`, generated by `notebooks/generate_notebooks.py`
-(edit the script, never the `.ipynb`). In cell 1 compose `RUNS = {method: {'datasets': [...],
+[`test_colab.ipynb`](../notebooks/test_colab.ipynb) / [`test_kaggle.ipynb`](../notebooks/test_kaggle.ipynb), generated by
+[`generate_notebooks.py`](../notebooks/generate_notebooks.py). Make persistent changes to these launch
+notebooks in the generator and regenerate both platform versions. This does not apply to the separate
+results-reproduction notebook under `results/`. In the configuration cell compose `RUNS = {method: {'datasets': [...],
 'args': [...]}}` with method `drift_adapter` (default dataset `cifar10c`; `args` are appended to
 `drift_adapter_runner.py --datasets ... --protocol continual --data-root ... --backbone ViT-B/16
 --log-path ''`, with the whole split per domain unless `--n-per-domain` is given). The notebook
@@ -533,12 +578,14 @@ clones the repo from GitHub (branch `BRANCH` in the generator), downloads the da
 
 ### Direct call
 
+The following example runs the five report methods with their transferred forgetting settings on a recurring stream. Recurring streams are an additional supported protocol, outside the report's main evaluation. From the repository root:
+
 ```bash
 cd drift-adapter
 python drift_adapter_runner.py --datasets cifar10c/cifar100c --protocol recurring --rounds 3 \
-    --n-per-domain 2000 --data-root <DATA>/ --log-path ./log \
-    [--methods clip,tda,tda-adaptive] [--set retention.tda-adaptive.kappa=0.2] \
-    [--grid tda-decay 'lam0=[1e-4,3e-3]'] [--grid-mode oat] [--stream-seed 0,1,2]
+    --n-per-domain 2000 --data-root /path/to/datasets/ --log-path ./log \
+    --methods clip,tda,tda-decay,dota,dota-decay --stream-seed 0,1,2 \
+    --set retention.tda-decay.lam0=0.0001 retention.dota-decay.memory=20000
 ```
 
 `WANDB_MODE=disabled` is set by the runner. DataLoader workers: `$SLURM_CPUS_PER_TASK`, else 8.
@@ -572,8 +619,8 @@ cifar10c timing: {'clip': {'seconds': ..., 'ms_per_image': ..., 'vs_clip': 1.0},
 
 - **Several stream seeds**: the plan line ends with `(CTTA datasets: 3 stream seed(s) [0, 1, 2] x
   ...)`; a new `protocol:` line (with `seed=<s>`) is printed whenever the next run is on another
-  seed, so every result line belongs to the latest `protocol:` above it (that is how
-  `collect_results.py` reads it); `stream:` once per seed; `<ds> timing (stream seed s): {...}`
+  seed, so every result line belongs to the latest `protocol:` above it. Structured `run record:`
+  lines also contain the stream settings directly; `stream:` appears once per seed; `<ds> timing (stream seed s): {...}`
   per seed; failures read `!!!! <label> failed on <ds> (stream seed s), ...`. A CoOp/OOD dataset
   prints `<ds>: single-domain dataset, --stream-seed [...] not applied` and runs once. With one seed
   every line is as before.
@@ -583,7 +630,7 @@ cifar10c timing: {'clip': {'seconds': ..., 'ms_per_image': ..., 'vs_clip': 1.0},
 - `protocol:` = `<protocol> [rounds=R] n=<n|all> severity=<s>|severities=1,2,3,4,5,4,3,2,1
   order=<order> seed=<seed> window=<w> [offset=K] [no-fresh] [corruptions=a,b]` (`rounds` omitted
   for continual; `offset`, `no-fresh`, `corruptions` only when set; fMoW: no `severity`, no `offset`). CoOp/OOD:
-  `single (TDA order, seed 1)`. It is the `protocol` column of `summary.csv`.
+  `single (TDA order, seed 1)`. The historical archive summaries also store this description in their `protocol` column.
 - DOTA family: instead of TDA's prints, DOTA's timestamped log lines (`Processing ...`, its config,
   `Last 1000 samples' accuracies ...` every 1000 images, the final `{'overall_fusion_accuracy': ...}`).
 - The final `---- <m> accuracy on <ds> <protocol> stream` line prints `--protocol` even for a
@@ -592,7 +639,7 @@ cifar10c timing: {'clip': {'seconds': ..., 'ms_per_image': ..., 'vs_clip': 1.0},
   `main()`), `!!!! <ds> failed, moving to the next dataset` (a stream could not be built), and
   `failed: [...]` as the exit message.
 
-### `<ds> results (<m>)` (→ `summary.csv` or `runs.csv`)
+### `<ds> results (<m>)`
 
 - `accuracy`: whole stream, in % (same number as TDA's last print / DOTA's `overall_fusion_accuracy`).
 - `recovery`: mean accuracy on the first `--window` images of every segment after the first, i.e.
@@ -611,6 +658,10 @@ cifar10c timing: {'clip': {'seconds': ..., 'ms_per_image': ..., 'vs_clip': 1.0},
 | `c_fit_mean` | `dota-decay` | mean discounted class count: how many images the class means remember |
 | `timing` | all | `seconds` and `ms_per_image` from the hand-over of the stream to the end of `main()` (text classifier + per-image loop; CLIP loading and stream building excluded; `torch.cuda.synchronize()` before each clock read) |
 
+The report's first/last-window comparison is computed offline from `acc_series`, using pairs of
+500-image blocks to form 1,000-image windows after each of 14 corruption-domain changes. It skips
+the initial cold-start domain. This is a separate statistic from the runner's default `recovery@200`.
+
 `<ds> timing:` (once per dataset, after all runs) repeats every run's `timing` and adds `vs_clip` =
 ratio to the `clip` run of the same dataset and stream seed in this job (`None` without `clip`). `vs_clip` is not in
 the diagnostics line nor in `results.jsonl`.
@@ -626,55 +677,42 @@ of that run, `seed` = its stream seed; also written for CoOp/OOD where they are 
 "value": v, "fixed": {earlier winners}, "role": "candidate"}`; the choice itself is in stdout only. The cluster script and the notebooks pass `--log-path ''`: no
 `.log`, no `results.jsonl`.
 
-### `results/archive/summary.csv` and the run tables (local)
+### Structured `run record:` lines
 
-`archive/summary.csv` is the table of the runs before the calibration (it was `results/summary.csv`
-until 2026-11-20); jobs whose `.out` has `run record:` lines (commit 3420cac on) go to
-`runs.csv`, `runs_segments.csv` and `runs_series.csv` instead. Both are built on the Mac by
-`python docs/results_report/collect_results.py` (local pipeline, gitignored with the run tables; columns in
-its docstring; never edit by hand); only `summary.csv` is in git (the dashboard is local too).
-Columns: `job_id, method, date, node, commit, args, dataset, accuracy, clip_same_stream,
-dota_same_stream, config, protocol, recovery`. drift jobs give one row per (job, dataset, run), method
-`drift-<label>` (e.g. `drift-tda-adaptive`, `drift-tda-decay[lam0=0.0001]`, greedy
-`drift-tda-adaptive[kappa=0.2,delta=0.02]`); with several stream seeds, one row per seed, told apart
-by `protocol` (`seed=<s>`). `clip_same_stream` / `dota_same_stream` = accuracy of the `clip` / `dota`
-run on the same stream (same dataset and `protocol`, so the same seed) in the same job. Header
-fields come from the first 12 lines of the `.out`. Diagnostics stay in the `.out`.
+Each completed run prints one JSON record prefixed with `run record: `. This is the numerical reproduction notebook's primary input, together with the per-segment and diagnostics lines. Fields include:
 
-### `results/archive/`, `results/calibration/` and `results/test/`
+- `dataset`, `method`, `variant`, `backbone`;
+- `stream`, including protocol, stream seed, and sampling settings;
+- `config`, the effective parameters used by that run;
+- `sample_sha256`, `stream_sha256`, `original_count`, `presentations`;
+- `accuracy`, `recovery`, `timing`, `metric_settings`, and `diagnostics`.
 
-`results/archive/` holds the `.out`/`.err` of the jobs before the calibration and `summary.csv`;
-`results/calibration/imagenetc/<method>/calibration_output/` the finished jobs of
-`calibration_jobs.txt` (beside them; `tda-decay`, `tda-adaptive`, `dota-decay`, and `baseline` for the clip/tda/dota
-jobs; file names kept as committed; in `drift-adapter/calibration/` until 2026-11-22).
-`results/test/` holds the finished test jobs (calibrated values), in `ctta_dataset/` and
-`benchmark_dataset/`, each with its `test_*_jobs.txt` (the sbatch commands) and one folder per
-dataset key: `ctta_dataset/<dataset>/` for the CTTA streams (`cifar10c`, `cifar100c`, `imagenetc`, `fmow`;
-cluster jobs and Kaggle runs, every protocol and seed of that dataset together) and
-`benchmark_dataset/<dataset>/` for the CoOp/OOD datasets of TDA/DOTA (`S`, `I`, ...); a job on several
-datasets goes to one folder named after them.
-The `CALIBRATION_SUMMARY.md` and `calibration_*.csv` of the method folders were made by the colleagues
-with their own scripts (not in the repo); `collect_results.py` does not read or write them. New jobs land in `results/` and are moved with `git mv` from
-the Mac once finished (never while running). `archive/` also keeps results that did not come from a
-cluster job, unchanged and documented in `results/archive/README.md`: `benchmark_results.json` (TDA/DOTA on CoOp/OOD, Colab, 2026-11-10/11)
-and `gradual_cifar.csv` (Sara's gradual CIFAR-C runs with her separate runner). `collect_results.py`
-reads them too: `job_id` = the archive path, blank cells for what the file lacks; the gradual rows get
-the drift method names (`decay-slow` → `drift-tda-decay[lam0=0.0001]`) and a rebuilt `protocol`
-without `window`.
+Use the hashes and settings to match streams across runs. A matching stream does not by itself establish matching hardware, software, or model configuration. Prefer paired comparisons from the same job.
 
-### Job log
+### Saved logs and report assets
 
-The log of every job (purpose, commit, arguments, results, reading) is kept locally on the Mac
-(`docs/JOBS.md`, not in git; `results/JOBS.md` until 2026-11-22): a block per job, filled when its
-results are pulled, then the local pipeline is rerun
-(`collect_results.py`, `build_results_report.py` in `docs/results_report/`).
+| Path from the repository root | Contents |
+|---|---|
+| [`results/calibration/imagenetc/`](../results/calibration/imagenetc/) | Calibration jobs, `.out`/`.err` logs, and supporting summary exports. |
+| [`results/test/ctta_dataset/`](../results/test/ctta_dataset/) | Final CIFAR-C and fMoW runs, plus synthetic evaluation preparation commands. |
+| [`results/test/benchmark_dataset/`](../results/test/benchmark_dataset/) | Final stationary benchmark runs and preparation commands. |
+| [`results/reproduce_results.ipynb`](../results/reproduce_results.ipynb) | Reconstructs report results from calibration and evaluation `.out` logs. |
+| [`results/paper/figures/`](../results/paper/figures/) | Protocol illustration and three result figures used in the project README. |
+| [`results/paper/tables/`](../results/paper/tables/) | Five CSV tables accompanying the report. |
+| [`results/archive/`](../results/archive/) | Earlier runs and summaries, excluded from the report reproduction notebook. |
+
+The paper CSVs are [synthetic results](../results/paper/tables/synthetic_results.csv), [stationary benchmarks](../results/paper/tables/stationary_benchmarks.csv), [hyperparameters](../results/paper/tables/hyperparameters.csv), [calibration results](../results/paper/tables/calibration_results.csv), and [fMoW yearly results](../results/paper/tables/fmow_yearly_results.csv).
+
+Accuracy columns ending in `_pct` use percent. Changes ending in `_pp` use percentage points and compare a decay variant with its own family baseline. CSV values retain the paper's rounding; the notebook computes changes from unrounded run accuracies. In the stationary CSV, filter `row_type=dataset` when recomputing dataset averages, to avoid counting the summary rows again.
+
+Archived summaries and older calibration exports may describe historical analysis scripts or dashboards. Those exports are supporting records; use the committed reproduction notebook for the final report analysis. See the [archive notes](../results/archive/README.md) for the earlier experiments.
 
 ## 8. Caveats
 
-- **Tuning on test.** There is no separate validation split: the calibration dataset's numbers are
-  tuned on its own test stream. Report them separately (or test it with `--offset`, §5) and
-  evaluate on the other datasets. The greedy winner's calibration mean is optimistic (a maximum
-  over candidates).
+- **Calibration versus evaluation.** ImageNet-C is used for offline parameter selection; report
+  its results as calibration and evaluate the frozen settings on the other datasets. Selecting the
+  highest calibration score makes that score optimistic. The clean ImageNet stationary control
+  shares underlying validation images with ImageNet-C.
 - **Greedy is order-dependent.** One pass of coordinate descent: the keys of `tda-adaptive`
   interact (`kappa` scales the excess over `delta`, `lam0` is the floor of the same clock), so
   another key order can choose another set. Keep the order fixed across jobs (§4).
@@ -684,22 +722,23 @@ results are pulled, then the local pipeline is rerun
 - **Transfer across datasets.** Retention values are in images: values chosen on ImageNet-C
   (1,000 classes, 5 images per class per domain at 5,000) may not transfer to CIFAR-10-C (10
   classes); `dota-decay.memory` and the per-class clocks are the most exposed.
-- **Node noise.** On the same node results are identical; across GPU nodes they differ slightly
-  (CLIP by hundredths of a point, TDA once by ~0.5). Compare methods within one job (the
-  `*_same_stream` columns); across jobs only via the chosen values, never raw accuracies.
+- **Environment differences.** Matching input streams can still produce different results across
+  GPU nodes or software environments. Prefer variant/baseline comparisons within one job. For
+  calibration comparisons across jobs, record the pairing and interpret small gains cautiously.
 - **Gradual reuses images.** Within a round all 9 (or 5) severity blocks of a corruption (and all
   corruptions) show the same clean images; severities below 5 are seen twice (ascending, descending),
   with a different display order. No warning is printed.
 - **Wrap-around** with `--offset 0`: too many fresh rounds reuse earlier images (warning printed).
 - **`stale_cache` measures provenance, not harm**: an entry from another domain can still be correct
   and useful. Also, in gradual every severity counts as a different domain.
-- **Timing**: the first run of a job also pays the GPU / cuDNN warm-up (by default `clip`, which
-  inflates its time and lowers the others' `vs_clip`). Times compare only within a job.
+- **Timing**: the first run can include GPU / cuDNN warm-up (by default `clip`), affecting
+  `vs_clip`. Hardware, loading, and warm-up differences limit comparisons across jobs.
 - **ImageNet-C has only the severities on disk**: the mirror has 1–5, but the Colab/Kaggle notebooks
   download severity 5 only (continual); `gradual` and `--severity` < 5 need the other folders.
 - **fMoW years are unbalanced** (the first ones a few thousand images, the later ones many more): the
-  overall `accuracy` is dominated by recent years, and retention values in images (e.g. `tda-decay`
-  `lam0 = 1e-3` ≈ 1,000 images, `dota-decay` `memory = 5000`) span different fractions of a year.
+  overall `accuracy` weights larger years more heavily. Retention values measured in images
+  span different fractions of each year. Report both the image-weighted accuracy and the
+  unweighted yearly mean when comparing temporal performance.
   `recovery` is weak evidence under a gradual shift.
 - **DOTA is ViT-B/16 only** (`dota.py` accepts only that backbone); `--backbone RN50` works for the
   TDA family only.
@@ -715,5 +754,6 @@ ctta_datasets/           corruptions.py (CIFAR-C / ImageNet-C readers), fmow.py 
                          streams.py (protocols, stream hashes), loader.py (stream DataLoader, startup checks)
 configs/                 <ds>.yaml: TDA cache + DOTA values per CTTA dataset; retention.yaml: our
                          retention parameters, for every dataset
-docs/                    local only (gitignored): project status, dataset research, proposal
+../results/reproduce_results.ipynb   analysis of the saved calibration and evaluation logs
+../results/paper/                    report figure exports and CSV tables
 ```
