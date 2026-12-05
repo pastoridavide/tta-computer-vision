@@ -2,13 +2,13 @@
 
 **Across synthetic corruption streams and chronological satellite imagery.**
 
-Vision-language models such as CLIP enable zero-shot image classification, but their predictions may become less reliable as conditions change. Training-free Test-time adaptation methods use unlabeled test images to adapt during inference;  under continual distribution shifts, however, this memory may retain outdated evidence. 
+Vision-language models such as CLIP enable zero-shot image classification, but their predictions may become less reliable as conditions change. Memory-based, training-free test-time adaptation uses unlabeled test images to adjust predictions during inference. Under continual distribution shifts, this memory may retain outdated evidence.
 
 We study temporal forgetting in two training-free adaptation methods that keep CLIP's backbone frozen: TDA, which stores selected examples in a cache, and DOTA, which maintains class-level distributional statistics. We introduce age-aware cache replacement for TDA and discounted statistical updates for DOTA. Forgetting parameters are calibrated on ImageNet-C and transferred unchanged to CIFAR-C corruption streams, a chronological fMoW satellite stream, and 15 stationary benchmarks. 
 
 TDA-decay improves accuracy over TDA by 0.91–1.17 percentage points across the synthetic streams and by 0.92 points on fMoW, with improvements on every evaluated seed, but loses 0.34 points on stationary benchmarks on average. DOTA-decay produces only small changes on synthetic streams, reduces fMoW accuracy by 0.32 points, and is nearly neutral on stationary benchmarks. These results suggest that temporal forgetting can benefit example-based memory under changing conditions, but its value depends on the memory representation and must be weighed against performance on stable domains.
 
-> Team project for **Deep Learning for Computer Vision**, Bocconi University. Main experiments were run on the **Bocconi HPC cluster**; fMoW experiments were run on **Kaggle**. The repository includes implementations, configurations, launch notebooks, Slurm instructions, and saved experiment logs. See [Reproducibility status](#saved-results-and-reproducibility-status) for the current scope of the submitted materials.
+> Team project for **Deep Learning for Computer Vision**, Bocconi University. Main experiments were run on the **Bocconi HPC cluster**; fMoW experiments were run on **Kaggle**. The repository includes implementations, configurations, launch instructions, saved logs, paper figures and CSV tables, and a [results-reproduction notebook](results/reproduce_results.ipynb). Start with [Reproducing the reported results](#reproducing-the-reported-results) to rebuild the analysis from saved logs on a CPU.
 
 ## Research questions
 
@@ -16,18 +16,7 @@ TDA-decay improves accuracy over TDA by 0.91–1.17 percentage points across the
 2. Can temporal forgetting improve adaptation on changing streams?
 3. What does forgetting cost when the target distribution remains fixed?
 
-## Key findings
-
-| Finding | Evidence |
-|---|---|
-| **The original adapters remain useful under synthetic shifts.** | TDA and DOTA improve over CLIP in all four CIFAR dataset–protocol combinations. |
-| **Age-aware replacement improves TDA on changing streams.** | TDA-decay gains 0.91–1.17 percentage points on CIFAR-C and 0.92 points on fMoW, with positive gains on every evaluated seed. |
-| **Forgetting has a stationary cost.** | TDA-decay loses 0.34 points on average across 15 stationary benchmarks and is worse than TDA on 13 of them. |
-| **Discounting DOTA's statistics gives different outcomes.** | Changes on CIFAR-C range from −0.02 to +0.16 points; fMoW accuracy decreases by 0.32 points; the stationary mean decreases by 0.03 points. |
-
-These findings concern the two tested forgetting rules and transferred parameter settings. Their comparison does not isolate memory representation as the sole cause of the different outcomes.
-
-### Selected results
+## Results
 
 Accuracy changes relative to each method's own baseline, in **percentage points**:
 
@@ -40,7 +29,31 @@ Accuracy changes relative to each method's own baseline, in **percentage points*
 | fMoW, accuracy over all images | +0.92 | −0.32 |
 | Stationary benchmarks, mean over 15 datasets | −0.34 | −0.03 |
 
-CIFAR-C and fMoW results are averaged over five stream seeds. Stationary results use one paired run per dataset and weight datasets equally. Differences are computed before rounding. Saved results are under [`results/test/`](results/test/).
+CIFAR-C and fMoW results are averaged over five stream seeds. Stationary results use one paired run per dataset and weight datasets equally. Paired differences are computed before rounding. [Full synthetic accuracies](results/paper/tables/synthetic_results.csv) include zero-shot CLIP and both adapter baselines, which improve over CLIP in all four CIFAR dataset–protocol combinations.
+
+### Behavior after a domain change
+
+<p align="center">
+  <img src="results/paper/figures/first_last.png" width="480" alt="Paired accuracy gains for TDA-decay and DOTA-decay on the first and last 1,000 images after corruption changes on CIFAR-10-C and CIFAR-100-C.">
+</p>
+
+Mean paired accuracy gains on the first and last 1,000 images of each of the **14 post-initial corruption domains** in continual CIFAR-C streams. Error bars show standard deviation across five seeds. TDA-decay's gains are larger late in each domain; DOTA-decay shows smaller changes.
+
+Across CIFAR-C and fMoW, earlier-domain examples occupy 78–92% of TDA's positive cache on average, compared with 5–27% for TDA-decay. This diagnostic measures cache turnover; an older entry is not necessarily harmful.
+
+### Chronological satellite stream: fMoW
+
+![Accuracy across the chronological fMoW stream and image-weighted mean accuracy for TDA, TDA-decay, DOTA, and DOTA-decay.](results/paper/figures/fmow.png)
+
+The stream contains 141,696 images from 2002–2017. Curves show yearly accuracy, with standard-deviation bands across five within-year orderings. The right panel reports accuracy weighted over all images. TDA-decay improves over TDA by 0.92 points, while DOTA-decay loses 0.32 points; **DOTA remains the strongest method overall**. See the [yearly results and image counts](results/paper/tables/fmow_yearly_results.csv).
+
+### Stationary control
+
+![Mean top-1 accuracy on ten cross-domain datasets, five ImageNet benchmarks, and all fifteen stationary datasets.](results/paper/figures/benchmarks.png)
+
+Group means weight datasets equally, using one paired run per dataset. TDA-decay loses 0.34 points overall and is worse than TDA on 13 of 15 datasets, with the largest loss on EuroSAT (−1.57). DOTA-decay is nearly neutral (−0.03). The figure's “Out-of-distribution” panel groups the five ImageNet benchmarks, including clean ImageNet. [Full per-dataset results](results/paper/tables/stationary_benchmarks.csv) are available as CSV.
+
+These findings concern the two tested forgetting rules and transferred parameter settings. Their comparison does not isolate memory representation as the sole cause of the different outcomes.
 
 ## Methods and experimental design
 
@@ -56,9 +69,13 @@ All reported experiments use **CLIP ViT-B/16**, with no backbone updates or back
 
 The variants retain their respective baselines' scoring functions, configurations, and update order: TDA updates its caches before the current adapted prediction; DOTA predicts before updating its statistics. Memory persists across domain changes and starts fresh for each run. Positive and negative TDA caches retain their baseline capacities of three and two entries per class.
 
-**Calibration.** We select `λ₀ = 0.0001` and `M = 20000` on ImageNet-C by maximizing the equal-weight mean of continual and gradual accuracies, each averaged across five seeds. These values are frozen for the evaluation datasets.
+**Calibration.** We select `λ₀ = 0.0001` and `M = 20000` on ImageNet-C by maximizing the equal-weight mean of continual and gradual accuracies, each averaged across five seeds. These values are frozen for the evaluation datasets. See the [complete calibration grid](results/paper/tables/calibration_results.csv) and [hyperparameters](results/paper/tables/hyperparameters.csv).
 
 **Protocols.** Continual streams visit 15 corruptions at severity 5. Gradual streams use severities `1 → 3 → 5 → 3 → 1` within each corruption. Each segment contains 5,000 images, giving 75,000 and 375,000 predictions per stream, respectively. A seed determines the sampled image IDs and display order; methods receive the same stream. The synthetic protocols share the sampled underlying image IDs across corruptions and severity stages.
+
+![Continual streams change corruption abruptly at severity 5; gradual streams vary severity through 1, 3, 5, 3, and 1 within each corruption.](results/paper/figures/protocols.png)
+
+The diagram illustrates three of the 15 corruptions using ImageNet-C examples.
 
 **Exploratory code.** The repository also supports recurring streams and `tda-adaptive`, a drift-dependent retention rule. These are additional experiments outside the report's main comparison.
 
@@ -100,6 +117,10 @@ tta-computer-vision/
 │   └── run_drift_adapter.sh    # Slurm launcher
 ├── notebooks/                 # Colab/Kaggle launch notebooks and their generator
 └── results/
+    ├── reproduce_results.ipynb # Rebuild numerical tables, diagnostics, and result plots from logs
+    ├── paper/
+    │   ├── figures/           # Protocol illustration and three result figures
+    │   └── tables/            # Five CSV tables accompanying the report
     ├── calibration/           # Calibration logs and available summary exports
     ├── test/                  # Final evaluation logs and Slurm preparation files
     └── archive/               # Earlier experiments, separate from final evaluation
@@ -107,16 +128,42 @@ tta-computer-vision/
 
 The detailed [runner manual](drift-adapter/README.md) documents arguments, configuration overrides, diagnostics, and implementation details.
 
-## Running the experiments
+## Reproducing the reported results
 
-### 1. Set up the environment
+[`results/reproduce_results.ipynb`](results/reproduce_results.ipynb) parses the saved `.out` logs directly and rebuilds the numerical results and three result plots. **No GPU, datasets, or CLIP weights are needed for this analysis.**
 
-Clone the repository and create the cluster environment:
+Clone the repository and create a small CPU environment:
 
 ```bash
 git clone https://github.com/pastoridavide/tta-computer-vision.git
 cd tta-computer-vision
 
+conda create -n tta-results python=3.10 numpy pandas matplotlib jupyterlab
+conda activate tta-results
+jupyter lab results/reproduce_results.ipynb
+```
+
+Open the notebook and run all cells. It accepts a working directory of either the repository root or `results/`, and reconstructs:
+
+- ImageNet-C calibration grids and the selected forgetting parameters;
+- CIFAR-C baseline accuracies, paired gains, and first/last-window comparisons;
+- fMoW yearly accuracies, image counts, and aggregate results;
+- stationary benchmark results and group means;
+- stale-cache diagnostics and numerical claims from the report.
+
+The notebook generates the first/last-window, fMoW, and stationary benchmark plots inline. Its final section checks **399 reported values** against the reconstructed results, using explicit tolerances for rounding. Historical runs under `results/archive/` are excluded.
+
+**Output files.** The notebook displays tables and plots in its cells. It does not automatically overwrite the committed CSVs or PNGs under [`results/paper/`](results/paper/). Those files provide the paper's exported figures and rounded tables; the notebook recomputes results from the unrounded run records. The stream-protocol diagram is a separate illustration of the experimental setup.
+
+## Running new experiments
+
+The following steps rerun model inference and require the datasets and a CUDA-capable GPU. After cloning the repository, work from its root directory.
+
+### 1. Set up the environment
+
+Create the cluster environment:
+
+```bash
 # On Bocconi HPC, load the Conda module first:
 module load miniconda3
 conda env create -f cluster/environment.yml
@@ -202,15 +249,25 @@ RUNS = {
 
 Repeat with seeds 0–4 for the full fMoW evaluation. The notebooks download or locate the datasets, install dependencies, and save `.out`/`.err` logs. ImageNet downloads through Hugging Face require an authorized `HF_TOKEN`. Automatically downloaded data are cleaned up after execution; attached Kaggle datasets are preserved. Download the result logs before ending the session.
 
-The notebooks are generated by [`generate_notebooks.py`](notebooks/generate_notebooks.py). Make persistent notebook changes in that generator and regenerate both platform versions.
+The Colab and Kaggle launch notebooks are generated by [`generate_notebooks.py`](notebooks/generate_notebooks.py). Make persistent changes to those launch notebooks in the generator and regenerate both platform versions. The separate results-reproduction notebook is under `results/`.
 
-## Saved results and reproducibility status
+## Saved logs and paper assets
 
 Slurm runs produce `results/drift_adapter_<jobID>.out` and `.err` files. Completed runs are organized under `results/calibration/` and `results/test/`; fMoW logs are under [`results/test/ctta_dataset/fmow/`](results/test/ctta_dataset/fmow/).
 
 Logs record configurations, seed/protocol settings, accuracies, and provenance. For CTTA streams, hashes of sampled rows and display order help check that comparisons use matching streams. Diagnostics include per-segment accuracies, accuracy windows, positive-cache provenance, retention statistics, and timings.
 
-**Current scope:** the repository includes the inference code, launch instructions, saved logs, and calibration summary exports. The full local result-collection and table/figure-generation workflow is not yet included in Git. Saved outputs can be inspected directly, but regenerating all paper tables and plots currently requires those additional post-processing scripts. Earlier files under `results/archive/` are historical experiments and should be kept separate from the final report results.
+Use the [results-reproduction notebook](results/reproduce_results.ipynb) to analyze these logs. The report assets are organized under [`results/paper/`](results/paper/):
+
+| CSV table | Contents |
+|---|---|
+| [`synthetic_results.csv`](results/paper/tables/synthetic_results.csv) | CLIP, TDA, DOTA, and decay variants on the four CIFAR-C dataset–protocol combinations. |
+| [`stationary_benchmarks.csv`](results/paper/tables/stationary_benchmarks.csv) | All 15 stationary datasets and three group means. |
+| [`hyperparameters.csv`](results/paper/tables/hyperparameters.csv) | Baseline settings and selected forgetting values. |
+| [`calibration_results.csv`](results/paper/tables/calibration_results.csv) | The complete ImageNet-C forgetting-parameter grids. |
+| [`fmow_yearly_results.csv`](results/paper/tables/fmow_yearly_results.csv) | Yearly accuracies, image counts, and unweighted yearly and image-weighted summaries. |
+
+Accuracy columns ending in `_pct` use percent; changes ending in `_pp` use percentage points. Values retain the paper's rounding, so a printed change may differ by 0.01 from subtracting two separately rounded accuracies. In the stationary CSV, filter `row_type=dataset` before computing dataset averages, to avoid counting the summary rows again.
 
 For interpreting the reported diagnostics:
 
@@ -229,7 +286,7 @@ For interpreting the reported diagnostics:
 
 ## Authors and acknowledgements
 
-**Davide Pastori, Sara Pulidori, and Anna Ciapparelli** — Bocconi University.
+**Sara Pulidori, Anna Ciapparelli, and Davide Pastori** — Bocconi University.
 
 Developed as coursework for *Deep Learning for Computer Vision*. The project builds on the authors' official TDA and DOTA implementations and adopts the chronological fMoW protocol and prompts used by BayesTTA. The upstream licenses are retained in [`tda/LICENSE`](tda/LICENSE) and [`dota/LICENSE`](dota/LICENSE).
 
