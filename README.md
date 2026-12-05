@@ -2,9 +2,11 @@
 
 **Across synthetic corruption streams and chronological satellite imagery.**
 
-A computer vision project studying when memory helps test-time adaptation and when it becomes outdated. We build on two training-free CLIP adapters—**TDA**, which caches selected examples, and **DOTA**, which maintains class-level distributional statistics—and introduce a forgetting rule for each. CLIP's backbone remains frozen throughout.
+Vision-language models such as CLIP enable zero-shot image classification, but their predictions may become less reliable as conditions change. Training-free Test-time adaptation methods use unlabeled test images to adapt during inference;  under continual distribution shifts, however, this memory may retain outdated evidence. 
 
-Forgetting parameters are calibrated on ImageNet-C and transferred unchanged to CIFAR-C streams, chronological fMoW satellite images, and 15 stationary benchmarks. The main finding is a trade-off: forgetting improves TDA on changing streams but costs accuracy on stationary datasets, while the tested DOTA discounting rule offers little benefit.
+We study temporal forgetting in two training-free adaptation methods that keep CLIP's backbone frozen: TDA, which stores selected examples in a cache, and DOTA, which maintains class-level distributional statistics. We introduce age-aware cache replacement for TDA and discounted statistical updates for DOTA. Forgetting parameters are calibrated on ImageNet-C and transferred unchanged to CIFAR-C corruption streams, a chronological fMoW satellite stream, and 15 stationary benchmarks. 
+
+TDA-decay improves accuracy over TDA by 0.91–1.17 percentage points across the synthetic streams and by 0.92 points on fMoW, with improvements on every evaluated seed, but loses 0.34 points on stationary benchmarks on average. DOTA-decay produces only small changes on synthetic streams, reduces fMoW accuracy by 0.32 points, and is nearly neutral on stationary benchmarks. These results suggest that temporal forgetting can benefit example-based memory under changing conditions, but its value depends on the memory representation and must be weighed against performance on stable domains.
 
 > Team project for **Deep Learning for Computer Vision**, Bocconi University. Main experiments were run on the **Bocconi HPC cluster**; fMoW experiments were run on **Kaggle**. The repository includes implementations, configurations, launch notebooks, Slurm instructions, and saved experiment logs. See [Reproducibility status](#saved-results-and-reproducibility-status) for the current scope of the submitted materials.
 
