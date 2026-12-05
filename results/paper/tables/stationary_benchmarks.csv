@@ -1,0 +1,19 @@
+dataset_or_summary,row_type,group,clip_accuracy_pct,tda_accuracy_pct,tda_decay_accuracy_pct,tda_delta_pp,dota_accuracy_pct,dota_decay_accuracy_pct,dota_delta_pp
+Caltech101,dataset,cross-domain,94.16,94.16,94.16,0.00,94.16,94.16,0.00
+DTD,dataset,cross-domain,44.39,45.09,44.74,-0.35,47.70,47.64,-0.06
+EuroSAT,dataset,cross-domain,47.64,62.10,60.53,-1.57,63.15,62.93,-0.22
+FGVC Aircraft,dataset,cross-domain,24.78,25.35,24.78,-0.57,26.25,26.22,-0.03
+Flowers102,dataset,cross-domain,71.34,71.50,71.74,0.24,75.15,75.19,0.04
+Food101,dataset,cross-domain,86.09,86.15,86.07,-0.09,87.07,87.06,-0.01
+OxfordPets,dataset,cross-domain,89.07,89.56,89.42,-0.14,91.99,92.01,0.03
+StanfordCars,dataset,cross-domain,65.81,67.38,66.96,-0.42,69.59,69.66,0.06
+SUN397,dataset,cross-domain,66.29,67.73,67.43,-0.30,69.77,69.73,-0.04
+UCF101,dataset,cross-domain,66.77,70.47,69.94,-0.53,72.67,72.59,-0.08
+ImageNet,dataset,ImageNet benchmarks,68.82,69.60,69.06,-0.54,70.69,70.60,-0.09
+ImageNet-A,dataset,ImageNet benchmarks,59.82,60.65,60.30,-0.35,61.54,61.64,0.10
+ImageNet-V2,dataset,ImageNet benchmarks,64.36,64.55,64.52,-0.03,64.88,64.84,-0.04
+ImageNet-R,dataset,ImageNet benchmarks,80.48,80.84,80.80,-0.05,81.27,81.20,-0.07
+ImageNet-S,dataset,ImageNet benchmarks,49.42,50.89,50.51,-0.38,51.72,51.70,-0.02
+Mean cross-domain,group_mean,cross-domain,65.63,67.95,67.58,-0.37,69.75,69.72,-0.03
+Mean OOD,group_mean,ImageNet benchmarks,64.58,65.31,65.04,-0.27,66.02,66.00,-0.02
+Mean (15),group_mean,all,65.28,67.07,66.73,-0.34,68.51,68.48,-0.03

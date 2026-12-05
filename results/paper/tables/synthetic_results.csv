@@ -1,0 +1,5 @@
+dataset,protocol,clip_accuracy_pct,tda_accuracy_pct,tda_decay_accuracy_pct,tda_delta_pp,dota_accuracy_pct,dota_decay_accuracy_pct,dota_delta_pp
+CIFAR-10-C,continual,61.20,62.37,63.40,1.03,63.24,63.22,-0.02
+CIFAR-10-C,gradual,75.40,76.09,77.26,1.17,76.93,76.91,-0.02
+CIFAR-100-C,continual,36.05,37.04,37.95,0.91,38.59,38.74,0.15
+CIFAR-100-C,gradual,50.65,51.39,52.55,1.17,53.77,53.93,0.16

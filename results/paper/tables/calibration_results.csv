@@ -1,0 +1,11 @@
+method,dataset,parameter,parameter_value,selected,n_seeds,continual_accuracy_pct,continual_delta_pp,gradual_accuracy_pct,gradual_delta_pp,selection_score_pct,baseline_continual_accuracy_pct,baseline_gradual_accuracy_pct,baseline_selection_score_pct
+TDA-decay,ImageNet-C,lambda_0,0.0001,true,5,27.62,0.05,48.64,0.12,38.13,27.57,48.52,38.04
+TDA-decay,ImageNet-C,lambda_0,0.0003,false,5,27.53,-0.04,48.35,-0.17,37.94,27.57,48.52,38.04
+TDA-decay,ImageNet-C,lambda_0,0.001,false,5,27.41,-0.16,48.25,-0.26,37.83,27.57,48.52,38.04
+TDA-decay,ImageNet-C,lambda_0,0.003,false,5,27.40,-0.17,48.24,-0.27,37.82,27.57,48.52,38.04
+TDA-decay,ImageNet-C,lambda_0,0.01,false,5,27.39,-0.18,48.24,-0.27,37.82,27.57,48.52,38.04
+DOTA-decay,ImageNet-C,M,1000,false,5,25.92,-1.77,45.04,-5.77,35.48,27.69,50.80,39.25
+DOTA-decay,ImageNet-C,M,2000,false,5,26.99,-0.70,47.78,-3.02,37.38,27.69,50.80,39.25
+DOTA-decay,ImageNet-C,M,5000,false,5,27.83,0.14,49.79,-1.01,38.81,27.69,50.80,39.25
+DOTA-decay,ImageNet-C,M,10000,false,5,28.05,0.36,50.47,-0.34,39.26,27.69,50.80,39.25
+DOTA-decay,ImageNet-C,M,20000,true,5,28.01,0.32,50.77,-0.04,39.39,27.69,50.80,39.25

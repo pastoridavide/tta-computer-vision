@@ -1,0 +1,19 @@
+method,parameter,scope,value,unit,role,default_value,notes
+TDA,alpha_pos,CIFAR-C;ImageNet-C,2,dimensionless,Positive-cache weight,,
+TDA,beta_pos,CIFAR-C;ImageNet-C,5,dimensionless,Positive-cache sharpness,,
+TDA,alpha_pos,fMoW,4,dimensionless,Positive-cache weight,,
+TDA,beta_pos,fMoW,8,dimensionless,Positive-cache sharpness,,
+TDA,alpha_neg,CIFAR-C;ImageNet-C;fMoW,0.117,dimensionless,Negative-cache weight,,
+TDA,beta_neg,CIFAR-C;ImageNet-C;fMoW,1,dimensionless,Negative-cache sharpness,,
+TDA,k_pos,CIFAR-C;ImageNet-C;fMoW,3,entries per class,Positive-cache capacity,,
+TDA,k_neg,CIFAR-C;ImageNet-C;fMoW,2,entries per class,Negative-cache capacity,,
+TDA,tau_l,CIFAR-C;ImageNet-C;fMoW,0.2,entropy,Negative-cache lower entropy threshold,,
+TDA,tau_h,CIFAR-C;ImageNet-C;fMoW,0.5,entropy,Negative-cache upper entropy threshold,,
+DOTA,sigma,CIFAR-C;ImageNet-C;fMoW,0.002,covariance scale,Initial covariance multiplier,,Initial covariance = sigma * I
+DOTA,epsilon,CIFAR-C;ImageNet-C;fMoW,0.0001,dimensionless,Shrinkage toward the identity,,
+DOTA,rho,CIFAR-C;ImageNet-C,0.005,dimensionless,Fusion ramp,,
+DOTA,eta,CIFAR-C;ImageNet-C,0.2,dimensionless,Fusion cap,,
+DOTA,rho,fMoW,0.05,dimensionless,Fusion ramp,,
+DOTA,eta,fMoW,3,dimensionless,Fusion cap,,
+TDA-decay,lambda_0,All evaluation datasets,0.0001,per input image,Selected forgetting rate,0.001,Calibrated on ImageNet-C and transferred unchanged
+DOTA-decay,M,All evaluation datasets,20000,input images,Selected effective memory,5000,gamma = 1 - 1/M; calibrated on ImageNet-C and transferred unchanged
